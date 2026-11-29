@@ -60,6 +60,16 @@
       "page": "cs/devops/docker-and-docker-compose.html"
     },
     {
+      "id": "cs/networking/how-the-internet-works",
+      "title": "How the internet works",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-11-29",
+      "questions": 16,
+      "quiz": "cs/networking/how-the-internet-works.quiz.json",
+      "page": "cs/networking/how-the-internet-works.html"
+    },
+    {
       "id": "cs/networking/sending-email-smtp-vs-api",
       "title": "How programs send email: SMTP vs HTTP email APIs",
       "subject": "cs",

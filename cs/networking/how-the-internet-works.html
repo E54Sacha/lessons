@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How the internet works · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="how-the-internet-works.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🌐</span>How the internet works</h1>
+    <p class="lede">Data travels as small numbered packets, passed from router to router, using a stack of simple rules called protocols.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>The internet is a huge web of networks linked by <strong>routers</strong>. Every device has an <strong>IP address</strong>, a number that says where it is. Data is never sent in one piece: it is cut into small <strong>packets</strong>, each carrying the destination address. Routers pass each packet one step closer to that address, until all packets arrive and are put back together.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You mail a book by cutting it into numbered postcards. Each postcard has the address on it. Post offices (routers) forward each one, maybe by different roads. The receiver puts the pages back in order.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-laptop"></i><span class="tag">Your laptop</span>192.168.1.20</div>
+        <div class="arrow c-purple">packets</div>
+        <div class="node c-orange"><i class="fa-solid fa-network-wired"></i><span class="tag">Router</span>next hop?</div>
+        <div class="arrow c-purple">packets</div>
+        <div class="node c-orange"><i class="fa-solid fa-network-wired"></i><span class="tag">Router</span>next hop?</div>
+        <div class="arrow c-purple">packets</div>
+        <div class="node c-green"><i class="fa-solid fa-server"></i><span class="tag">Server</span>93.184.215.14</div>
+      </div>
+      <figcaption>Each router only decides the next step. Together they carry packets across the world.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-globe"></i><div><strong>Application · HTTP, DNS</strong><span>What the programs say to each other.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-truck"></i><div><strong>Transport · TCP, UDP</strong><span>Which program (port), and reliable or fast.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-map-location-dot"></i><div><strong>Internet · IP</strong><span>Addresses and routing of packets.</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-wifi"></i><div><strong>Link · Wi-Fi, Ethernet</strong><span>Sending bits over one cable or radio link.</span></div></div>
+      </div>
+      <figcaption>The four layers of the internet. Each layer uses the one below and ignores the details.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>IP address</dt><dd>A number that identifies a device on a network, like a postal address.</dd></div>
+      <div><dt>Packet</dt><dd>A small chunk of data with a header saying where it comes from and where it goes.</dd></div>
+      <div><dt>TCP / UDP</dt><dd>Two transport protocols: TCP is reliable and ordered, UDP is fast with no guarantees.</dd></div>
+      <div><dt>Port</dt><dd>A number that says which program on the device should get the data (443 for HTTPS).</dd></div>
+      <div><dt>DNS</dt><dd>The internet's phone book: it turns a name like example.com into an IP address.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <p>What happens when you type <code>https://example.com</code> in your browser:</p>
+    <ol class="steps">
+      <li><strong>DNS lookup:</strong> the browser asks a DNS server "what is the IP address of example.com?".</li>
+      <li><strong>TCP handshake:</strong> the browser opens a TCP connection to that IP, on port 443, with three messages: SYN ("can we talk?"), SYN-ACK ("yes"), ACK ("great, starting").</li>
+      <li><strong>TLS:</strong> both sides agree on secret keys, so everything after this is encrypted (the "S" in HTTPS).</li>
+      <li><strong>HTTP request:</strong> the browser sends "GET this page, please".</li>
+      <li><strong>HTTP response:</strong> the server sends back a status code and the page. TCP makes sure every packet arrives, in order.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-purple active"><i class="fa-solid fa-address-book"></i>DNS lookup</div>
+        <div class="stop c-blue"><i class="fa-solid fa-handshake"></i>TCP handshake</div>
+        <div class="stop c-green"><i class="fa-solid fa-lock"></i>TLS keys</div>
+        <div class="stop c-purple"><i class="fa-solid fa-paper-plane"></i>HTTP request</div>
+        <div class="stop c-purple"><i class="fa-solid fa-file-lines"></i>HTTP response</div>
+      </div>
+      <figcaption>Name → address → connection → encryption → request and response.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">TCP</span><p>Handshake first. Numbers every packet, resends lost ones, keeps order. Slower but complete. Used for web pages, email, files.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-orange"><span class="chip c-orange">UDP</span><p>No handshake. Just sends. A lost packet stays lost. Fast. Used for video calls, games, DNS.</p></div>
+      </div>
+      <figcaption>Reliability versus speed.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>The IP address finds the <strong>computer</strong>; the port finds the <strong>program</strong> on it. You need both, like a building address plus a flat number.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>After DNS, TCP and TLS, this is the plain text the browser and server exchange:</p>
+<pre><code><span class="comment"># Browser → server (the request)</span>
+GET /index.html HTTP/1.1
+Host: example.com
+
+<span class="comment"># Server → browser (the response)</span>
+HTTP/1.1 200 OK
+Content-Type: text/html
+
+&lt;html&gt;&lt;body&gt;Hello!&lt;/body&gt;&lt;/html&gt;
+<span class="comment"># 200 = OK, 404 = not found</span></code></pre>
+    <p>This message rides inside TCP, which rides inside IP packets, which ride over Wi-Fi. Each layer wraps the one above, like envelopes inside envelopes.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Packets can go around a broken router, so the network keeps working.</li>
+        <li>Layers let you change one part (Wi-Fi to 5G) without touching the others.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Packets can be lost, delayed or arrive out of order; the upper layers must deal with it.</li>
+        <li>Each step (DNS, handshake, TLS) adds waiting time before the first byte.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Circuit switching:</strong> the old telephone network reserved one fixed line for the whole call instead of sharing links with packets.</div>
+      <div><strong>OSI model:</strong> a 7-layer version of the same idea, often used in courses; it splits the four layers above into finer parts.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The number that identifies a device on a network is called its _____.</p>
+        <details><summary>Answer</summary><p><strong>IP address.</strong> Like a postal address, it tells routers where to deliver packets.</p></details></li>
+      <li><p class="q">Is it true that a large file is sent across the internet as one single block?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Data is cut into many small packets, each with the destination address, and rebuilt at the other end.</p></details></li>
+      <li><p class="q">What is the main job of a router?</p>
+        <ol class="options"><li>Storing websites so people can visit them</li><li>Turning domain names into IP addresses</li><li>Forwarding packets one step closer to their destination</li><li>Encrypting data so no one can read it</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A router looks at a packet's destination IP and sends it to the next hop. B is the job of DNS, not of a router.</p></details></li>
+      <li><p class="q">Is it true that all packets of one message always follow the same path?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Each packet is routed on its own, so packets can take different paths and arrive out of order.</p></details></li>
+      <li><p class="q">Which protocol guarantees that data arrives complete and in order?</p>
+        <ol class="options"><li>TCP</li><li>UDP</li><li>IP</li><li>DNS</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> TCP numbers packets, resends lost ones and puts them back in order. UDP is tempting because it is also a transport protocol, but it gives no guarantees.</p></details></li>
+      <li><p class="q">Why do video calls and online games often use UDP instead of TCP?</p>
+        <details><summary>Answer</summary><p>Because speed matters more than perfection. Waiting to resend an old lost packet would cause lag; it is better to skip it and show the newest data.</p></details></li>
+      <li><p class="q">The three messages of the TCP handshake are SYN, _____, then ACK.</p>
+        <details><summary>Answer</summary><p><strong>SYN-ACK.</strong> The client asks (SYN), the server agrees and asks back (SYN-ACK), the client confirms (ACK).</p></details></li>
+      <li><p class="q">Why does TCP do a handshake before sending any data?</p>
+        <details><summary>Answer</summary><p>So both sides know the other is there and ready, and agree on starting numbers to track packets. Only then can TCP detect lost or out-of-order packets.</p></details></li>
+      <li><p class="q">The number that tells which program on a computer should receive the data is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Port.</strong> The IP address finds the computer; the port finds the program on it, like a flat number in a building.</p></details></li>
+      <li><p class="q">Which port does HTTPS use by default?</p>
+        <ol class="options"><li>80</li><li>443</li><li>22</li><li>53</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> HTTPS uses port 443. Port 80 is tempting, but it is for plain HTTP without encryption.</p></details></li>
+      <li><p class="q">The system that turns a name like example.com into an IP address is called _____.</p>
+        <details><summary>Answer</summary><p><strong>DNS.</strong> The Domain Name System works like a phone book, because computers route with numbers, not names.</p></details></li>
+      <li><p class="q">Is it true that the browser must know the server's IP address before it can open a TCP connection?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> TCP connects to an IP address and a port, so the DNS lookup always comes first.</p></details></li>
+      <li><p class="q">In which order do these steps happen when you open a website?</p>
+        <ol class="options"><li>HTTP request → DNS lookup → TCP/TLS connection → response</li><li>TCP/TLS connection → DNS lookup → HTTP request → response</li><li>DNS lookup → HTTP request → TCP/TLS connection → response</li><li>DNS lookup → TCP/TLS connection → HTTP request → response</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> First find the address (DNS), then open a secure connection (TCP, TLS), then ask for the page (HTTP). C is tempting, but a request cannot be sent before the connection exists.</p></details></li>
+      <li><p class="q">Is it true that TLS encrypts the data so other people on the network cannot read it?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> TLS sets up secret keys after the TCP handshake; it is the "S" in HTTPS.</p></details></li>
+      <li><p class="q">Why is the internet built in layers?</p>
+        <details><summary>Answer</summary><p>So each layer does one job and only relies on the layer below. You can change one layer, like Wi-Fi to 5G, without rewriting the others.</p></details></li>
+      <li><p class="q">In the layer model, which layer does HTTP belong to?</p>
+        <ol class="options"><li>Transport</li><li>Link</li><li>Application</li><li>Internet</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> HTTP is what programs (browser and server) say to each other, so it is an application protocol. Transport is tempting, but that layer is TCP and UDP, which carry HTTP.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>DNS usually runs over UDP (port 53): a question and answer are tiny, so a handshake would waste time.</li>
+      <li>The newest HTTP version (HTTP/3) runs over QUIC, which is built on UDP and adds its own reliability.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>IPv4 vs IPv6, and private addresses with NAT</li>
+      <li>How routers choose a path (routing tables, BGP)</li>
+      <li>How TLS certificates prove a server is who it claims to be</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="how-the-internet-works.quiz.json">how-the-internet-works.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
