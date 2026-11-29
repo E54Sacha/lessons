@@ -1,0 +1,123 @@
+{
+  "lesson": "cs/algorithms/algorithms-and-data-structures-basics",
+  "title": "Algorithms and data structures basics",
+  "subject": "cs",
+  "topic": "algorithms",
+  "difficulty": "beginner",
+  "created": "2026-11-29",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "A finite list of precise steps that solves a problem is called an _____.",
+      "answer": "algorithm",
+      "accept": ["algorithms", "an algorithm", "algorithme"],
+      "explanation": "Like a recipe, it must be clear and must end."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which data structure lets you reach the 500th item in one step?",
+      "options": ["Linked list", "Array", "Queue", "Stack"],
+      "answer": 1,
+      "explanation": "An array stores items side by side, so it can jump straight to any index. A linked list must follow 499 links first."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that adding an item at the front of a linked list means shifting every other item?",
+      "answer": false,
+      "explanation": "You only make the new item point to the old first item. Shifting everything is what an array has to do."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "A stack follows the _____ rule: last in, first out.",
+      "answer": "LIFO",
+      "accept": ["lifo", "L.I.F.O.", "L.I.F.O"],
+      "explanation": "Like a pile of plates, the last plate added is the first one taken."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Which data structure fits a printer that must print documents in the order they arrive?",
+      "options": ["Stack", "Hash table", "Queue", "Sorted array"],
+      "answer": 2,
+      "explanation": "A queue is first in, first out, like a line at a shop. A stack would print the newest document first."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "How does a hash table find the value for a key so quickly?",
+      "answer": "A hash function turns the key into an array index, so the table goes straight to that box instead of searching through every item.",
+      "explanation": "A hash function turns the key into an array index, so the table goes straight to that box instead of searching through every item."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that two different keys can land in the same box of a hash table?",
+      "answer": true,
+      "explanation": "This is called a collision. Hash tables have extra rules to store both items anyway."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "In the worst case, how many items does linear search check in a list of 1,000 items?",
+      "options": ["1", "10", "500", "1,000"],
+      "answer": 3,
+      "explanation": "If the target is last or missing, linear search looks at every item. 500 is only the average case."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "About how many checks does binary search need, at most, for 1,000 sorted items?",
+      "options": ["10", "100", "500", "1,000"],
+      "answer": 0,
+      "explanation": "Each check halves the list: 1,000 → 500 → 250 → … → 1 takes about 10 halvings. 500 would mean only one halving."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "Why does binary search only work on sorted data?",
+      "answer": "It throws away half the list after comparing with the middle. Only in sorted data does \"bigger than the middle\" prove the target is in the right half.",
+      "explanation": "It throws away half the list after comparing with the middle. Only in sorted data does \"bigger than the middle\" prove the target is in the right half."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that insertion sort takes each item and slides it left into place among the already sorted items?",
+      "answer": true,
+      "explanation": "That is exactly how it works, like sorting playing cards in your hand one at a time."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "During insertion sort, the part of the list to the left of the current item is always _____.",
+      "answer": "sorted",
+      "accept": ["in order", "ordered", "already sorted"],
+      "explanation": "Each step inserts one more item into this sorted part, so it grows until it covers the whole list."
+    },
+    {
+      "id": "q13",
+      "type": "fill_blank",
+      "question": "The simple case that stops a recursive function from calling itself is the _____ case.",
+      "answer": "base",
+      "accept": ["base case", "stopping", "terminal"],
+      "explanation": "For the factorial, the base case is 1! = 1: the answer is known without another call."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that a recursive function with no base case will stop by itself after a while?",
+      "answer": false,
+      "explanation": "It keeps calling itself until the computer runs out of memory for the calls, and the program crashes."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "How does recursion solve a problem?",
+      "answer": "The function calls itself on a smaller version of the problem, again and again, until it reaches the base case; then the answers are combined on the way back.",
+      "explanation": "The function calls itself on a smaller version of the problem, again and again, until it reaches the base case; then the answers are combined on the way back."
+    }
+  ]
+}

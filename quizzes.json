@@ -20,6 +20,16 @@
       "page": "chemistry/atomic-structure/atoms-and-elements.html"
     },
     {
+      "id": "cs/algorithms/algorithms-and-data-structures-basics",
+      "title": "Algorithms and data structures basics",
+      "subject": "cs",
+      "topic": "algorithms",
+      "created": "2026-11-29",
+      "questions": 15,
+      "quiz": "cs/algorithms/algorithms-and-data-structures-basics.quiz.json",
+      "page": "cs/algorithms/algorithms-and-data-structures-basics.html"
+    },
+    {
       "id": "cs/claude-code/skills",
       "title": "Claude Code skills",
       "subject": "cs",

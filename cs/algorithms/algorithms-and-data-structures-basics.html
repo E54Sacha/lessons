@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithms and data structures basics · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="algorithms">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="algorithms-and-data-structures-basics.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Algorithms</nav>
+    <h1><span class="icon">🧩</span>Algorithms and data structures basics</h1>
+    <p class="lede">How programs store data (arrays, lists, stacks, queues, hash tables) and the recipes they use to search and sort it.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An <strong>algorithm</strong> is a finite list of clear steps that solves a problem, like a recipe. A <strong>data structure</strong> is a way to organise data in memory so some actions are fast. The two go together: the right container makes the recipe quick, the wrong one makes it slow.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A bookshelf sorted by author (data structure) lets you find a book by jumping to the right letter (algorithm). A pile of books on the floor forces you to look at them one by one.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-table-cells"></i><div><strong>Array</strong><span>Boxes side by side, numbered 0, 1, 2… Jump to any box at once.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-link"></i><div><strong>Linked list</strong><span>Each item points to the next. Easy to insert, slow to reach item 500.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-layer-group"></i><div><strong>Stack (LIFO)</strong><span>A pile of plates: the last one put on is the first taken off.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-people-line"></i><div><strong>Queue (FIFO)</strong><span>A line at a shop: the first to arrive is served first.</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-key"></i><div><strong>Hash table</strong><span>Turns a key ("alice") into a box number, then goes straight there.</span></div></div>
+      </div>
+      <figcaption>Five common data structures, each good at different things.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-gray"><i class="fa-solid fa-key"></i><span class="tag">Key</span>"alice"</div>
+        <div class="arrow">hash function</div>
+        <div class="node c-blue"><i class="fa-solid fa-table-cells"></i><span class="tag">Index</span>box 3</div>
+        <div class="arrow">read</div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">Value</span>06 12 34 56</div>
+      </div>
+      <figcaption>A hash table finds a value in about one step, whatever its size.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Algorithm</dt><dd>A finite sequence of precise steps that solves a problem.</dd></div>
+      <div><dt>Index</dt><dd>The position number of an item in an array, starting at 0.</dd></div>
+      <div><dt>Hash function</dt><dd>A function that turns a key into an array index; two keys landing in the same box is a <em>collision</em>.</dd></div>
+      <div><dt>Sorted</dt><dd>Arranged in order, for example from smallest to largest.</dd></div>
+      <div><dt>Recursion</dt><dd>A function that calls itself on a smaller version of the problem, until a simple <em>base case</em> stops it.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Linear search:</strong> look at each item from the start until you find the target. With 1,000 items, up to 1,000 checks. Works on any data.</li>
+      <li><strong>Binary search:</strong> look at the middle item. If the target is bigger, throw away the left half; if smaller, the right half. Repeat. Each step halves the list, so 1,000 items need only about 10 checks.</li>
+      <li>Binary search <strong>needs sorted data</strong>: only then does "bigger than the middle" prove the target is on the right.</li>
+      <li><strong>Insertion sort:</strong> keep a sorted part on the left. Take the next item and slide it left until it sits in the right place, like sorting cards in your hand.</li>
+      <li><strong>Recursion:</strong> solve a big problem by calling the same function on a smaller one, until the base case is so small the answer is obvious.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-gray"><i class="fa-solid fa-magnifying-glass"></i>Look at the middle item</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Is it the target?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-check"></i>Found!</div></div>
+        <div class="branch"><span class="chip c-orange">target bigger</span><div class="node c-orange"><i class="fa-solid fa-arrow-right"></i>Keep right half</div></div>
+        <div class="branch"><span class="chip c-orange">target smaller</span><div class="node c-orange"><i class="fa-solid fa-arrow-left"></i>Keep left half</div></div>
+      </div>
+      <figcaption>Binary search: one question, half the list gone.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Running binary search on unsorted data does not crash: it just gives wrong answers, because it throws away the half that may contain the target.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><span class="tag">call</span>fact(3) = 3 × fact(2)</div>
+        <div class="arrow"></div>
+        <div class="node c-blue"><span class="tag">call</span>fact(2) = 2 × fact(1)</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-stop"></i><span class="tag">base case</span>fact(1) = 1</div>
+        <div class="arrow">answers come back up</div>
+        <div class="node c-purple"><i class="fa-solid fa-check"></i>fact(3) = 3 × 2 × 1 = 6</div>
+      </div>
+      <figcaption>Recursion in one example: the factorial \( n! = n \times (n-1)! \), with base case \( 1! = 1 \).</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Insertion sort on the list <code>[5, 2, 4, 1]</code>. The bar <code>|</code> separates the sorted part (left) from the rest.</p>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-play"></i>[5 | 2, 4, 1]</div>
+        <div class="stop c-blue"><i class="fa-solid fa-hand"></i>2 slides before 5: [2, 5 | 4, 1]</div>
+        <div class="stop c-blue"><i class="fa-solid fa-hand"></i>4 slides before 5: [2, 4, 5 | 1]</div>
+        <div class="stop c-green active"><i class="fa-solid fa-check"></i>1 slides to the front: [1, 2, 4, 5]</div>
+      </div>
+      <figcaption>Each step takes one new item and inserts it into the sorted part.</figcaption>
+    </figure>
+<pre><code>def insertion_sort(items):
+    for i in range(1, len(items)):   <span class="comment"># start at the 2nd item</span>
+        current = items[i]           <span class="comment"># the "card" we pick up</span>
+        j = i - 1
+        while j &gt;= 0 and items[j] &gt; current:
+            items[j + 1] = items[j]  <span class="comment"># slide a bigger item right</span>
+            j -= 1
+        items[j + 1] = current       <span class="comment"># drop the card in the gap</span>
+    return items</code></pre>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>The right structure turns a slow program into a fast one (hash table lookup vs scanning a list).</li>
+        <li>Insertion sort and recursion are short and easy to write correctly.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Insertion sort gets slow on big lists (about \( n^2 \) steps).</li>
+        <li>Deep recursion uses a lot of memory and can crash if the base case is missing.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Merge sort:</strong> split the list in two, sort each half recursively, then merge; much faster on big lists.</div>
+      <div><strong>Loops instead of recursion:</strong> any recursive function can be rewritten with a loop, often using less memory.</div>
+      <div><strong>Trees:</strong> structures like binary search trees keep data sorted while allowing fast inserts.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">A finite list of precise steps that solves a problem is called an _____.</p>
+        <details><summary>Answer</summary><p><strong>Algorithm.</strong> Like a recipe, it must be clear and must end.</p></details></li>
+      <li><p class="q">Which data structure lets you reach the 500th item in one step?</p>
+        <ol class="options"><li>Linked list</li><li>Array</li><li>Queue</li><li>Stack</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> An array stores items side by side, so it can jump straight to any index. A linked list must follow 499 links first.</p></details></li>
+      <li><p class="q">Is it true that adding an item at the front of a linked list means shifting every other item?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> You only make the new item point to the old first item. Shifting everything is what an array has to do.</p></details></li>
+      <li><p class="q">A stack follows the _____ rule: last in, first out.</p>
+        <details><summary>Answer</summary><p><strong>LIFO.</strong> Like a pile of plates, the last plate added is the first one taken.</p></details></li>
+      <li><p class="q">Which data structure fits a printer that must print documents in the order they arrive?</p>
+        <ol class="options"><li>Stack</li><li>Hash table</li><li>Queue</li><li>Sorted array</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A queue is first in, first out, like a line at a shop. A stack would print the newest document first.</p></details></li>
+      <li><p class="q">How does a hash table find the value for a key so quickly?</p>
+        <details><summary>Answer</summary><p>A hash function turns the key into an array index, so the table goes straight to that box instead of searching through every item.</p></details></li>
+      <li><p class="q">Is it true that two different keys can land in the same box of a hash table?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> This is called a collision. Hash tables have extra rules to store both items anyway.</p></details></li>
+      <li><p class="q">In the worst case, how many items does linear search check in a list of 1,000 items?</p>
+        <ol class="options"><li>1</li><li>10</li><li>500</li><li>1,000</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> If the target is last or missing, linear search looks at every item. 500 is only the average case.</p></details></li>
+      <li><p class="q">About how many checks does binary search need, at most, for 1,000 sorted items?</p>
+        <ol class="options"><li>10</li><li>100</li><li>500</li><li>1,000</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Each check halves the list: 1,000 → 500 → 250 → … → 1 takes about 10 halvings. 500 would mean only one halving.</p></details></li>
+      <li><p class="q">Why does binary search only work on sorted data?</p>
+        <details><summary>Answer</summary><p>It throws away half the list after comparing with the middle. Only in sorted data does "bigger than the middle" prove the target is in the right half.</p></details></li>
+      <li><p class="q">Is it true that insertion sort takes each item and slides it left into place among the already sorted items?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> That is exactly how it works, like sorting playing cards in your hand one at a time.</p></details></li>
+      <li><p class="q">During insertion sort, the part of the list to the left of the current item is always _____.</p>
+        <details><summary>Answer</summary><p><strong>Sorted.</strong> Each step inserts one more item into this sorted part, so it grows until it covers the whole list.</p></details></li>
+      <li><p class="q">The simple case that stops a recursive function from calling itself is the _____ case.</p>
+        <details><summary>Answer</summary><p><strong>Base.</strong> For the factorial, the base case is \( 1! = 1 \): the answer is known without another call.</p></details></li>
+      <li><p class="q">Is it true that a recursive function with no base case will stop by itself after a while?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It keeps calling itself until the computer runs out of memory for the calls, and the program crashes.</p></details></li>
+      <li><p class="q">How does recursion solve a problem?</p>
+        <details><summary>Answer</summary><p>The function calls itself on a smaller version of the problem, again and again, until it reaches the base case; then the answers are combined on the way back.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Big-O notation: how to measure the speed of an algorithm</li>
+      <li>Merge sort step by step</li>
+      <li>Trees and graphs</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="algorithms-and-data-structures-basics.quiz.json">algorithms-and-data-structures-basics.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
