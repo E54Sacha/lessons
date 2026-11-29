@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relational databases and SQL basics · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="databases">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="relational-databases-and-sql.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › CS › Databases</nav>
+    <h1><span class="icon">🗃️</span>Relational databases and SQL basics</h1>
+    <p class="lede">How a database stores data in linked tables, and how the SQL language reads, adds, changes and protects that data.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A <strong>relational database</strong> stores data in <strong>tables</strong>, like spreadsheets. Each table holds one kind of thing (users, habits, orders). Tables are linked to each other by shared values called <strong>keys</strong>. You talk to the database with <strong>SQL</strong> (Structured Query Language): you describe <em>what</em> data you want, and the database works out <em>how</em> to find it.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A school keeps one register of students and one register of grades. The grades register does not copy each student's name and address: it just writes the student's number. The number links the two registers.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 640 200" role="img" aria-label="Two tables. users has columns id and name, with rows 1 Alice and 2 Bob. habits has columns id, user_id, title and streak, with rows 1, 1, Run, 5; 2, 1, Read, 12; 3, 2, Water, 3. The user_id column is highlighted and arrows point from it to the matching id in users.">
+        <text class="svg-strong" x="20" y="20">users</text>
+        <text class="svg-strong" x="300" y="20">habits</text>
+        <rect class="svg-accent" x="20" y="30" width="200" height="32"/>
+        <rect class="svg-box" x="20" y="62" width="200" height="32"/>
+        <rect class="svg-box" x="20" y="94" width="200" height="32"/>
+        <line class="svg-line" x1="80" y1="30" x2="80" y2="126"/>
+        <text class="svg-text" x="35" y="51">id</text><text class="svg-text" x="95" y="51">name</text>
+        <text class="svg-text" x="35" y="83">1</text><text class="svg-text" x="95" y="83">Alice</text>
+        <text class="svg-text" x="35" y="115">2</text><text class="svg-text" x="95" y="115">Bob</text>
+        <rect class="svg-accent" x="300" y="30" width="320" height="32"/>
+        <rect class="svg-box" x="300" y="62" width="320" height="32"/>
+        <rect class="svg-box" x="300" y="94" width="320" height="32"/>
+        <rect class="svg-box" x="300" y="126" width="320" height="32"/>
+        <rect class="svg-hl" x="350" y="62" width="100" height="96"/>
+        <line class="svg-line" x1="350" y1="30" x2="350" y2="158"/>
+        <line class="svg-line" x1="450" y1="30" x2="450" y2="158"/>
+        <line class="svg-line" x1="550" y1="30" x2="550" y2="158"/>
+        <text class="svg-text" x="312" y="51">id</text><text class="svg-text" x="362" y="51">user_id</text><text class="svg-text" x="462" y="51">title</text><text class="svg-text" x="560" y="51">streak</text>
+        <text class="svg-text" x="312" y="83">1</text><text class="svg-text" x="362" y="83">1</text><text class="svg-text" x="462" y="83">Run</text><text class="svg-text" x="560" y="83">5</text>
+        <text class="svg-text" x="312" y="115">2</text><text class="svg-text" x="362" y="115">1</text><text class="svg-text" x="462" y="115">Read</text><text class="svg-text" x="560" y="115">12</text>
+        <text class="svg-text" x="312" y="147">3</text><text class="svg-text" x="362" y="147">2</text><text class="svg-text" x="462" y="147">Water</text><text class="svg-text" x="560" y="147">3</text>
+        <path class="svg-arrow" d="M346 78 L228 78"/><path class="svg-arrow" d="M238 72 L228 78 L238 84"/>
+        <path class="svg-arrow" d="M346 142 C290 142 290 110 228 110"/><path class="svg-arrow" d="M238 104 L228 110 L238 116"/>
+        <text class="svg-label" x="262" y="56" text-anchor="middle">points to</text>
+        <text class="svg-label" x="20" y="185">id = primary key</text>
+        <text class="svg-label" x="300" y="185">user_id = foreign key (points to users.id)</text>
+      </svg>
+      <figcaption>Each habit stores only the number of its owner. Run and Read belong to Alice (id 1), Water belongs to Bob (id 2).</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Table, row, column</dt><dd>A table holds one kind of thing; each row is one item (one user); each column is one piece of information about it (the name).</dd></div>
+      <div><dt>Primary key</dt><dd>A column whose value is unique for every row, so it identifies exactly one row (like a student number).</dd></div>
+      <div><dt>Foreign key</dt><dd>A column that stores the primary key of a row in another table, to link the two.</dd></div>
+      <div><dt>Index</dt><dd>An extra sorted structure on a column that lets the database find rows without reading the whole table.</dd></div>
+      <div><dt>Transaction</dt><dd>A group of SQL commands that succeed together or fail together, never half-way.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Read with SELECT:</strong> <code>SELECT</code> picks the columns, <code>FROM</code> the table, <code>WHERE</code> keeps only rows matching a condition, and <code>ORDER BY</code> sorts them. Without <code>ORDER BY</code>, the order is not guaranteed.</li>
+      <li><strong>Combine tables with JOIN:</strong> <code>JOIN … ON</code> glues rows of two tables together where a foreign key equals a primary key.</li>
+      <li><strong>Write with INSERT, UPDATE, DELETE:</strong> <code>INSERT</code> adds new rows, <code>UPDATE</code> changes existing rows, <code>DELETE</code> removes rows. Always give <code>UPDATE</code> and <code>DELETE</code> a <code>WHERE</code>, or they hit <em>every</em> row.</li>
+      <li><strong>Speed up reads with an index:</strong> like the index at the back of a book, it lets the database jump straight to the matching rows. The price: each write must also update the index, and it takes extra space.</li>
+      <li><strong>Group writes in a transaction:</strong> start it, run the commands, then <code>COMMIT</code> (save all) or <code>ROLLBACK</code> (undo all).</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-table-cells"></i><span class="tag">FROM + JOIN</span>Gather the tables</div>
+        <div class="arrow"></div>
+        <div class="node c-orange"><i class="fa-solid fa-filter"></i><span class="tag">WHERE</span>Keep matching rows</div>
+        <div class="arrow"></div>
+        <div class="node c-purple"><i class="fa-solid fa-arrow-down-wide-short"></i><span class="tag">ORDER BY</span>Sort them</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">SELECT</span>Return the columns</div>
+      </div>
+      <figcaption>The order a database thinks in, even though you write SELECT first.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">no index</span><p><i class="fa-solid fa-magnifying-glass"></i> Read all 1,000,000 rows, one by one, to find user 42.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">with index</span><p><i class="fa-solid fa-bolt"></i> Look up 42 in the sorted index, jump straight to its row.</p></div>
+      </div>
+      <figcaption>An index turns a full scan into a quick lookup.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p><code>DELETE FROM habits;</code> with no <code>WHERE</code> deletes <strong>all</strong> habits. Write the <code>WHERE</code> first.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Using the two tables above: list habits with a streak above 4, with their owner's name, best streak first. Then add, change and remove a habit.</p>
+<pre><code><span class="comment">-- Read: owner name + habit, streak &gt; 4, biggest first</span>
+SELECT users.name, habits.title, habits.streak
+FROM habits
+JOIN users ON habits.user_id = users.id
+WHERE habits.streak &gt; 4
+ORDER BY habits.streak DESC;
+<span class="comment">-- Result: Alice | Read | 12  then  Alice | Run | 5</span>
+
+<span class="comment">-- Add, change, remove</span>
+INSERT INTO habits (user_id, title, streak) VALUES (2, 'Stretch', 0);
+UPDATE habits SET streak = 6 WHERE id = 1;
+DELETE FROM habits WHERE id = 3;
+
+<span class="comment">-- Make "find habits of a user" fast</span>
+CREATE INDEX idx_habits_user ON habits (user_id);</code></pre>
+    <h3>Transactions and ACID</h3>
+    <p>Moving 50 € from account A to account B takes two updates. If the server crashes between them, money vanishes. A transaction prevents that. Good databases promise four things, called <strong>ACID</strong>:</p>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-play"></i>BEGIN</div>
+        <div class="stop c-orange"><i class="fa-solid fa-minus"></i>A loses 50 €</div>
+        <div class="stop c-orange"><i class="fa-solid fa-plus"></i>B gains 50 €</div>
+        <div class="stop c-green"><i class="fa-solid fa-floppy-disk"></i>COMMIT</div>
+      </div>
+      <div class="layers" style="margin-top:18px">
+        <div class="layer c-blue"><i class="fa-solid fa-atom"></i><div><strong>Atomicity</strong><span>All steps happen, or none (ROLLBACK undoes everything).</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-scale-balanced"></i><div><strong>Consistency</strong><span>Data always respects the rules (unique keys, valid links).</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-user-lock"></i><div><strong>Isolation</strong><span>Others never see your half-finished work.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-hard-drive"></i><div><strong>Durability</strong><span>Once committed, it survives a crash.</span></div></div>
+      </div>
+      <figcaption>A transfer is one transaction; ACID describes what that guarantees.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Each fact is stored once, so there are no copies that disagree.</li>
+        <li>Keys and transactions keep the data correct, even after crashes.</li>
+        <li>One standard language (SQL) works on PostgreSQL, MySQL, SQLite…</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>You must design the table structure up front; changing it later needs migrations.</li>
+        <li>Spreading one database over many servers is harder than with some NoSQL systems.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <p><strong>SQL vs NoSQL:</strong> "NoSQL" is a family of databases that do not use linked tables. A document database (MongoDB) stores each item as a JSON-like document, and items do not all need the same fields. Key-value stores (Redis) are like a giant dictionary. NoSQL is flexible and easy to spread across many servers, but usually gives fewer guarantees about links and transactions. Pick SQL when your data is structured and correctness matters (money, users); consider NoSQL for loose, fast-changing or huge data.</p>
+    <div class="alternatives">
+      <div><strong>Document database (MongoDB):</strong> one flexible document per item, no fixed columns.</div>
+      <div><strong>Key-value store (Redis):</strong> look up a value by its key, very fast, often used as a cache.</div>
+      <div><strong>ORM (SQLAlchemy, Prisma):</strong> write code objects instead of SQL; it still generates SQL underneath.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a table, a _____ holds one kind of information, like an email, for every row.</p>
+        <details><summary>Answer</summary><p><strong>Column.</strong> Columns are the vertical parts of a table: each one stores the same kind of information for every item.</p></details></li>
+      <li><p class="q">In a table, each horizontal line holding one item, like one user, is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Row.</strong> One row is one item; a users table with 100 users has 100 rows.</p></details></li>
+      <li><p class="q">What is the job of a primary key?</p>
+        <ol class="options"><li>Sort the rows in alphabetical order</li><li>Identify each row uniquely</li><li>Link the table to another table</li><li>Store the name of the table</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> A primary key has a different value for every row, so it points to exactly one row. C describes a foreign key, not a primary key.</p></details></li>
+      <li><p class="q">Is it true that two rows in the same table can have the same primary key value?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The whole point of a primary key is to be unique; the database refuses a second row with the same value.</p></details></li>
+      <li><p class="q">A column that stores the primary key of a row in another table is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Foreign key.</strong> It is how one table points to another, like a habit storing its owner's user id.</p></details></li>
+      <li><p class="q">Which SQL keyword keeps only the rows that match a condition?</p>
+        <ol class="options"><li>SELECT</li><li>ORDER BY</li><li>WHERE</li><li>FROM</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> WHERE filters rows. SELECT is tempting, but it chooses which columns to show, not which rows to keep.</p></details></li>
+      <li><p class="q">Is it true that without ORDER BY, a database can return rows in any order?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A table has no guaranteed order. If the order matters, you must ask for it with ORDER BY.</p></details></li>
+      <li><p class="q">What does a JOIN do in a SQL query?</p>
+        <details><summary>Answer</summary><p>It combines rows from two tables by matching a column, usually a foreign key with the primary key it points to. For example, each habit is glued to the user who owns it.</p></details></li>
+      <li><p class="q">Which SQL command changes the values in rows that already exist?</p>
+        <ol class="options"><li>INSERT</li><li>ALTER</li><li>SELECT</li><li>UPDATE</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> UPDATE changes existing rows. ALTER is tempting, but it changes the table's structure (its columns), not the data inside.</p></details></li>
+      <li><p class="q">Is it true that a DELETE with no WHERE removes only the first row?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Without WHERE, DELETE removes every row of the table. WHERE is what limits it to some rows.</p></details></li>
+      <li><p class="q">Why does an index make reading data faster?</p>
+        <details><summary>Answer</summary><p>Like a book index, it is a sorted list that lets the database jump straight to the matching rows, instead of reading every row of the table.</p></details></li>
+      <li><p class="q">What is the main cost of adding an index to a table?</p>
+        <ol class="options"><li>Inserts and updates get a bit slower, and it uses extra space</li><li>SELECT queries become slower</li><li>The table can no longer have a primary key</li><li>Queries may return wrong results</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Every write must also update the index, and the index is stored on disk. B is the opposite of the truth: indexes make reads faster.</p></details></li>
+      <li><p class="q">A group of SQL commands that all succeed or all fail together is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Transaction.</strong> It ends with COMMIT (keep everything) or ROLLBACK (undo everything).</p></details></li>
+      <li><p class="q">What happens to a transaction's changes if one of its steps fails before COMMIT?</p>
+        <details><summary>Answer</summary><p>All its changes are undone (rolled back), so the database goes back to how it was before the transaction started. A bank transfer never leaves money half-moved.</p></details></li>
+      <li><p class="q">In ACID, what does the D, Durability, mean?</p>
+        <ol class="options"><li>All steps of a transaction happen, or none do</li><li>Data always respects rules like unique keys</li><li>Committed changes survive even if the server crashes</li><li>Others never see a transaction's half-finished work</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Durable means saved for good once committed. A is tempting, but that is Atomicity (the A).</p></details></li>
+      <li><p class="q">Is it true that NoSQL document databases usually let items have different fields?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A document database has no fixed columns: each document can have its own fields, unlike rows in a SQL table.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>GROUP BY and aggregate functions (COUNT, SUM, AVG)</li>
+      <li>Kinds of JOIN: INNER vs LEFT JOIN</li>
+      <li>Normalization: how to split data into good tables</li>
+      <li>SQL injection and why to use query parameters</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="relational-databases-and-sql.quiz.json">relational-databases-and-sql.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+{
+  "lesson": "cs/databases/relational-databases-and-sql",
+  "title": "Relational databases and SQL basics",
+  "subject": "cs",
+  "topic": "databases",
+  "difficulty": "beginner",
+  "created": "2026-11-29",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In a table, a _____ holds one kind of information, like an email, for every row.",
+      "answer": "column",
+      "accept": ["columns", "field", "fields", "attribute"],
+      "explanation": "Columns are the vertical parts of a table: each one stores the same kind of information for every item."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "In a table, each horizontal line holding one item, like one user, is called a _____.",
+      "answer": "row",
+      "accept": ["rows", "record", "tuple"],
+      "explanation": "One row is one item; a users table with 100 users has 100 rows."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "What is the job of a primary key?",
+      "options": ["Sort the rows in alphabetical order", "Identify each row uniquely", "Link the table to another table", "Store the name of the table"],
+      "answer": 1,
+      "explanation": "A primary key has a different value for every row, so it points to exactly one row. C describes a foreign key, not a primary key."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that two rows in the same table can have the same primary key value?",
+      "answer": false,
+      "explanation": "The whole point of a primary key is to be unique; the database refuses a second row with the same value."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "A column that stores the primary key of a row in another table is called a _____.",
+      "answer": "foreign key",
+      "accept": ["foreign-key", "foreignkey", "foreign keys", "FK"],
+      "explanation": "It is how one table points to another, like a habit storing its owner's user id."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "Which SQL keyword keeps only the rows that match a condition?",
+      "options": ["SELECT", "ORDER BY", "WHERE", "FROM"],
+      "answer": 2,
+      "explanation": "WHERE filters rows. SELECT is tempting, but it chooses which columns to show, not which rows to keep."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that without ORDER BY, a database can return rows in any order?",
+      "answer": true,
+      "explanation": "A table has no guaranteed order. If the order matters, you must ask for it with ORDER BY."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "What does a JOIN do in a SQL query?",
+      "answer": "It combines rows from two tables by matching a column, usually a foreign key with the primary key it points to.",
+      "explanation": "For example, each habit is glued to the user who owns it, so one result row can show the habit and its owner's name."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "Which SQL command changes the values in rows that already exist?",
+      "options": ["INSERT", "ALTER", "SELECT", "UPDATE"],
+      "answer": 3,
+      "explanation": "UPDATE changes existing rows. ALTER is tempting, but it changes the table's structure (its columns), not the data inside."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that a DELETE with no WHERE removes only the first row?",
+      "answer": false,
+      "explanation": "Without WHERE, DELETE removes every row of the table. WHERE is what limits it to some rows."
+    },
+    {
+      "id": "q11",
+      "type": "open",
+      "question": "Why does an index make reading data faster?",
+      "answer": "Like a book index, it is a sorted list that lets the database jump straight to the matching rows instead of reading every row.",
+      "explanation": "Without an index, the database must scan the whole table; with one, it looks the value up and goes directly to the row."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "What is the main cost of adding an index to a table?",
+      "options": ["Inserts and updates get a bit slower, and it uses extra space", "SELECT queries become slower", "The table can no longer have a primary key", "Queries may return wrong results"],
+      "answer": 0,
+      "explanation": "Every write must also update the index, and the index is stored on disk. B is the opposite of the truth: indexes make reads faster."
+    },
+    {
+      "id": "q13",
+      "type": "fill_blank",
+      "question": "A group of SQL commands that all succeed or all fail together is called a _____.",
+      "answer": "transaction",
+      "accept": ["transactions", "a transaction"],
+      "explanation": "It ends with COMMIT (keep everything) or ROLLBACK (undo everything)."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "What happens to a transaction's changes if one of its steps fails before COMMIT?",
+      "answer": "All its changes are undone (rolled back), so the database goes back to how it was before the transaction started.",
+      "explanation": "This is atomicity: a bank transfer never leaves money half-moved."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "In ACID, what does the D, Durability, mean?",
+      "options": ["All steps of a transaction happen, or none do", "Data always respects rules like unique keys", "Committed changes survive even if the server crashes", "Others never see a transaction's half-finished work"],
+      "answer": 2,
+      "explanation": "Durable means saved for good once committed. A is tempting, but that is Atomicity (the A)."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that NoSQL document databases usually let items have different fields?",
+      "answer": true,
+      "explanation": "A document database has no fixed columns: each document can have its own fields, unlike rows in a SQL table."
+    }
+  ]
+}

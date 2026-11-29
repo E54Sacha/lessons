@@ -80,6 +80,16 @@
       "page": "cs/databases/database-migrations-alembic.html"
     },
     {
+      "id": "cs/databases/relational-databases-and-sql",
+      "title": "Relational databases and SQL basics",
+      "subject": "cs",
+      "topic": "databases",
+      "created": "2026-11-29",
+      "questions": 16,
+      "quiz": "cs/databases/relational-databases-and-sql.quiz.json",
+      "page": "cs/databases/relational-databases-and-sql.html"
+    },
+    {
       "id": "cs/devops/docker-and-docker-compose",
       "title": "Docker and Docker Compose",
       "subject": "cs",
