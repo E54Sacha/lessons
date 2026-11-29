@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Computer security basics · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="security">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="security-basics.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Security</nav>
+    <h1><span class="icon">🛡️</span>Computer security basics</h1>
+    <p class="lede">What security protects (secrecy, correctness, access), how encryption works, the most common attacks, and two simple habits that stop many of them.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Computer security protects three things, called the <strong>CIA triad</strong>. <strong>Confidentiality</strong>: only allowed people can read the data. <strong>Integrity</strong>: nobody can change the data without being noticed. <strong>Availability</strong>: the service works when you need it. Every attack breaks at least one of these three, and every defence protects at least one.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Think of your bank. Strangers must not see your balance (confidentiality). Nobody may secretly change a transfer from 10 € to 1000 € (integrity). And the app must open when you want to pay (availability).</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-eye-slash"></i><div><strong>Confidentiality</strong><span>Only allowed people can read it. Broken by: data leak, spying.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-check"></i><div><strong>Integrity</strong><span>Nobody changes it unnoticed. Broken by: tampering.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-server"></i><div><strong>Availability</strong><span>It works when needed. Broken by: flooding the server, crashes.</span></div></div>
+      </div>
+      <figcaption>The CIA triad: the three things security protects.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Encryption</dt><dd>Scrambling data with a key so only someone with the right key can turn it back into the original.</dd></div>
+      <div><dt>Symmetric encryption</dt><dd>One shared key both locks and unlocks (e.g. AES). Very fast.</dd></div>
+      <div><dt>Asymmetric encryption</dt><dd>Two linked keys: a <em>public key</em> anyone can use to lock, and a <em>private key</em> only the owner keeps to unlock (e.g. RSA). Slower.</dd></div>
+      <div><dt>Hashing</dt><dd>A one-way fingerprint of data: unlike encryption, it can never be turned back (see the lesson on password hashing).</dd></div>
+      <div><dt>Least privilege</dt><dd>Give each person or program only the access it needs for its job, nothing more.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <p>How <strong>HTTPS</strong> (the padlock in your browser) uses both kinds of encryption:</p>
+    <ol class="steps">
+      <li>Your browser connects to the website. The site sends its <strong>public key</strong> inside a certificate that proves who it is.</li>
+      <li>Using asymmetric encryption, browser and site safely agree on a fresh <strong>shared secret key</strong>. A spy on the network can't learn it.</li>
+      <li>From then on, everything is encrypted with that shared key using fast <strong>symmetric</strong> encryption.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-globe"></i>Browser says hello</div>
+        <div class="stop c-orange"><i class="fa-solid fa-certificate"></i>Site sends public key</div>
+        <div class="stop c-orange"><i class="fa-solid fa-key"></i>Agree on shared key (asymmetric)</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-lock"></i>All data encrypted (symmetric)</div>
+      </div>
+      <figcaption>Asymmetric (orange) solves "how do two strangers share a key?"; symmetric (blue) does the fast, heavy work.</figcaption>
+    </figure>
+    <p>Now the most common <strong>attacks</strong>, in plain words:</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-red"><i class="fa-solid fa-fish"></i><div><strong>Phishing</strong><span>A fake email or site tricks a person into giving their password.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-database"></i><div><strong>SQL injection</strong><span>Typed text gets run as a database command.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-code"></i><div><strong>XSS (cross-site scripting)</strong><span>Attacker's script is shown on a page and runs in other users' browsers.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-hammer"></i><div><strong>Brute force</strong><span>Trying millions of passwords until one works.</span></div></div>
+      </div>
+      <figcaption>Four classic attacks. Defences: training and two-factor login, placeholders in queries, escaping user text, limiting login attempts.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>"It works, so I don't need to update." Updates often fix <strong>security holes</strong> that attackers already know about. An old version is an open door with a public map.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>SQL injection, the bad way and the good way (Python):</p>
+<pre><code><span class="comment"># The user types this as their name:</span>
+name = "x' OR '1'='1"
+
+<span class="comment"># BAD: pasting user text inside the SQL code</span>
+query = "SELECT * FROM users WHERE name = '" + name + "'"
+<span class="comment"># becomes: ... WHERE name = 'x' OR '1'='1'</span>
+<span class="comment"># '1'='1' is always true, so it returns EVERY user</span>
+
+<span class="comment"># GOOD: a placeholder (?) keeps data apart from code</span>
+cursor.execute("SELECT * FROM users WHERE name = ?", (name,))
+<span class="comment"># the database treats the whole text as just a name</span></code></pre>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">wrong</span><p>User text is glued into the command, so it can <strong>change</strong> the command.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">right</span><p>User text goes in a separate slot, so it is <strong>only data</strong>.</p></div>
+      </div>
+      <figcaption>The core rule behind SQL injection and XSS: never let user text become code.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Least privilege limits the damage: a hacked account can only touch what it was allowed to.</li>
+        <li>Updates and HTTPS block many attacks for almost no effort.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>No system is 100% secure; humans (phishing) are often the weakest link.</li>
+        <li>More security can mean less convenience (extra login steps).</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Defence in depth:</strong> stack several layers (firewall, passwords, encryption) so one failure is not enough.</div>
+      <div><strong>Two-factor authentication:</strong> a second proof (phone code) so a stolen password alone is useless.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The security property meaning only allowed people can read the data is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Confidentiality.</strong> It is the "C" of the CIA triad: keeping data secret from anyone not allowed to see it.</p></details></li>
+      <li><p class="q">An attacker changes the amount of a bank transfer while it travels. Which property is broken?</p>
+        <ol class="options"><li>Confidentiality</li><li>Integrity</li><li>Availability</li><li>Least privilege</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Integrity means data is not changed unnoticed. A is tempting, but the attacker did not need to keep anything secret from you; they modified the data.</p></details></li>
+      <li><p class="q">Is it true that knocking a website offline with a flood of fake traffic is an attack on availability?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The data may stay secret and unchanged, but real users can no longer reach the service, so availability is broken.</p></details></li>
+      <li><p class="q">Encryption that uses the same key to lock and unlock data is called _____ encryption.</p>
+        <details><summary>Answer</summary><p><strong>Symmetric.</strong> Both sides share one key. It is fast, but the key must somehow be shared safely first.</p></details></li>
+      <li><p class="q">Is it true that in asymmetric encryption you must keep your public key secret?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The public key is meant to be shared with everyone. Only the private key must stay secret.</p></details></li>
+      <li><p class="q">A message is encrypted with someone's public key. Which key can decrypt it?</p>
+        <ol class="options"><li>The same public key</li><li>Any shared password</li><li>The owner's private key</li><li>The website's certificate</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Public and private keys are a linked pair: what the public key locks, only the private key unlocks. A is the mix-up with symmetric encryption.</p></details></li>
+      <li><p class="q">Why does HTTPS start with asymmetric encryption, then switch to symmetric encryption?</p>
+        <details><summary>Answer</summary><p>Asymmetric encryption lets two strangers safely agree on a shared key over an open network. Symmetric encryption is much faster, so it is used for all the actual data.</p></details></li>
+      <li><p class="q">Is it true that a hash can be turned back into the original data if you have the right key?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Hashing is one-way and uses no key to reverse it. That is the difference with encryption, which is made to be undone with the key.</p></details></li>
+      <li><p class="q">Which attack tricks a person into typing their password on a fake website?</p>
+        <ol class="options"><li>Brute force</li><li>Cross-site scripting</li><li>Phishing</li><li>SQL injection</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Phishing fools the human, not the computer. Brute force also steals passwords, but by guessing, not by tricking anyone.</p></details></li>
+      <li><p class="q">What is the main defence against SQL injection?</p>
+        <ol class="options"><li>Encrypting the database</li><li>Hiding error messages from users</li><li>Forcing longer passwords</li><li>Using placeholders that keep user text separate from the query</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Placeholders make the database treat user text as data, never as code. A is tempting, but encryption protects stored data, not the query being run.</p></details></li>
+      <li><p class="q">An attack that makes a website show a malicious script that runs in other users' browsers is called _____.</p>
+        <details><summary>Answer</summary><p><strong>XSS (cross-site scripting).</strong> The attacker's code runs in the victim's browser, for example to steal their session. The defence is to escape user text before showing it.</p></details></li>
+      <li><p class="q">Why does limiting the number of login attempts protect against brute force?</p>
+        <details><summary>Answer</summary><p>Brute force needs to try a huge number of passwords. If only a few tries are allowed per minute, guessing would take far too long to succeed.</p></details></li>
+      <li><p class="q">Is it true that least privilege means giving each user or program only the access it needs for its job?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> For example, a website's database account can read and write its own tables but cannot delete the whole database.</p></details></li>
+      <li><p class="q">Why does least privilege still help after an account has been hacked?</p>
+        <details><summary>Answer</summary><p>The attacker only gets what that account was allowed to do, so the damage stays small instead of reaching the whole system.</p></details></li>
+      <li><p class="q">Is it true that skipping updates is safe as long as your software still works fine?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Updates often fix security holes that attackers already know about. Working software can still be an easy target.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>How HTTPS certificates prove a website is real</li>
+      <li>Two-factor authentication and why it beats passwords alone</li>
+      <li>CSRF, another common web attack</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="security-basics.quiz.json">security-basics.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -80,6 +80,16 @@
       "page": "cs/security/password-hashing-and-session-tokens.html"
     },
     {
+      "id": "cs/security/security-basics",
+      "title": "Computer security basics",
+      "subject": "cs",
+      "topic": "security",
+      "created": "2026-11-29",
+      "questions": 15,
+      "quiz": "cs/security/security-basics.quiz.json",
+      "page": "cs/security/security-basics.html"
+    },
+    {
       "id": "cs/web-development/cors",
       "title": "CORS: how browsers let one website call another",
       "subject": "cs",
