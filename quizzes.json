@@ -50,6 +50,16 @@
       "page": "cs/claude-code/subagents.html"
     },
     {
+      "id": "cs/complexity/big-o-notation",
+      "title": "Algorithm complexity and Big-O notation",
+      "subject": "cs",
+      "topic": "complexity",
+      "created": "2026-11-29",
+      "questions": 20,
+      "quiz": "cs/complexity/big-o-notation.quiz.json",
+      "page": "cs/complexity/big-o-notation.html"
+    },
+    {
       "id": "cs/databases/database-migrations-alembic",
       "title": "Database migrations with Alembic",
       "subject": "cs",

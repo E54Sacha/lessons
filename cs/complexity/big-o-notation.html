@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Algorithm complexity and Big-O notation · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="complexity">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="big-o-notation.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Complexity</nav>
+    <h1><span class="icon">📈</span>Algorithm complexity and Big-O notation</h1>
+    <p class="lede">A simple way to say how much slower (or hungrier for memory) an algorithm gets when its input gets bigger.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Timing a program in seconds is unreliable: the same code runs faster on a new laptop, slower on an old phone. So instead we ask: <strong>if the input gets 10 times bigger, how much more work does the algorithm do?</strong> Big-O notation writes the answer as a short label like \( O(n) \) or \( O(n^2) \), where \( n \) is the size of the input. It describes the <em>shape of the growth</em>, not the exact time.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Handing out flyers to a crowd: one per person is \( O(n) \), double the crowd, double the work. Making everyone shake hands with everyone is \( O(n^2) \), double the crowd, four times the handshakes.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-green"><i class="fa-solid fa-bolt"></i><div><strong>O(1) · constant</strong><span>Read one item by its position: <code>prices[42]</code>. Like opening a book at a known page.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-magnifying-glass"></i><div><strong>O(log n) · logarithmic</strong><span>Binary search in a sorted list: halve it each step. Like finding a word in a dictionary.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-list"></i><div><strong>O(n) · linear</strong><span>Look at every item once: <code>max(prices)</code>. Like checking every receipt.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-arrow-down-wide-short"></i><div><strong>O(n log n) · "n log n"</strong><span>Good sorting: <code>sorted(names)</code>. Like sorting cards by splitting and merging piles.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-handshake"></i><div><strong>O(n²) · quadratic</strong><span>Compare every pair (two nested loops). Like everyone shaking everyone's hand.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-explosion"></i><div><strong>O(2ⁿ) · exponential</strong><span>Try every combination. Like testing every set of pizza toppings.</span></div></div>
+      </div>
+      <figcaption>The six common classes, from fastest-growing-slowest (green) to explosive (red).</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-green"><div class="value">1</div><div class="label">O(1)</div></div>
+        <div class="stat c-green"><div class="value">≈ 10</div><div class="label">O(log n)</div></div>
+        <div class="stat c-blue"><div class="value">1 000</div><div class="label">O(n)</div></div>
+        <div class="stat c-blue"><div class="value">≈ 10 000</div><div class="label">O(n log n)</div></div>
+        <div class="stat c-orange"><div class="value">1 000 000</div><div class="label">O(n²)</div></div>
+        <div class="stat c-red"><div class="value">≈ 10³⁰¹</div><div class="label">O(2ⁿ)</div></div>
+      </div>
+      <figcaption>Number of steps for an input of n = 1 000 items. The class matters far more than the computer's speed.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Input size (n)</dt><dd>How big the data is: number of items in a list, characters in a text, etc.</dd></div>
+      <div><dt>Big-O notation</dt><dd>A label that says how the work grows with n, ignoring constants and small terms.</dd></div>
+      <div><dt>Time complexity</dt><dd>How the number of steps grows with n.</dd></div>
+      <div><dt>Space complexity</dt><dd>How the extra memory needed grows with n.</dd></div>
+      <div><dt>Best / worst / average case</dt><dd>The luckiest input, the unluckiest input, and a typical input of the same size.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Find n:</strong> decide what "size of the input" means (often the length of a list).</li>
+      <li><strong>Count loop runs:</strong> a loop over all n items runs n times, so it is \( O(n) \). Simple lines (a sum, an index) are \( O(1) \).</li>
+      <li><strong>Nested loops multiply:</strong> a loop of n inside a loop of n gives \( n \times n = O(n^2) \). Loops one <em>after</em> another add up instead.</li>
+      <li><strong>Keep the biggest term, drop constants:</strong> \( 3n^2 + 5n + 20 \) becomes \( O(n^2) \). For huge n, the \( n^2 \) part is almost all the work, and the constant 3 depends on the machine anyway.</li>
+      <li><strong>Say which case:</strong> searching a list is \( O(1) \) if the item is first (best), \( O(n) \) if it is last or missing (worst). The average is about n/2 steps, still \( O(n) \). Big-O usually quotes the <strong>worst case</strong>, because it is a guarantee.</li>
+      <li><strong>Check memory too:</strong> making a copy of the list costs \( O(n) \) extra space; a few counters cost \( O(1) \).</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-gray"><i class="fa-solid fa-code"></i>Look at each loop</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Is it inside another loop?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-orange">yes</span><div class="node c-orange"><i class="fa-solid fa-xmark"></i><span class="tag">Multiply</span>n × n = O(n²)</div></div>
+        <div class="branch"><span class="chip c-blue">no, one after another</span><div class="node c-blue"><i class="fa-solid fa-plus"></i><span class="tag">Add</span>n + n = O(n)</div></div>
+      </div>
+      <figcaption>Nested loops multiply; loops in a row add. Then keep only the biggest term.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-gray"><span class="chip c-gray">exact count</span><p>\( 3n^2 + 5n + 20 \) steps</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">Big-O</span><p>\( O(n^2) \)</p></div>
+      </div>
+      <figcaption>Drop the constant factor (3) and the smaller terms (5n, 20).</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Not every loop inside a loop is \( O(n^2) \). If the inner loop always runs 10 times, the total is \( 10n \), which is just \( O(n) \). Ask: <em>does the inner loop grow with n?</em></p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>This Python function adds up a list, then counts pairs that sum to zero. Read the comments to see how each part is counted.</p>
+<pre><code>def sum_and_zero_pairs(items):
+    total = 0                    <span class="comment"># O(1): runs once</span>
+    for x in items:              <span class="comment"># runs n times</span>
+        total += x               <span class="comment"># so this loop is O(n)</span>
+
+    pairs = 0
+    for a in items:              <span class="comment"># runs n times...</span>
+        for b in items:          <span class="comment"># ...and n times for EACH a</span>
+            if a + b == 0:
+                pairs += 1       <span class="comment"># n × n = O(n²)</span>
+
+    return total, pairs          <span class="comment"># O(1) + O(n) + O(n²) = O(n²)</span>
+    <span class="comment"># space: only 3 counters, so O(1) extra memory</span></code></pre>
+    <p>The two parts come one after another, so we add them: \( O(n) + O(n^2) \). We keep the biggest term: the whole function is \( O(n^2) \) in time and \( O(1) \) in space. With 1 000 items, the nested part does 1 000 000 checks while the first loop does only 1 000.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Compares algorithms without running them, on any machine.</li>
+        <li>Predicts what happens when the data grows from 100 to 1 million items.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Hides constants: for small n, an \( O(n^2) \) algorithm can beat an \( O(n \log n) \) one.</li>
+        <li>Says nothing about real seconds; you still need to measure for fine tuning.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Benchmarking:</strong> time the real code on real data; precise, but only for that machine and that input.</div>
+      <div><strong>Exact step counting:</strong> count every operation (like \( 3n^2 + 5n + 20 \)); detailed, but tedious and rarely needed.</div>
+      <div><strong>Big-Θ and Big-Ω:</strong> related notations for a tight bound and a lower bound, seen in more advanced courses.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Big-O notation describes how the work of an algorithm _____ as the input gets bigger.</p>
+        <details><summary>Answer</summary><p><strong>Grows.</strong> Big-O is about the shape of the growth when n increases, not about an exact amount of work.</p></details></li>
+      <li><p class="q">Is it true that Big-O tells you the exact number of seconds a program takes?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Seconds depend on the machine. Big-O only says how the work grows as the input grows.</p></details></li>
+      <li><p class="q">Why do we measure how the work grows instead of timing the program in seconds?</p>
+        <details><summary>Answer</summary><p>Because seconds change with the computer, the language and what else is running. Growth with input size is a property of the algorithm itself, so it lets us compare algorithms fairly on any machine.</p></details></li>
+      <li><p class="q">What is the time complexity of reading one item of an array by its position?</p>
+        <ol class="options"><li>O(n)</li><li>O(1)</li><li>O(log n)</li><li>O(n²)</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The computer jumps straight to that position, whatever the size of the array. O(n) is tempting, but no other items are looked at.</p></details></li>
+      <li><p class="q">A single loop that visits each of the n items once takes _____ time.</p>
+        <details><summary>Answer</summary><p><strong>O(n), or linear.</strong> The loop body runs once per item, so the work grows in proportion to n.</p></details></li>
+      <li><p class="q">What is the time complexity of binary search in a sorted list?</p>
+        <ol class="options"><li>O(n)</li><li>O(n²)</li><li>O(1)</li><li>O(log n)</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Each step throws away half of the remaining items, so doubling n adds only one step. O(n) is the cost of searching an unsorted list item by item.</p></details></li>
+      <li><p class="q">What is the time complexity of a good general sorting algorithm, like merge sort?</p>
+        <ol class="options"><li>O(n)</li><li>O(log n)</li><li>O(n log n)</li><li>O(2ⁿ)</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> It splits the list about log n times and does about n work at each level. O(n) is tempting, but comparison-based sorting cannot do better than n log n in general.</p></details></li>
+      <li><p class="q">Is it true that two nested loops, each running over all n items, usually give O(n²)?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The inner loop runs n times for each of the n runs of the outer loop, so n × n steps.</p></details></li>
+      <li><p class="q">Why do O(2ⁿ) algorithms become unusable even for inputs as small as n = 50?</p>
+        <details><summary>Answer</summary><p>Because each extra item doubles the work. With n = 50 that is about 10¹⁵ steps, which would take days or years even on a fast computer.</p></details></li>
+      <li><p class="q">What is the Big-O of an algorithm that does 3n² + 5n + 20 steps?</p>
+        <ol class="options"><li>O(n²)</li><li>O(3n²)</li><li>O(n² + n)</li><li>O(20)</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> We drop the constant factor 3 and the smaller terms 5n and 20. O(3n²) is tempting, but constants are always removed in Big-O.</p></details></li>
+      <li><p class="q">Is it true that O(2n) grows faster than O(n) in Big-O terms?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Constants are dropped, so O(2n) is simply O(n). Both double when n doubles.</p></details></li>
+      <li><p class="q">Why can we ignore the smaller terms, like the 5n in 3n² + 5n?</p>
+        <details><summary>Answer</summary><p>Because when n is large, the biggest term makes up almost all the work. With n = 1 000, 3n² is 3 000 000 while 5n is only 5 000.</p></details></li>
+      <li><p class="q">The input that makes an algorithm do the most work is called the _____ case.</p>
+        <details><summary>Answer</summary><p><strong>Worst.</strong> For a search, the worst case is when the item is last or not in the list at all.</p></details></li>
+      <li><p class="q">When you search an unsorted list one item at a time, what is the best case?</p>
+        <ol class="options"><li>O(log n)</li><li>O(1)</li><li>O(n)</li><li>O(n²)</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> If the item is the very first one, you stop after one check. O(n) is the worst case, not the best.</p></details></li>
+      <li><p class="q">What does the average case of an algorithm describe?</p>
+        <details><summary>Answer</summary><p>The amount of work for a typical input of size n. For a list search, you check about half the list on average, which is still O(n).</p></details></li>
+      <li><p class="q">Is it true that Big-O is usually given for the worst case?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The worst case is a guarantee: the algorithm will never be slower than that, whatever the input.</p></details></li>
+      <li><p class="q">How the extra memory an algorithm needs grows with n is called its _____ complexity.</p>
+        <details><summary>Answer</summary><p><strong>Space.</strong> Time complexity counts steps; space complexity counts extra memory.</p></details></li>
+      <li><p class="q">What is the extra space needed by a function that makes a full copy of a list of n items?</p>
+        <ol class="options"><li>O(1)</li><li>O(log n)</li><li>O(n²)</li><li>O(n)</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The copy holds n items, so the memory grows with n. O(1) would only be true if it used a fixed number of variables.</p></details></li>
+      <li><p class="q">A loop runs n times, and inside it a second loop always runs exactly 10 times. What is the total time complexity?</p>
+        <ol class="options"><li>O(n²)</li><li>O(n)</li><li>O(10)</li><li>O(n log n)</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The total is 10 × n steps, and the constant 10 is dropped. O(n²) is tempting, but the inner loop does not grow with n.</p></details></li>
+      <li><p class="q">Is it true that an O(n²) algorithm is always slower than an O(n) algorithm, for every input size?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Big-O hides constants. For small inputs, an O(n²) algorithm with tiny constants can be faster; the O(n) one only wins for large enough n.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>How binary search works, step by step</li>
+      <li>Why merge sort is O(n log n) and bubble sort is O(n²)</li>
+      <li>Complexity of recursive functions</li>
+      <li>Big-Θ and Big-Ω notations</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="big-o-notation.quiz.json">big-o-notation.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
