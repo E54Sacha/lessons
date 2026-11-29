@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How a computer works: CPU, memory and storage · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="how-a-computer-works.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">🖥️</span>How a computer works: CPU, memory and storage</h1>
+    <p class="lede">A computer is a fast worker (the CPU) that keeps repeating one simple loop, fed by memories that trade speed for size.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Every computer has three main parts. The <strong>CPU</strong> (processor) runs the instructions of programs. <strong>RAM</strong> holds the programs and data in use right now. <strong>Storage</strong> (SSD or hard disk) keeps everything for the long term, even when the power is off. To run a program, the computer copies it from storage into RAM, and the CPU then reads it from RAM, one instruction at a time.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A cook in a kitchen. The cupboard (storage) holds every ingredient but is far away. The worktop (RAM) holds what you need for today's recipe. The cook's hands (CPU registers) hold the one or two things being used this very second.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-gray"><i class="fa-solid fa-hard-drive"></i><span class="tag">Storage</span>keeps everything<small>slow, huge, permanent</small></div>
+        <div class="arrow c-gray">copy</div>
+        <div class="node c-blue"><i class="fa-solid fa-memory"></i><span class="tag">RAM</span>what is in use<small>fast, erased at power off</small></div>
+        <div class="arrow both c-blue">read / write</div>
+        <div class="node c-purple"><i class="fa-solid fa-microchip"></i><span class="tag">CPU</span>runs instructions<small>fastest</small></div>
+      </div>
+      <figcaption>Programs move from storage to RAM, then the CPU works with RAM.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Bit and byte</dt><dd>A bit is one 0 or 1; a byte is a group of 8 bits, so it can hold 2⁸ = 256 different values.</dd></div>
+      <div><dt>Register</dt><dd>A tiny, super fast storage spot inside the CPU that holds the value being worked on right now.</dd></div>
+      <div><dt>Clock speed</dt><dd>How many times per second the CPU's internal clock ticks; 3 GHz means 3 billion ticks per second.</dd></div>
+      <div><dt>Cache</dt><dd>A small, fast memory between the CPU and RAM that keeps copies of recently used data.</dd></div>
+      <div><dt>Volatile</dt><dd>Memory that loses its content when the power is off, like RAM.</dd></div>
+    </dl>
+    <figure class="illus">
+      <svg viewBox="0 0 340 110" role="img" aria-label="One byte made of 8 bits: 0 0 0 0 0 1 0 1, with place values 128 to 1 below, equal to 4 plus 1, which is 5">
+        <rect class="svg-box" x="10" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-box" x="50" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-box" x="90" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-box" x="130" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-box" x="170" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-accent" x="210" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-box" x="250" y="16" width="36" height="36" rx="6"/>
+        <rect class="svg-accent" x="290" y="16" width="36" height="36" rx="6"/>
+        <text class="svg-text" x="28" y="40" text-anchor="middle">0</text>
+        <text class="svg-text" x="68" y="40" text-anchor="middle">0</text>
+        <text class="svg-text" x="108" y="40" text-anchor="middle">0</text>
+        <text class="svg-text" x="148" y="40" text-anchor="middle">0</text>
+        <text class="svg-text" x="188" y="40" text-anchor="middle">0</text>
+        <text class="svg-strong" x="228" y="40" text-anchor="middle">1</text>
+        <text class="svg-text" x="268" y="40" text-anchor="middle">0</text>
+        <text class="svg-strong" x="308" y="40" text-anchor="middle">1</text>
+        <text class="svg-label" x="28" y="70" text-anchor="middle">128</text>
+        <text class="svg-label" x="68" y="70" text-anchor="middle">64</text>
+        <text class="svg-label" x="108" y="70" text-anchor="middle">32</text>
+        <text class="svg-label" x="148" y="70" text-anchor="middle">16</text>
+        <text class="svg-label" x="188" y="70" text-anchor="middle">8</text>
+        <text class="svg-label" x="228" y="70" text-anchor="middle">4</text>
+        <text class="svg-label" x="268" y="70" text-anchor="middle">2</text>
+        <text class="svg-label" x="308" y="70" text-anchor="middle">1</text>
+        <text class="svg-strong" x="170" y="100" text-anchor="middle">4 + 1 = 5</text>
+      </svg>
+      <figcaption>One byte = 8 bits. Each bit is worth a power of 2; add the ones that are 1.</figcaption>
+    </figure>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Fetch:</strong> the CPU reads the next instruction from memory. A special register (the program counter) remembers where it is.</li>
+      <li><strong>Decode:</strong> the CPU works out what the instruction means ("add two numbers", "copy a value"…).</li>
+      <li><strong>Execute:</strong> the CPU does it, using values held in its registers, and stores the result.</li>
+      <li>Repeat. Each clock tick moves the work forward, so a 3 GHz CPU runs billions of instructions per second.</li>
+      <li>When the CPU needs data, it looks in the closest, fastest memory first (registers, then cache, then RAM, then disk).</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-download"></i>Fetch</div>
+        <div class="stop c-purple"><i class="fa-solid fa-magnifying-glass"></i>Decode</div>
+        <div class="stop c-green"><i class="fa-solid fa-gears"></i>Execute</div>
+        <div class="stop c-gray"><i class="fa-solid fa-rotate"></i>Next instruction</div>
+      </div>
+      <figcaption>The fetch-decode-execute cycle repeats for every instruction, forever.</figcaption>
+    </figure>
+    <p>Why several memories? Fast memory is expensive and small; big memory is cheap and slow. So computers stack them, from tiny and fast to huge and slow. Imagine one register access took 1 second:</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-microchip"></i><div><strong>Registers · ≈ 0.3 ns</strong><span>a few hundred bytes · "1 second"</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-bolt"></i><div><strong>Cache · ≈ 1 to 20 ns</strong><span>a few MB · "3 seconds to 1 minute"</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-memory"></i><div><strong>RAM · ≈ 100 ns</strong><span>8 to 32 GB · "5 minutes"</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-hard-drive"></i><div><strong>SSD ≈ 0.1 ms · hard disk ≈ 10 ms</strong><span>hundreds of GB to TB · "4 days" to "1 year"</span></div></div>
+      </div>
+      <figcaption>The memory hierarchy: each level down is bigger, cheaper and much slower.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Clock speed is not the whole story. A 3 GHz CPU can beat a 4 GHz one if it does more work per tick or waits less for memory.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>The line <code>c = a + b</code> becomes a few machine instructions. The CPU runs fetch-decode-execute once for each:</p>
+<pre><code>LOAD  R1, [100]    <span class="comment">; copy a from RAM address 100 into register R1</span>
+LOAD  R2, [101]    <span class="comment">; copy b from address 101 into register R2</span>
+ADD   R3, R1, R2   <span class="comment">; add the two registers, result in R3</span>
+STORE R3, [102]    <span class="comment">; copy the result back to RAM (variable c)</span></code></pre>
+    <p>The ADD is fast because both values are already in registers. The LOADs are the slow part: if the data is not in cache, the CPU waits about 100 ns for RAM, which is around 300 clock ticks at 3 GHz:</p>
+    <div class="math">$$\text{one tick} = \frac{1}{3 \times 10^{9}\ \text{Hz}} \approx 0.33\ \text{ns} \qquad \frac{100\ \text{ns}}{0.33\ \text{ns}} \approx 300\ \text{ticks}$$</div>
+    <div class="stats">
+      <div class="stat c-purple"><div class="value">0.33 ns</div><div class="label">one tick at 3 GHz</div></div>
+      <div class="stat c-orange"><div class="value">≈ 300</div><div class="label">ticks lost waiting for RAM</div></div>
+      <div class="stat c-gray"><div class="value">1 byte</div><div class="label">= 8 bits</div></div>
+    </div>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>One simple loop can run any program: the same CPU plays games or edits text.</li>
+        <li>The memory hierarchy gives near-register speed for frequently used data, with huge cheap capacity behind it.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>The CPU often waits for memory: moving data, not computing, is usually the bottleneck.</li>
+        <li>Clock speeds stopped growing around 4 to 5 GHz because faster chips get too hot.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Multi-core CPUs:</strong> several CPUs on one chip run different instructions at the same time.</div>
+      <div><strong>GPUs:</strong> thousands of simple cores doing the same calculation on lots of data at once (graphics, AI).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">A group of 8 bits is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Byte.</strong> A bit is a single 0 or 1, and 8 of them together make one byte.</p></details></li>
+      <li><p class="q">How many different values can one byte represent?</p>
+        <ol class="options"><li>8</li><li>256</li><li>1000</li><li>255</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 8 bits give 2⁸ = 256 combinations (0 to 255). D is tempting, but 255 is the largest value, not the number of values, because 0 also counts.</p></details></li>
+      <li><p class="q">Which part of a computer runs the instructions of a program?</p>
+        <ol class="options"><li>The CPU</li><li>RAM</li><li>The SSD or hard disk</li><li>The motherboard</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The CPU (processor) carries out instructions. RAM and storage only hold programs and data, and the motherboard just connects the parts.</p></details></li>
+      <li><p class="q">Is it true that RAM keeps its data when the computer is switched off?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> RAM is volatile: it is erased when the power goes off. Storage (SSD or hard disk) is what keeps data long term.</p></details></li>
+      <li><p class="q">Why is a program copied from storage into RAM before the CPU runs it?</p>
+        <details><summary>Answer</summary><p>Because storage is far too slow for the CPU. RAM is thousands of times faster, so the CPU can read instructions and data quickly.</p></details></li>
+      <li><p class="q">For every instruction, the CPU repeats three steps: fetch, decode and _____.</p>
+        <details><summary>Answer</summary><p><strong>Execute.</strong> The CPU fetches the instruction, decodes what it means, then executes it, and starts again with the next one.</p></details></li>
+      <li><p class="q">What does the CPU do during the decode step?</p>
+        <ol class="options"><li>It reads the instruction from memory</li><li>It works out what the instruction means</li><li>It does the calculation</li><li>It saves the result to the disk</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Decoding means understanding the instruction. A is the fetch step and C is the execute step.</p></details></li>
+      <li><p class="q">Is it true that a modern CPU repeats the fetch-decode-execute cycle billions of times per second?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A CPU ticks billions of times per second (GHz), so it runs billions of instructions every second.</p></details></li>
+      <li><p class="q">The tiny, super fast storage spots inside the CPU are called _____.</p>
+        <details><summary>Answer</summary><p><strong>Registers.</strong> They hold the values the CPU is working on right now, which is why they are the fastest memory of all.</p></details></li>
+      <li><p class="q">A CPU with a clock speed of 2 GHz ticks how many times per second?</p>
+        <ol class="options"><li>2 thousand</li><li>2 million</li><li>2 billion</li><li>2 trillion</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Giga means billion, so 2 GHz is 2 billion ticks per second. B is tempting, but million is mega (MHz).</p></details></li>
+      <li><p class="q">Is it true that a higher clock speed always makes one CPU faster than another?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Speed also depends on how much work the CPU does per tick, its cache and its number of cores.</p></details></li>
+      <li><p class="q">Which list goes from the fastest memory to the slowest?</p>
+        <ol class="options"><li>Cache, registers, RAM, disk</li><li>RAM, cache, registers, disk</li><li>Registers, RAM, cache, disk</li><li>Registers, cache, RAM, disk</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Registers are inside the CPU, cache sits right next to it, RAM is further away and disk is slowest. A is tempting, but registers are even faster than cache.</p></details></li>
+      <li><p class="q">Is it true that reading from a hard disk is much slower than reading from RAM?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> RAM answers in about 100 ns, a hard disk in about 10 ms: roughly 100,000 times slower.</p></details></li>
+      <li><p class="q">The small, fast memory between the CPU and RAM that keeps recently used data is called the _____.</p>
+        <details><summary>Answer</summary><p><strong>Cache.</strong> It keeps copies of data the CPU used recently, so the CPU does not have to wait for RAM again.</p></details></li>
+      <li><p class="q">How does a cache make the CPU faster?</p>
+        <details><summary>Answer</summary><p>It keeps copies of recently used data close to the CPU. Programs often reuse the same data, so most reads are answered by the fast cache instead of slow RAM, and the CPU waits less.</p></details></li>
+      <li><p class="q">Why don't computers use only the fastest kind of memory everywhere?</p>
+        <details><summary>Answer</summary><p>Fast memory is very expensive and small. A hierarchy puts a little fast memory near the CPU for the data used most, and lots of cheap, slower memory behind it for everything else.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Binary and hexadecimal numbers</li>
+      <li>Pipelining: how a CPU overlaps fetch, decode and execute</li>
+      <li>Multi-core CPUs and how programs use them</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="how-a-computer-works.quiz.json">how-a-computer-works.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

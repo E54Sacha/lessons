@@ -70,6 +70,16 @@
       "page": "cs/complexity/big-o-notation.html"
     },
     {
+      "id": "cs/computer-architecture/how-a-computer-works",
+      "title": "How a computer works: CPU, memory and storage",
+      "subject": "cs",
+      "topic": "computer-architecture",
+      "created": "2026-11-29",
+      "questions": 16,
+      "quiz": "cs/computer-architecture/how-a-computer-works.quiz.json",
+      "page": "cs/computer-architecture/how-a-computer-works.html"
+    },
+    {
       "id": "cs/databases/database-migrations-alembic",
       "title": "Database migrations with Alembic",
       "subject": "cs",

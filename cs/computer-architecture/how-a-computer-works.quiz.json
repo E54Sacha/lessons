@@ -1,0 +1,131 @@
+{
+  "lesson": "cs/computer-architecture/how-a-computer-works",
+  "title": "How a computer works: CPU, memory and storage",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-11-29",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "A group of 8 bits is called a _____.",
+      "answer": "byte",
+      "accept": ["bytes", "a byte", "octet"],
+      "explanation": "A bit is a single 0 or 1, and 8 of them together make one byte."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "How many different values can one byte represent?",
+      "options": ["8", "256", "1000", "255"],
+      "answer": 1,
+      "explanation": "8 bits give 2⁸ = 256 combinations (0 to 255). D is tempting, but 255 is the largest value, not the number of values, because 0 also counts."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "Which part of a computer runs the instructions of a program?",
+      "options": ["The CPU", "RAM", "The SSD or hard disk", "The motherboard"],
+      "answer": 0,
+      "explanation": "The CPU (processor) carries out instructions. RAM and storage only hold programs and data, and the motherboard just connects the parts."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that RAM keeps its data when the computer is switched off?",
+      "answer": false,
+      "explanation": "RAM is volatile: it is erased when the power goes off. Storage (SSD or hard disk) is what keeps data long term."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "Why is a program copied from storage into RAM before the CPU runs it?",
+      "answer": "Because storage is far too slow for the CPU. RAM is thousands of times faster, so the CPU can read instructions and data quickly.",
+      "explanation": "The CPU would spend almost all its time waiting if it read every instruction directly from an SSD or hard disk."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "question": "For every instruction, the CPU repeats three steps: fetch, decode and _____.",
+      "answer": "execute",
+      "accept": ["execution", "executes", "exec"],
+      "explanation": "The CPU fetches the instruction, decodes what it means, then executes it, and starts again with the next one."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "What does the CPU do during the decode step?",
+      "options": ["It reads the instruction from memory", "It works out what the instruction means", "It does the calculation", "It saves the result to the disk"],
+      "answer": 1,
+      "explanation": "Decoding means understanding the instruction. A is the fetch step and C is the execute step."
+    },
+    {
+      "id": "q8",
+      "type": "true_false",
+      "question": "Is it true that a modern CPU repeats the fetch-decode-execute cycle billions of times per second?",
+      "answer": true,
+      "explanation": "A CPU ticks billions of times per second (GHz), so it runs billions of instructions every second."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "The tiny, super fast storage spots inside the CPU are called _____.",
+      "answer": "registers",
+      "accept": ["register", "CPU registers", "processor registers"],
+      "explanation": "They hold the values the CPU is working on right now, which is why they are the fastest memory of all."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "A CPU with a clock speed of 2 GHz ticks how many times per second?",
+      "options": ["2 thousand", "2 million", "2 billion", "2 trillion"],
+      "answer": 2,
+      "explanation": "Giga means billion, so 2 GHz is 2 billion ticks per second. B is tempting, but million is mega (MHz)."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that a higher clock speed always makes one CPU faster than another?",
+      "answer": false,
+      "explanation": "Speed also depends on how much work the CPU does per tick, its cache and its number of cores."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Which list goes from the fastest memory to the slowest?",
+      "options": ["Cache, registers, RAM, disk", "RAM, cache, registers, disk", "Registers, RAM, cache, disk", "Registers, cache, RAM, disk"],
+      "answer": 3,
+      "explanation": "Registers are inside the CPU, cache sits right next to it, RAM is further away and disk is slowest. A is tempting, but registers are even faster than cache."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that reading from a hard disk is much slower than reading from RAM?",
+      "answer": true,
+      "explanation": "RAM answers in about 100 ns, a hard disk in about 10 ms: roughly 100,000 times slower."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "The small, fast memory between the CPU and RAM that keeps recently used data is called the _____.",
+      "answer": "cache",
+      "accept": ["cache memory", "CPU cache", "caches"],
+      "explanation": "It keeps copies of data the CPU used recently, so the CPU does not have to wait for RAM again."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "How does a cache make the CPU faster?",
+      "answer": "It keeps copies of recently used data close to the CPU, so most reads are answered by the fast cache instead of slow RAM.",
+      "explanation": "Programs often reuse the same data, so most reads hit the cache and the CPU waits less."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "Why don't computers use only the fastest kind of memory everywhere?",
+      "answer": "Fast memory is very expensive and small, so a hierarchy puts a little fast memory near the CPU and lots of cheap, slower memory behind it.",
+      "explanation": "The data used most stays in the small fast levels, while everything else lives in the big cheap levels."
+    }
+  ]
+}
