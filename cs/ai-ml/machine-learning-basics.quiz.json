@@ -1,0 +1,177 @@
+{
+  "lesson": "cs/ai-ml/machine-learning-basics",
+  "title": "Machine learning basics",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-11-29",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "Machine learning is a part of AI, and deep learning is a part of _____.",
+      "answer": "machine learning",
+      "accept": ["ML", "machine-learning", "machinelearning"],
+      "explanation": "The families are nested: AI contains ML, and ML contains deep learning (neural networks with many layers)."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What makes machine learning different from classic programming?",
+      "options": [
+        "The computer learns the rules from examples instead of being given them",
+        "The computer runs the same code but faster",
+        "The program must be written in a special AI language",
+        "The computer never makes mistakes"
+      ],
+      "answer": 0,
+      "explanation": "In ML, a person provides data and the program finds the rules. ML models can still make mistakes, so D is wrong."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "Which task is supervised learning?",
+      "options": [
+        "Grouping customers by shopping habits, with no groups given in advance",
+        "Predicting a house price from past sales whose prices are known",
+        "Finding groups of similar news articles with no categories given",
+        "Spotting patterns in sensor data that has no answers attached"
+      ],
+      "answer": 1,
+      "explanation": "Supervised learning needs the right answer (the label) for each training example, here the known prices. The other tasks have no labels, so they are unsupervised."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that unsupervised learning needs a label for every example?",
+      "answer": false,
+      "explanation": "Unsupervised learning works without labels: the model finds structure, like groups, on its own. Labels are what supervised learning needs."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "In a dataset, the right answer we want the model to predict is called the _____.",
+      "answer": "label",
+      "accept": ["labels", "target", "label y"],
+      "explanation": "For a house-price model, the price is the label; the model learns to predict it."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "question": "The input measurements that describe each example, like a house's size, are called _____.",
+      "answer": "features",
+      "accept": ["feature", "input features"],
+      "explanation": "Features are what the model gets as input; the label is what it must predict."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "What is a parameter of a model?",
+      "options": [
+        "The right answer stored in the training data",
+        "A measurement given to the model as input",
+        "A number inside the model that training adjusts",
+        "The number of examples in the dataset"
+      ],
+      "answer": 2,
+      "explanation": "Parameters (weights) are the adjustable numbers of the function, like \\( w \\) in \\( \\hat{y} = w\\,x \\). A describes a label and B describes a feature."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "What does the loss tell us during training?",
+      "answer": "How far the model's predictions are from the right answers, as one number. Training changes the parameters to make it smaller.",
+      "explanation": "The loss turns all the errors into a single number, so training has a clear goal: make that number as small as possible."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "In gradient descent, which way do we change each parameter?",
+      "options": [
+        "In the same direction as the gradient",
+        "In a random direction each time",
+        "Always up by a fixed amount",
+        "Opposite to the gradient, downhill on the loss"
+      ],
+      "answer": 3,
+      "explanation": "The gradient points uphill (where the loss grows), so we step the other way: \\( w \\leftarrow w - \\eta \\frac{dL}{dw} \\). A is the classic sign mistake."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that a bigger learning rate always makes training better?",
+      "answer": false,
+      "explanation": "Steps that are too big can jump over the bottom of the loss curve and make the loss grow. Steps that are too small are slow. It must be chosen with care."
+    },
+    {
+      "id": "q11",
+      "type": "open",
+      "question": "What is overfitting?",
+      "answer": "When a model memorises its training examples (even their noise) instead of the general pattern, so it does well on training data but badly on new data.",
+      "explanation": "An overfitted model has learned the examples by heart rather than the rule behind them, like a student who memorised past papers without understanding."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that a model should be tested on data it never saw during training?",
+      "answer": true,
+      "explanation": "Data seen during training can be memorised, so only unseen data (the test set) shows how the model will do in real use."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A model scores 99% on its training data but only 60% on the test set. What is most likely happening?",
+      "options": [
+        "Overfitting",
+        "Underfitting",
+        "The test set is too easy",
+        "The model has no parameters"
+      ],
+      "answer": 0,
+      "explanation": "A big gap between training and test scores means the model memorised the training data. Underfitting (B) would give a poor score on the training data too."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "A neural network is built from many simple units called _____.",
+      "answer": "neurons",
+      "accept": ["neuron", "artificial neurons", "nodes", "units"],
+      "explanation": "Each neuron computes a weighted sum of its inputs and applies a simple bend; many neurons in layers can model complex functions."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that deep learning means using neural networks with many layers?",
+      "answer": true,
+      "explanation": "\"Deep\" refers to the many stacked layers of neurons."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "What does a large language model do at each step?",
+      "options": [
+        "Looks up the full answer in a database",
+        "Copies a whole sentence from its training data",
+        "Predicts a likely next token, given the text so far",
+        "Turns the question into code and runs it"
+      ],
+      "answer": 2,
+      "explanation": "An LLM is trained only to predict the next token. It does not search a database of answers, which is why it can sound sure and still be wrong."
+    },
+    {
+      "id": "q17",
+      "type": "fill_blank",
+      "question": "The small pieces of text that a language model reads and predicts are called _____.",
+      "answer": "tokens",
+      "accept": ["token"],
+      "explanation": "A token is a word or part of a word; the model predicts them one at a time."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "How can an LLM write a whole paragraph if it only predicts one token at a time?",
+      "answer": "It adds the predicted token to the end of the text, then predicts the next token from this longer text, and repeats until it stops.",
+      "explanation": "Each new token becomes part of the input for the next prediction, so a long text is built one token at a time."
+    }
+  ]
+}

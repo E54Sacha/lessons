@@ -20,6 +20,16 @@
       "page": "chemistry/atomic-structure/atoms-and-elements.html"
     },
     {
+      "id": "cs/ai-ml/machine-learning-basics",
+      "title": "Machine learning basics",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-11-29",
+      "questions": 18,
+      "quiz": "cs/ai-ml/machine-learning-basics.quiz.json",
+      "page": "cs/ai-ml/machine-learning-basics.html"
+    },
+    {
       "id": "cs/algorithms/algorithms-and-data-structures-basics",
       "title": "Algorithms and data structures basics",
       "subject": "cs",

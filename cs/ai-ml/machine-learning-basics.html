@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Machine learning basics · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="machine-learning-basics.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">🤖</span>Machine learning basics</h1>
+    <p class="lede">Instead of writing the rules by hand, we give a computer examples and let it tune a function until its errors get small.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p><strong>Artificial intelligence (AI)</strong> is any program that does a task we would call "smart". <strong>Machine learning (ML)</strong> is one way to build AI: the program <em>learns the rules from examples</em> instead of being told them. <strong>Deep learning</strong> is a kind of ML that uses big <strong>neural networks</strong>. In maths terms, a model is a function \( \hat{y} = f(x; w) \) with adjustable numbers \( w \), and learning means choosing \( w \) so the predictions \( \hat{y} \) match the real answers \( y \).</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A student preparing for an exam does past papers, checks the correction, and adjusts. The past papers are the training data, the correction is the error, and the real exam is the test set.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-brain"></i><div><strong>Artificial intelligence</strong><span>Any program doing a "smart" task, even with hand-written rules.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-chart-line"></i><div><strong>Machine learning</strong><span>A part of AI: rules are learned from data.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-diagram-project"></i><div><strong>Deep learning</strong><span>A part of ML: neural networks with many layers.</span></div></div>
+      </div>
+      <figcaption>Each level is a smaller family inside the one above it.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">supervised</span><p>Every example comes with the right answer (a <strong>label</strong>). <br>Example: predict a house price from past sales with known prices.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-orange"><span class="chip c-orange">unsupervised</span><p>No answers given. The model finds structure by itself. <br>Example: group customers by similar shopping habits.</p></div>
+      </div>
+      <figcaption>The difference is whether the training data contains labels.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Feature</dt><dd>An input measurement about one example, like a house's size in m².</dd></div>
+      <div><dt>Label</dt><dd>The right answer for an example, the thing we want to predict, like its price.</dd></div>
+      <div><dt>Parameter</dt><dd>A number inside the model that training adjusts (often called a weight).</dd></div>
+      <div><dt>Loss</dt><dd>One number measuring how wrong the predictions are; smaller is better.</dd></div>
+      <div><dt>Token</dt><dd>A small piece of text (a word or part of a word) that a language model reads and writes.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Collect training data:</strong> many examples, each with features \( x \) (and a label \( y \) if supervised).</li>
+      <li><strong>Pick a model:</strong> a function with parameters, e.g. \( \hat{y} = w\,x \). Start with any value of \( w \).</li>
+      <li><strong>Measure the loss:</strong> e.g. the mean squared error \( L(w) = \frac{1}{n}\sum (\hat{y}_i - y_i)^2 \).</li>
+      <li><strong>Gradient descent:</strong> compute the slope \( \frac{dL}{dw} \) and take a small step downhill: \( w \leftarrow w - \eta \frac{dL}{dw} \). The step size \( \eta \) is the <strong>learning rate</strong>. Repeat many times.</li>
+      <li><strong>Check on a test set:</strong> data the model never saw. If it does great on training data but badly on test data, it is <strong>overfitting</strong>: it memorised the examples instead of learning the pattern.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-table-cells"></i>Training data</div>
+        <div class="stop c-purple"><i class="fa-solid fa-gears"></i>Predict</div>
+        <div class="stop c-red"><i class="fa-solid fa-xmark"></i>Measure loss</div>
+        <div class="stop c-green"><i class="fa-solid fa-arrow-down"></i>Step downhill</div>
+        <div class="stop c-gray"><i class="fa-solid fa-magnifying-glass"></i>Test on new data</div>
+      </div>
+      <figcaption>Steps 2 to 4 repeat thousands of times; the test comes at the end.</figcaption>
+    </figure>
+    <figure class="illus">
+      <svg viewBox="0 0 320 210" role="img" aria-label="Loss as a U-shaped curve of the parameter w. A point at w equals 1 has high loss; one gradient step moves it to w about 1.93, near the bottom at w equals 2.">
+        <line class="svg-line" x1="30" y1="180" x2="305" y2="180"/>
+        <line class="svg-line" x1="30" y1="180" x2="30" y2="10"/>
+        <path class="svg-arrow" d="M40 21 Q170 319 300 21"/>
+        <circle cx="105" cy="133" r="7" fill="#e8792b"/>
+        <circle cx="165" cy="170" r="7" fill="#1f9d63"/>
+        <path d="M112 128 Q150 120 160 160" fill="none" stroke="#e8792b" stroke-width="2" stroke-dasharray="4 3"/>
+        <text class="svg-label" x="50" y="125">start w = 1</text>
+        <text class="svg-label" x="182" y="165">w ≈ 1.93</text>
+        <text class="svg-label" x="300" y="198" text-anchor="end">w</text>
+        <text class="svg-label" x="36" y="22">loss</text>
+      </svg>
+      <figcaption>Gradient descent: the slope says which way is downhill, so we step that way.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>A low loss on training data does not prove the model is good. Only the score on the test set shows how it will do on new data.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Three houses: size \( x \) (in 100 m²) and price \( y \) (in €100k): \( (1,2), (2,4), (3,6) \). Model: \( \hat{y} = w\,x \), start at \( w = 1 \), learning rate \( \eta = 0.1 \).</p>
+    <h3>Step 1: loss</h3>
+    <div class="math">$$L(1) = \frac{(1-2)^2 + (2-4)^2 + (3-6)^2}{3} = \frac{14}{3} \approx 4.67$$</div>
+    <h3>Step 2: slope</h3>
+    <div class="math">$$\frac{dL}{dw} = \frac{2}{3}\sum x_i(w x_i - y_i) = \frac{2}{3}(-1 - 4 - 9) \approx -9.33$$</div>
+    <h3>Step 3: step downhill</h3>
+    <div class="math">$$w \leftarrow 1 - 0.1 \times (-9.33) \approx 1.93$$</div>
+    <div class="stats">
+      <div class="stat c-orange"><div class="value">4.67</div><div class="label">loss before</div></div>
+      <div class="stat c-green"><div class="value">0.02</div><div class="label">loss after 1 step</div></div>
+      <div class="stat c-blue"><div class="value">w → 2</div><div class="label">the true pattern</div></div>
+    </div>
+    <h3>Bigger models</h3>
+    <p>A <strong>neural network</strong> is the same idea with millions of parameters. It is made of simple units called <strong>neurons</strong>: each one computes a weighted sum of its inputs and passes it through a simple bend (like "keep it if positive, else 0"). Neurons are stacked in layers. A <strong>large language model (LLM)</strong> is a huge neural network trained on text with one task: <em>given the text so far, predict the next token</em>. To write a paragraph, it adds the chosen token to the text and predicts again.</p>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-gray"><i class="fa-solid fa-file-lines"></i><span class="tag">Text so far</span>"The cat sat on the"</div>
+        <div class="arrow c-purple">LLM</div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">Next token</span>"mat"<small>most likely</small></div>
+      </div>
+      <figcaption>An LLM gives a probability to each possible next token, picks one, and repeats.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Solves problems where nobody can write the rules by hand (recognising faces, translating).</li>
+        <li>Improves with more data, without rewriting the program.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Needs a lot of good data; biased data gives biased models.</li>
+        <li>Hard to explain why a big model gave a certain answer, and it can be confidently wrong.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Hand-written rules:</strong> classic programming with if/else, best when the rules are known and simple.</div>
+      <div><strong>Exact formulas:</strong> for simple models like a straight line, the best parameters can be solved directly (least squares) without gradient descent.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Machine learning is a part of AI, and deep learning is a part of _____.</p>
+        <details><summary>Answer</summary><p><strong>Machine learning.</strong> The families are nested: AI contains ML, and ML contains deep learning (neural networks with many layers).</p></details></li>
+      <li><p class="q">What makes machine learning different from classic programming?</p>
+        <ol class="options"><li>The computer learns the rules from examples instead of being given them</li><li>The computer runs the same code but faster</li><li>The program must be written in a special AI language</li><li>The computer never makes mistakes</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> In ML, a person provides data and the program finds the rules. ML models can still make mistakes, so D is wrong.</p></details></li>
+      <li><p class="q">Which task is supervised learning?</p>
+        <ol class="options"><li>Grouping customers by shopping habits, with no groups given in advance</li><li>Predicting a house price from past sales whose prices are known</li><li>Finding groups of similar news articles with no categories given</li><li>Spotting patterns in sensor data that has no answers attached</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Supervised learning needs the right answer (the label) for each training example, here the known prices. The other tasks have no labels, so they are unsupervised.</p></details></li>
+      <li><p class="q">Is it true that unsupervised learning needs a label for every example?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Unsupervised learning works without labels: the model finds structure, like groups, on its own. Labels are what supervised learning needs.</p></details></li>
+      <li><p class="q">In a dataset, the right answer we want the model to predict is called the _____.</p>
+        <details><summary>Answer</summary><p><strong>Label.</strong> For a house-price model, the price is the label; the model learns to predict it.</p></details></li>
+      <li><p class="q">The input measurements that describe each example, like a house's size, are called _____.</p>
+        <details><summary>Answer</summary><p><strong>Features.</strong> Features are what the model gets as input; the label is what it must predict.</p></details></li>
+      <li><p class="q">What is a parameter of a model?</p>
+        <ol class="options"><li>The right answer stored in the training data</li><li>A measurement given to the model as input</li><li>A number inside the model that training adjusts</li><li>The number of examples in the dataset</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Parameters (weights) are the adjustable numbers of the function, like \( w \) in \( \hat{y} = w\,x \). A describes a label and B describes a feature.</p></details></li>
+      <li><p class="q">What does the loss tell us during training?</p>
+        <details><summary>Answer</summary><p>How far the model's predictions are from the right answers, as one number. Training changes the parameters to make it smaller.</p></details></li>
+      <li><p class="q">In gradient descent, which way do we change each parameter?</p>
+        <ol class="options"><li>In the same direction as the gradient</li><li>In a random direction each time</li><li>Always up by a fixed amount</li><li>Opposite to the gradient, downhill on the loss</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The gradient points uphill (where the loss grows), so we step the other way: \( w \leftarrow w - \eta \frac{dL}{dw} \). A is the classic sign mistake.</p></details></li>
+      <li><p class="q">Is it true that a bigger learning rate always makes training better?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Steps that are too big can jump over the bottom of the loss curve and make the loss grow. Steps that are too small are slow. It must be chosen with care.</p></details></li>
+      <li><p class="q">What is overfitting?</p>
+        <details><summary>Answer</summary><p>When a model memorises its training examples (even their noise) instead of the general pattern, so it does well on training data but badly on new data.</p></details></li>
+      <li><p class="q">Is it true that a model should be tested on data it never saw during training?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Data seen during training can be memorised, so only unseen data (the test set) shows how the model will do in real use.</p></details></li>
+      <li><p class="q">A model scores 99% on its training data but only 60% on the test set. What is most likely happening?</p>
+        <ol class="options"><li>Overfitting</li><li>Underfitting</li><li>The test set is too easy</li><li>The model has no parameters</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> A big gap between training and test scores means the model memorised the training data. Underfitting (B) would give a poor score on the training data too.</p></details></li>
+      <li><p class="q">A neural network is built from many simple units called _____.</p>
+        <details><summary>Answer</summary><p><strong>Neurons.</strong> Each neuron computes a weighted sum of its inputs and applies a simple bend; many neurons in layers can model complex functions.</p></details></li>
+      <li><p class="q">Is it true that deep learning means using neural networks with many layers?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> "Deep" refers to the many stacked layers of neurons.</p></details></li>
+      <li><p class="q">What does a large language model do at each step?</p>
+        <ol class="options"><li>Looks up the full answer in a database</li><li>Copies a whole sentence from its training data</li><li>Predicts a likely next token, given the text so far</li><li>Turns the question into code and runs it</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> An LLM is trained only to predict the next token. It does not search a database of answers, which is why it can sound sure and still be wrong.</p></details></li>
+      <li><p class="q">The small pieces of text that a language model reads and predicts are called _____.</p>
+        <details><summary>Answer</summary><p><strong>Tokens.</strong> A token is a word or part of a word; the model predicts them one at a time.</p></details></li>
+      <li><p class="q">How can an LLM write a whole paragraph if it only predicts one token at a time?</p>
+        <details><summary>Answer</summary><p>It adds the predicted token to the end of the text, then predicts the next token from this longer text, and repeats until it stops.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Linear regression and least squares in detail</li>
+      <li>How backpropagation computes gradients in a neural network</li>
+      <li>Classification: logistic regression and accuracy</li>
+      <li>Validation sets and regularisation against overfitting</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="machine-learning-basics.quiz.json">machine-learning-basics.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
