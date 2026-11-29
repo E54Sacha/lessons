@@ -90,6 +90,16 @@
       "page": "cs/networking/sending-email-smtp-vs-api.html"
     },
     {
+      "id": "cs/operating-systems/operating-systems-basics",
+      "title": "Operating systems basics",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-11-29",
+      "questions": 20,
+      "quiz": "cs/operating-systems/operating-systems-basics.quiz.json",
+      "page": "cs/operating-systems/operating-systems-basics.html"
+    },
+    {
       "id": "cs/security/password-hashing-and-session-tokens",
       "title": "Password hashing and session tokens",
       "subject": "cs",

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operating systems basics · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-11-29">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="operating-systems-basics.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">🖥️</span>Operating systems basics</h1>
+    <p class="lede">The operating system is the manager that shares the computer's hardware between all your programs, safely and fairly.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-11-29</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An <strong>operating system</strong> (OS), like Windows, Linux or macOS, sits between your programs and the hardware. It is a <strong>resource manager</strong>: it decides which program uses the CPU, which part of memory each program gets, and how data is stored on disk. Programs never touch the hardware themselves: they ask the OS. Because the OS keeps every program in its own box, one program crashing does not crash the others.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>The OS is a restaurant manager. Customers (programs) don't walk into the kitchen (hardware). They order through waiters (system calls), the manager decides who is served when, and each table has its own space.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-window-maximize"></i><div><strong>User space · your programs</strong><span>Browser, game, editor. Limited rights.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-shield-halved"></i><div><strong>Kernel space · the OS core</strong><span>Full rights. Schedules, manages memory and files.</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-microchip"></i><div><strong>Hardware</strong><span>CPU, RAM, disk, network card.</span></div></div>
+      </div>
+      <figcaption>Programs only reach the hardware by going through the kernel.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Kernel</dt><dd>The core of the OS, which runs with full access to the hardware (in "kernel space").</dd></div>
+      <div><dt>System call</dt><dd>A request from a program to the kernel, like "open this file" or "give me more memory".</dd></div>
+      <div><dt>Process</dt><dd>A running program, with its own private memory.</dd></div>
+      <div><dt>Thread</dt><dd>One line of work inside a process; threads of the same process share its memory.</dd></div>
+      <div><dt>Virtual memory</dt><dd>Each process sees its own fake address space, which the OS maps onto real RAM in blocks called <strong>pages</strong>.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Two modes:</strong> programs run in <em>user mode</em> (limited). Only the kernel runs in <em>kernel mode</em> (everything allowed).</li>
+      <li><strong>System calls:</strong> to read a file or draw on screen, a program makes a system call. The CPU switches to the kernel, which does the work and returns the result.</li>
+      <li><strong>Scheduling:</strong> the CPU runs one thing per core at a time. The <em>scheduler</em> gives each thread a short <em>time slice</em> (a few milliseconds), then switches. It is so fast that everything looks simultaneous.</li>
+      <li><strong>Context switch:</strong> to switch, the OS saves the state of the current thread (where it stopped, its registers) and loads the state of the next one. This costs a little time.</li>
+      <li><strong>Paging:</strong> each process's memory is cut into pages. A <em>page table</em> says where each page really sits in RAM, so two processes never land on each other's memory.</li>
+      <li><strong>File system:</strong> the OS turns raw disk blocks into named files and folders, and remembers where each file's data is.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-window-maximize"></i><span class="tag">Program</span>"open notes.txt"</div>
+        <div class="arrow c-blue">system call</div>
+        <div class="node c-purple"><i class="fa-solid fa-shield-halved"></i><span class="tag">Kernel</span>checks rights<small>finds file</small></div>
+        <div class="arrow both">reads</div>
+        <div class="node c-gray"><i class="fa-solid fa-hard-drive"></i><span class="tag">Disk</span>raw blocks</div>
+      </div>
+      <figcaption>A system call: the program asks, the kernel does the dangerous part and returns the result.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-play"></i>A runs (10 ms)</div>
+        <div class="stop c-orange"><i class="fa-solid fa-floppy-disk"></i>Save A, load B</div>
+        <div class="stop c-green active"><i class="fa-solid fa-play"></i>B runs (10 ms)</div>
+        <div class="stop c-orange"><i class="fa-solid fa-floppy-disk"></i>Save B, load A</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-play"></i>A continues</div>
+      </div>
+      <figcaption>Time slices on one core. Orange stops are context switches.</figcaption>
+    </figure>
+    <figure class="illus">
+      <svg viewBox="0 0 420 200" role="img" aria-label="Process A and process B both use virtual page 0, but their page tables map it to different frames in physical RAM">
+        <text class="svg-strong" x="60" y="20" text-anchor="middle">Process A</text>
+        <rect class="svg-accent" x="20" y="30" width="80" height="34" rx="6"/><text class="svg-text" x="60" y="52" text-anchor="middle">page 0</text>
+        <rect class="svg-accent" x="20" y="70" width="80" height="34" rx="6"/><text class="svg-text" x="60" y="92" text-anchor="middle">page 1</text>
+        <text class="svg-strong" x="60" y="130" text-anchor="middle">Process B</text>
+        <rect class="svg-hl" x="20" y="140" width="80" height="34" rx="6"/><text class="svg-text" x="60" y="162" text-anchor="middle">page 0</text>
+        <text class="svg-strong" x="340" y="20" text-anchor="middle">Real RAM</text>
+        <rect class="svg-box" x="300" y="30" width="80" height="30" rx="4"/><text class="svg-label" x="340" y="50" text-anchor="middle">frame 0</text>
+        <rect class="svg-box" x="300" y="64" width="80" height="30" rx="4"/><text class="svg-label" x="340" y="84" text-anchor="middle">frame 1</text>
+        <rect class="svg-box" x="300" y="98" width="80" height="30" rx="4"/><text class="svg-label" x="340" y="118" text-anchor="middle">frame 2</text>
+        <rect class="svg-box" x="300" y="132" width="80" height="30" rx="4"/><text class="svg-label" x="340" y="152" text-anchor="middle">frame 3</text>
+        <line class="svg-arrow" x1="100" y1="47" x2="298" y2="113"/>
+        <line class="svg-arrow" x1="100" y1="87" x2="298" y2="45"/>
+        <line class="svg-arrow" x1="100" y1="157" x2="298" y2="147"/>
+      </svg>
+      <figcaption>Both processes have a "page 0", but the page tables send them to different real frames.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Threads are not "small processes" with their own memory. Threads of one process share memory, which is fast but means one buggy thread can crash its whole process.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>This small C program for Linux makes four system calls. Each one jumps into the kernel and back.</p>
+<pre><code>#include &lt;unistd.h&gt;
+#include &lt;fcntl.h&gt;
+
+int main(void) {
+    <span class="comment">// ask the kernel to open (or create) a file</span>
+    int fd = open("notes.txt", O_WRONLY | O_CREAT, 0644);
+    <span class="comment">// ask the kernel to write 6 bytes into it</span>
+    write(fd, "hello\n", 6);
+    close(fd);
+    <span class="comment">// ask the kernel to copy this process</span>
+    fork();
+    <span class="comment">// now TWO processes run this line, each with its own memory</span>
+    return 0;
+}</code></pre>
+    <p>The program never knows where "notes.txt" is on the disk: the file system finds it. After <code>fork()</code>, the scheduler gives both processes time slices, and if one crashed, the other would keep going.</p>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">no protection</span><p>A buggy program writes into another program's memory. Both break, maybe the whole machine.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">with an OS</span><p>The bad access hits memory it doesn't own. The OS stops only that process ("segmentation fault") and frees its memory.</p></div>
+      </div>
+      <figcaption>Separate virtual memory + user mode = crashes stay inside one process.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Programs don't need to know the details of each disk or graphics card.</li>
+        <li>Many programs run "at once" and share the machine fairly.</li>
+        <li>Protection: one crash or bug stays inside its own process.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>System calls and context switches cost time.</li>
+        <li>A bug in the kernel itself can still crash everything (a "blue screen").</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Bare metal:</strong> a single program runs straight on the hardware with no OS, common on small microcontrollers (Arduino).</div>
+      <div><strong>Real-time OS:</strong> a small OS that guarantees tasks run on time, used in cars and planes.</div>
+      <div><strong>Virtual machines and containers:</strong> extra layers that isolate whole groups of programs from each other.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The software that manages the hardware and shares it between programs is the _____.</p>
+        <details><summary>Answer</summary><p><strong>Operating system (OS).</strong> It is a resource manager that sits between programs and hardware.</p></details></li>
+      <li><p class="q">Which of these is NOT a job of the operating system?</p>
+        <ol class="options"><li>Sharing CPU time between programs</li><li>Giving each program its own memory</li><li>Keeping track of files on the disk</li><li>Checking the spelling in your documents</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Spell checking is done by an application, like a word processor. The other three are classic OS jobs: CPU, memory and files are shared resources.</p></details></li>
+      <li><p class="q">Is it true that normal programs talk to the hardware directly, without going through the OS?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Programs run in user mode and must ask the kernel through system calls. Only the kernel touches the hardware.</p></details></li>
+      <li><p class="q">The core part of the OS that runs with full access to the hardware is the _____.</p>
+        <details><summary>Answer</summary><p><strong>Kernel.</strong> It runs in kernel mode, where every instruction is allowed.</p></details></li>
+      <li><p class="q">What is a system call?</p>
+        <ol class="options"><li>A function call between two parts of the same program</li><li>A request from a program to the kernel to do something it can't do itself</li><li>A message the kernel sends to wake up the computer</li><li>An error report sent when a program crashes</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> A system call asks the kernel to do a privileged job, like opening a file. A is tempting, but an ordinary function call stays inside the program and in user mode.</p></details></li>
+      <li><p class="q">Why does the OS keep normal programs out of kernel mode?</p>
+        <details><summary>Answer</summary><p>So a buggy or malicious program can't damage the hardware, the OS or other programs. Only the trusted kernel may do dangerous actions.</p></details></li>
+      <li><p class="q">A program that is running, with its own private memory, is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Process.</strong> A program is the file on disk; a process is that program while it runs.</p></details></li>
+      <li><p class="q">Is it true that threads of the same process share the same memory?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Threads live inside one process and share its memory, which makes sharing data fast.</p></details></li>
+      <li><p class="q">What is the main difference between a process and a thread?</p>
+        <ol class="options"><li>A thread has its own memory, while a process has none</li><li>A thread is the program file on disk, a process is the running program</li><li>Processes have separate memories, while threads of one process share memory</li><li>A process always runs faster than a thread</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Each process gets its own memory; threads inside one process share it. A reverses the two, and B describes program vs process instead.</p></details></li>
+      <li><p class="q">The short slot of CPU time the scheduler gives a thread before switching is called a time _____.</p>
+        <details><summary>Answer</summary><p><strong>Slice.</strong> After its time slice (a few milliseconds), the thread is paused so another one can run.</p></details></li>
+      <li><p class="q">Is it true that on a single-core CPU, several programs run at the exact same instant?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> One core runs one thing at a time. The OS switches so fast between time slices that it only looks simultaneous.</p></details></li>
+      <li><p class="q">What does the OS do during a context switch?</p>
+        <details><summary>Answer</summary><p>It saves the state of the current thread (where it stopped, its registers) and loads the saved state of the next one, so each can later continue exactly where it left off.</p></details></li>
+      <li><p class="q">Why are context switches not free?</p>
+        <ol class="options"><li>Saving and loading state takes time in which no useful program work is done</li><li>Each switch erases the paused program's memory</li><li>Each switch writes all open files to the disk</li><li>Each switch must restart the CPU</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The OS spends time saving and restoring state. B is wrong: the paused program's memory is kept, that is the whole point of saving its state.</p></details></li>
+      <li><p class="q">Is it true that with virtual memory, each process sees its own private address space?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Each process sees addresses that belong only to it; the OS maps them onto real RAM.</p></details></li>
+      <li><p class="q">Virtual memory is cut into fixed-size blocks called _____.</p>
+        <details><summary>Answer</summary><p><strong>Pages.</strong> A page table records where each page really sits in RAM.</p></details></li>
+      <li><p class="q">Two processes each use the same virtual address. What normally happens?</p>
+        <ol class="options"><li>They read and write the same real memory cell</li><li>The second process must wait until the first one ends</li><li>The OS crashes one of them</li><li>Each process's page table maps it to a different place in real RAM</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Virtual addresses are private to each process, so the same number points to different real memory. A is the mistake of thinking virtual addresses are real RAM addresses.</p></details></li>
+      <li><p class="q">Is it true that a program must know where a file's data sits on the disk to read it?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The program only gives a name or path. The file system remembers which disk blocks hold the data.</p></details></li>
+      <li><p class="q">Why does the OS offer files and folders instead of letting programs use raw disk blocks?</p>
+        <details><summary>Answer</summary><p>Names and folders are easy to use, the OS tracks where the data is, and it can control who may read or write each file so programs don't overwrite each other's data.</p></details></li>
+      <li><p class="q">What happens when a program tries to use memory that does not belong to it?</p>
+        <ol class="options"><li>The OS stops that program with an error, and the others keep running</li><li>The program reads the other program's data</li><li>The whole computer restarts</li><li>The OS gives it a copy of the other program's data</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The OS detects the bad access (often a "segmentation fault") and stops only that process. B can't happen because the memory isn't mapped for it.</p></details></li>
+      <li><p class="q">Why doesn't one crashing program crash the other programs?</p>
+        <details><summary>Answer</summary><p>Each process has its own virtual memory and runs in user mode, so it can't touch other processes or the kernel. When it crashes, the OS just ends that process and frees its resources.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Scheduling algorithms (round robin, priorities)</li>
+      <li>Race conditions and locks when threads share memory</li>
+      <li>Page faults and swapping to disk</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="operating-systems-basics.quiz.json">operating-systems-basics.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
