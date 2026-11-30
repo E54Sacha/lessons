@@ -156,7 +156,7 @@
         "Turns the question into code and runs it"
       ],
       "answer": 2,
-      "explanation": "An LLM is trained only to predict the next token. It does not search a database of answers, which is why it can sound sure and still be wrong."
+      "explanation": "An LLM is pre-trained to predict the next token (chat assistants are then fine-tuned on top). It does not search a database of answers, which is why it can sound sure and still be wrong."
     },
     {
       "id": "q17",
