@@ -108,7 +108,7 @@
     {
       "id": "q14",
       "type": "true_false",
-      "question": "Is it true that a recursive function with no base case will stop by itself after a while?",
+      "question": "Is it true that a recursive function with no base case will eventually finish and return a result on its own?",
       "answer": false,
       "explanation": "It keeps calling itself until the computer runs out of memory for the calls, and the program crashes."
     },
