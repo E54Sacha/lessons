@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sliding window and TCP control · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-02">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="sliding-window-and-tcp-control.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🪟</span>Sliding window and TCP control</h1>
+    <p class="lede">How a sender recovers lost data, and how it decides how much to send at once.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-02</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Networks lose packets. To be reliable, the sender numbers its data, the receiver sends back acknowledgments (ACKs), and missing data is sent again. This is called <strong>ARQ</strong> (automatic repeat request). Waiting for each ACK is slow, so the sender keeps several packets in flight: the <strong>sliding window</strong>. TCP also adjusts how much it sends, to protect the receiver and the network.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You mail numbered boxes to a friend. You stop when your friend's shelf is full (flow control), or when the roads are jammed (congestion control).</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-hand"></i><div><strong>Stop-and-Wait</strong><span>One packet, wait for its ACK, then the next. Simple but slow.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-rotate-left"></i><div><strong>Go-Back-N</strong><span>Receiver discards out-of-order packets. Resend from the lost one onward.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-bullseye"></i><div><strong>Selective Repeat</strong><span>Receiver buffers out-of-order packets. Resend only the lost one.</span></div></div>
+      </div>
+      <figcaption>The three ARQ methods.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Data in flight</dt><dd>Data sent but not yet acknowledged.</dd></div>
+      <div><dt>Cumulative ACK</dt><dd>ACK k means "I have everything before k; I expect k next".</dd></div>
+      <div><dt>Duplicate ACK</dt><dd>The same ACK number repeated, because something arrived after a gap.</dd></div>
+      <div><dt>rwnd</dt><dd>Receive window: free space in the receiver's buffer, announced in the TCP header.</dd></div>
+      <div><dt>cwnd</dt><dd>Congestion window: the sender's own estimate of what the network can carry.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Slide the window.</strong> An ACK for the oldest data moves the left edge. The same number of new values opens on the right. With numbers 0–7 and window 4: [0, 1, 2, 3] becomes [2, 3, 4, 5] after cumulative ACK 2.</li>
+      <li><strong>Limit the window.</strong> Numbers wrap around, so old and new packets must not be confused. With \(k\)-bit numbers, Go-Back-N allows at most \(2^k - 1\) packets and Selective Repeat \(2^{k-1}\). Stop-and-Wait only needs 0 and 1.</li>
+      <li><strong>Detect loss.</strong> Either the timer expires (<strong>timeout</strong>), or TCP receives <strong>3 duplicate ACKs</strong> and resends at once, without waiting for the timer (<strong>fast retransmit</strong>).</li>
+      <li><strong>Respect both limits.</strong> In-flight data must not exceed the smaller of rwnd (flow control) and cwnd (congestion control).</li>
+      <li><strong>Adjust cwnd.</strong> <strong>Slow start</strong>: double cwnd each round-trip time (RTT) until the threshold <strong>ssthresh</strong>. Then <strong>congestion avoidance</strong>: add 1 MSS per RTT. MSS is the largest data size of one segment.</li>
+      <li><strong>React to loss</strong> (TCP Reno). ssthresh becomes cwnd / 2. After 3 duplicate ACKs, cwnd restarts at the new ssthresh. After a timeout, cwnd restarts at 1 MSS.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-purple">How was the loss detected?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-orange">3 duplicate ACKs</span><div class="node c-orange"><i class="fa-solid fa-copy"></i><span class="tag">Mild</span>cwnd = cwnd / 2<small>then +1 MSS per RTT</small></div></div>
+        <div class="branch"><span class="chip c-red">timeout</span><div class="node c-red"><i class="fa-solid fa-clock"></i><span class="tag">Serious</span>cwnd = 1 MSS<small>then slow start</small></div></div>
+      </div>
+      <figcaption>In both cases, ssthresh becomes half of the old cwnd. Duplicate ACKs prove that later data still arrives.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Check the ACK convention. In Stop-and-Wait (here), Go-Back-N and TCP, ACK k names the <strong>next</strong> value expected. In Selective Repeat, ACK k confirms packet <strong>k itself</strong>. Also, ARQ exercises number packets; TCP numbers <strong>bytes</strong>.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>A. One loss, three methods</h3>
+    <p><strong>Stop-and-Wait:</strong> DATA 0 → ACK 1. DATA 1 is lost → no ACK → timeout. DATA 1 again → ACK 0. Next DATA 0 → ACK 1.</p>
+    <p><strong>Window methods:</strong> numbers 0–7, window 4. The sender has exactly four packets: 5, 6, 7, 0. DATA 6 is lost.</p>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-orange"><span class="chip c-orange">Go-Back-N</span><p>5 arrives → ACK 6<br>6 lost → nothing<br>7 discarded → ACK 6<br>0 discarded → ACK 6<br>Timeout: resend 6, 7, 0<br>→ ACK 7, ACK 0, ACK 1<br><strong>7 transmissions</strong></p></div>
+        <div class="arrow both"></div>
+        <div class="side c-blue"><span class="chip c-blue">Selective Repeat</span><p>5 arrives → ACK 5<br>6 lost → nothing<br>7 buffered → ACK 7<br>0 buffered → ACK 0<br>Timeout: resend only 6<br>→ ACK 6; deliver 6, 7, 0<br><strong>5 transmissions</strong></p></div>
+      </div>
+      <figcaption>Same loss, different recovery.</figcaption>
+    </figure>
+
+    <h3>B. Read a TCP capture</h3>
+    <p>This capture is taken at the sender (C). Segments carry 500 bytes.</p>
+<pre><code>No.  Dir    Seq   Len   Ack   Win
+20   C→S    3000  500
+21   S→C          0     3500  6000
+22   C→S    3500  500               <span class="comment"># lost later in the network</span>
+23   C→S    4000  500
+24   C→S    4500  500
+25   C→S    5000  500
+26   S→C          0     3500  6000  <span class="comment"># duplicate ACK 1 (4000 arrived)</span>
+27   S→C          0     3500  6000  <span class="comment"># duplicate ACK 2</span>
+28   S→C          0     3500  6000  <span class="comment"># duplicate ACK 3</span>
+29   C→S    3500  500               <span class="comment"># fast retransmission</span>
+30   S→C          0     5500  6000  <span class="comment"># gap filled</span></code></pre>
+    <p>Rule: next expected byte = S + L. Packet 20: 3000 + 500 = 3500, matching packet 21. Packet 30 jumps to 5000 + 500 = 5500, because TCP buffered the later bytes.</p>
+
+    <h3>C. How much more can C send, just after packet 25?</h3>
+    <p>The exercise gives cwnd = 4300 bytes. The latest rwnd is 6000.</p>
+    <div class="math">$$\text{in flight} = 5500 - 3500 = 2000$$</div>
+    <div class="math">$$\min(6000,\ 4300) - 2000 = 2300 \text{ bytes}$$</div>
+    <p>Full segments: \(\lfloor 2300 / 500 \rfloor = 4\), so 2000 bytes. Unused: 300 bytes.</p>
+
+    <h3>D. Trace cwnd (Reno, in MSS)</h3>
+    <p>Start: cwnd = 1, ssthresh = 8. Three duplicate ACKs end round 6; a timeout ends round 8.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 520 250" role="img" aria-label="Graph of cwnd for rounds 1 to 12: 1, 2, 4, 8, 9, 10, 5, 6, 1, 2, 3, 4">
+        <g font-family="system-ui,sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+          <line x1="30" y1="200" x2="510" y2="200" stroke="#8a94a3" stroke-width="2"/>
+          <line x1="30" y1="200" x2="30" y2="20" stroke="#8a94a3" stroke-width="2"/>
+          <g stroke="#9b6be0" stroke-width="2" stroke-dasharray="5 4"><line x1="30" y1="72" x2="250" y2="72"/><line x1="290" y1="120" x2="330" y2="120"/><line x1="370" y1="152" x2="490" y2="152"/></g>
+          <polyline points="50,184 90,168 130,136 170,72 210,56 250,40 290,120 330,104 370,184 410,168 450,152 490,136" fill="none" stroke="#5b7fe0" stroke-width="3"/>
+          <text x="50" y="176">1</text><text x="90" y="158">2</text><text x="122" y="126">4</text><text x="164" y="62">8</text><text x="206" y="46">9</text><text x="250" y="30">10</text><text x="298" y="138">5</text><text x="334" y="94">6</text><text x="370" y="202" dy="-4" dx="-12">1</text><text x="414" y="186">2</text><text x="456" y="170">3</text><text x="490" y="126">4</text>
+          <text x="50" y="218">1</text><text x="90" y="218">2</text><text x="130" y="218">3</text><text x="170" y="218">4</text><text x="210" y="218">5</text><text x="250" y="218">6</text><text x="290" y="218">7</text><text x="330" y="218">8</text><text x="370" y="218">9</text><text x="410" y="218">10</text><text x="450" y="218">11</text><text x="490" y="218">12</text>
+          <text x="270" y="240">Round (RTT)</text>
+          <text x="84" y="64" fill="#9b6be0">ssthresh 8</text>
+          <text x="326" y="44" fill="#e8792b">3 dup ACKs</text><text x="386" y="90" fill="#d64545">timeout</text>
+        </g>
+      </svg>
+      <figcaption>Blue: cwnd. Purple dashes: ssthresh (8, then 10 / 2 = 5, then 6 / 2 = 3).</figcaption>
+    </figure>
+    <p>Rounds 1–4: slow start (1, 2, 4, 8). Rounds 5–6: congestion avoidance (9, 10). Rounds 7–8: 5, 6. Rounds 9–11: slow start (1, 2, then 3, because doubling to 4 would pass ssthresh). Round 12: 4. This exam model ignores the brief window inflation during fast recovery.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>A window fills the waiting time: several packets per RTT instead of one.</li>
+        <li>rwnd protects a slow receiver; cwnd protects the network.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Go-Back-N wastes bandwidth. Selective Repeat needs a receiver buffer and a timer per packet.</li>
+        <li>A normal capture shows rwnd but <strong>not</strong> cwnd or router queues.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>TCP with SACK:</strong> TCP mixes both models: cumulative ACKs, plus optional selective ACKs listing the blocks received after a gap.</div>
+      <div><strong>TCP Tahoe:</strong> an older version that returns to cwnd = 1 MSS after any loss.</div>
+      <div><strong>UDP:</strong> no ACKs and no windows; the application handles losses if it cares.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Is it true that Stop-and-Wait needs no sequence numbers, since only one packet is in flight?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> If an ACK is lost, the sender resends the packet. The numbers 0 and 1 let the receiver tell this copy from a new packet.</p></details></li>
+      <li><p class="q">Is it true that a TCP receiver can slow the sender down by advertising a smaller window?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> This is flow control: the sender may not have more unacknowledged data in flight than the advertised window.</p></details></li>
+      <li><p class="q">TCP fast retransmit resends a segment after _____ duplicate ACKs, without waiting for the timer.</p>
+        <details><summary>Answer</summary><p><strong>Three.</strong> One or two duplicates may just mean reordering. Three strongly suggest a loss.</p></details></li>
+      <li><p class="q">Sequence numbers are 0–7 and the sender window is [2, 3, 4, 5]. Cumulative ACK 5 arrives, meaning 5 is expected next. What is the new window?</p>
+        <div class="q-figure"><svg viewBox="0 0 340 70" role="img" aria-label="Sequence numbers 0 to 7 in a row, with the window around 2, 3, 4 and 5"><rect x="90" y="12" width="160" height="46" rx="8" fill="#5b7fe0" fill-opacity="0.18" stroke="#5b7fe0" stroke-width="3"/><g font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="currentColor" text-anchor="middle"><text x="30" y="41">0</text><text x="70" y="41">1</text><text x="110" y="41">2</text><text x="150" y="41">3</text><text x="190" y="41">4</text><text x="230" y="41">5</text><text x="270" y="41">6</text><text x="310" y="41">7</text></g></svg></div>
+        <ol class="options"><li>[3, 4, 5, 6]</li><li>[6, 7, 0, 1]</li><li>[5, 6, 7, 8]</li><li>[5, 6, 7, 0]</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Packets 2, 3 and 4 are acknowledged, so the left edge moves to 5. Numbers wrap to 0 after 7, so 8 does not exist.</p></details></li>
+      <li><p class="q">A Go-Back-N sender sends packets 3, 4, 5 and 6. Only packet 4 is lost. What is resent when its timer expires?</p>
+        <ol class="options"><li>Only 4</li><li>4, 5 and 6</li><li>5 and 6</li><li>3, 4, 5 and 6</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The receiver discarded 5 and 6 as out of order, so the sender goes back to 4 and resends from there. Resending only 4 is Selective Repeat.</p></details></li>
+      <li><p class="q">A Selective Repeat sender has only packets 1, 2, 3 and 4 to send. Packet 2 is lost once; everything else arrives. It makes _____ transmissions in total.</p>
+        <details><summary>Answer</summary><p><strong>5.</strong> Four original transmissions plus one resend of packet 2. Packets 3 and 4 wait in the receiver's buffer.</p></details></li>
+      <li><p class="q">Why does Selective Repeat usually resend fewer packets than Go-Back-N after one loss?</p>
+        <details><summary>Answer</summary><p>The receiver buffers out-of-order packets and acknowledges them individually, so the sender resends only the missing one. Go-Back-N discards them, so they must cross the network again. The cost is receiver buffer space and a timer per packet.</p></details></li>
+      <li><p class="q">With 3-bit sequence numbers (0–7), what is the largest safe window for Selective Repeat?</p>
+        <ol class="options"><li>4</li><li>7</li><li>8</li><li>3</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Selective Repeat allows half the number space: 8 / 2 = 4. Otherwise an old copy could look like a new packet. 7 is the Go-Back-N limit.</p></details></li>
+      <li><p class="q">A TCP receiver has every byte up to 6999. Bytes 7500–7999 arrive before bytes 7000–7499. It replies with ACK number _____.</p>
+        <details><summary>Answer</summary><p><strong>7000.</strong> TCP ACKs are cumulative: they name the next in-order byte expected. Byte 7000 is still missing, so this is a duplicate ACK.</p></details></li>
+      <li><p class="q">Why does TCP Reno reduce cwnd less after three duplicate ACKs than after a timeout?</p>
+        <details><summary>Answer</summary><p>Duplicate ACKs prove that later segments still reach the receiver, so the network is still delivering data. A timeout suggests that little or nothing gets through, so TCP restarts carefully from 1 MSS.</p></details></li>
+      <li><p class="q">What is the difference between flow control and congestion control in TCP?</p>
+        <details><summary>Answer</summary><p>Flow control protects the receiver's buffer, using rwnd announced in the TCP header. Congestion control protects the network, using cwnd kept inside the sender. The smaller window limits the data in flight.</p></details></li>
+      <li><p class="q">The latest ACK number a TCP sender received is 9001. Its next new byte will be number 13001. It has _____ bytes in flight.</p>
+        <details><summary>Answer</summary><p><strong>4000.</strong> Bytes 9001 to 13000 are sent but not acknowledged: 13001 − 9001 = 4000.</p></details></li>
+      <li><p class="q">rwnd is 9000 bytes, cwnd is 6000 bytes and 2500 bytes are in flight. How many full 1000-byte segments can be sent now?</p>
+        <ol class="options"><li>6</li><li>4</li><li>3</li><li>2</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> min(9000, 6000) − 2500 = 3500 bytes, so 3 full segments and 500 bytes left. Answer 6 wrongly uses rwnd instead of the smaller window.</p></details></li>
+      <li><p class="q">In slow start, cwnd is 6 MSS and ssthresh is 20 MSS. What is cwnd after one RTT where everything is acknowledged?</p>
+        <ol class="options"><li>7 MSS</li><li>12 MSS</li><li>20 MSS</li><li>36 MSS</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Slow start doubles cwnd each RTT: 6 × 2 = 12, still below ssthresh. Adding only 1 MSS is congestion avoidance.</p></details></li>
+      <li><p class="q">cwnd is 12 MSS and ssthresh is 10 MSS. After one RTT without loss, cwnd is _____ MSS.</p>
+        <details><summary>Answer</summary><p><strong>13.</strong> cwnd is above ssthresh, so TCP is in congestion avoidance and adds 1 MSS per RTT.</p></details></li>
+      <li><p class="q">In TCP Reno, a timeout occurs when cwnd is 24 MSS. What are the new values?</p>
+        <ol class="options"><li>ssthresh 12 MSS, cwnd 12 MSS</li><li>ssthresh 24 MSS, cwnd 1 MSS</li><li>ssthresh 1 MSS, cwnd 12 MSS</li><li>ssthresh 12 MSS, cwnd 1 MSS</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> ssthresh becomes half of cwnd (12), and a timeout sends cwnd back to 1 MSS. Setting both to 12 is the reaction to three duplicate ACKs.</p></details></li>
+      <li><p class="q">Is it true that a normal packet capture shows the sender's exact congestion window in the TCP header?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The header carries the advertised receive window (rwnd). cwnd is an internal variable of the sender and is not sent.</p></details></li>
+      <li><p class="q">In a packet capture taken at the sender, how can you recognise a TCP fast retransmission?</p>
+        <details><summary>Answer</summary><p>Look for three duplicate ACKs with the same ACK number, then a data segment whose sequence number equals that ACK number. It was already sent earlier. The duplicates name the missing byte, and the resend comes before the timer expires.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Useful Wireshark filters: <code>tcp.stream == N</code>, <code>tcp.analysis.duplicate_ack</code>, <code>tcp.analysis.retransmission</code>, <code>tcp.analysis.out_of_order</code>, <code>tcp.analysis.window_full</code>.</li>
+      <li>MSS and window scaling appear only in SYN segments. Later, real window = header value × 2<sup>shift</sup>.</li>
+      <li>"Retransmission" is Wireshark's interpretation, not a header field. Check the earlier packet.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="sliding-window-and-tcp-control.quiz.json">sliding-window-and-tcp-control.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
