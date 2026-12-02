@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IPv4 subnetting, VLSM and fragmentation · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-02">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="ipv4-subnetting-vlsm-fragmentation.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🧮</span>IPv4 subnetting, VLSM and fragmentation</h1>
+    <p class="lede">How to cut an address block into networks, decide where a packet goes first, and split a packet that is too big.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-02</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An IPv4 address has 32 bits, written as 4 numbers (octets) from 0 to 255. The first bits name the <strong>network</strong>, the other bits name the <strong>host</strong> (the machine). The prefix, such as /24, says where the cut is. Move the cut and you get bigger or smaller networks.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>The network part is the street, the host part is the house number. Same street: you deliver the letter yourself. Other street: you give it to the post office (the router).</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-blue"><i class="fa-solid fa-network-wired"></i><span class="tag">Network part</span>203.0.113<small>24 bits</small></div>
+        <div class="arrow both">cut at /24</div>
+        <div class="node c-green"><i class="fa-solid fa-desktop"></i><span class="tag">Host part</span>150<small>8 bits</small></div>
+      </div>
+      <figcaption>203.0.113.150/24: the prefix decides where the network part ends.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Prefix and mask</dt><dd>Two ways to write the cut: /26 means 26 network bits, so the mask is 255.255.255.192.</dd></div>
+      <div><dt>Subnet</dt><dd>A smaller network cut out of a bigger address block.</dd></div>
+      <div><dt>Default gateway</dt><dd>The router a host uses to reach other networks.</dd></div>
+      <div><dt>ARP</dt><dd>The protocol that finds the MAC address (local hardware address) that goes with an IP address on the same link.</dd></div>
+      <div><dt>MTU</dt><dd>The biggest IP packet, header included, that a link can carry.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Block-size method.</strong> Find the octet where the mask is neither 255 nor 0. Block size = 256 − mask value. Network = largest multiple of the block size that is ≤ your value. Broadcast = network + block size − 1. After that octet, put 0 for the network and 255 for the broadcast. The usable range is everything between them.</li>
+      <li><strong>Split a block.</strong> FLSM gives every subnet the same size: borrowing \(k\) host bits makes \(2^k\) subnets. VLSM gives each subnet its own size: sort the needs from largest to smallest, take the smallest block that fits, place it at the first free address.</li>
+      <li><strong>Aggregate (CIDR).</strong> CIDR means using any prefix length instead of fixed classes. It lets neighbouring blocks become one route. They must be contiguous, aligned and use the same next hop.</li>
+      <li><strong>Deliver.</strong> The host applies its mask to both addresses. Same network: direct delivery, ARP for the destination. Different network: indirect delivery, ARP for the default gateway.</li>
+      <li><strong>Fragment.</strong> If a packet is bigger than the MTU, IPv4 can cut it. Each fragment gets its own header and keeps the same Identification. <strong>MF</strong> (More Fragments) is 1, except on the last one. The <strong>offset</strong> is the number of data bytes before this fragment, divided by 8. If <strong>DF</strong> (Don't Fragment) is 1, the router drops the packet and sends an ICMP error. Only the destination reassembles.</li>
+      <li><strong>IPv6.</strong> Addresses have 128 bits. To shorten one, remove the leading zeros of each group, then replace one run of zero groups by <code>::</code> (only once).</li>
+    </ol>
+    <div class="math">$$\text{addresses} = 2^{32-n} \qquad \text{usable hosts} = 2^{32-n} - 2$$</div>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">Same network after the mask?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-desktop"></i><span class="tag">Direct</span>ARP for the destination</div></div>
+        <div class="branch"><span class="chip c-orange">no</span><div class="node c-orange"><i class="fa-solid fa-route"></i><span class="tag">Indirect</span>ARP for the gateway</div></div>
+      </div>
+      <figcaption>ARP always looks for the next hop on the local link.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">IPv4</span><p>32 bits. Header of 20 to 60 bytes, with checksum. Source or routers fragment. Fields in the base header. Has broadcast.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-purple"><span class="chip c-purple">IPv6</span><p>128 bits. Fixed 40-byte header, no checksum. Only the source fragments. Fields in a Fragment extension header. Multicast, no broadcast.</p></div>
+      </div>
+      <figcaption>An IPv6 router that gets a packet too big drops it and replies "Packet Too Big". This keeps routers simple and fast.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Except in the last fragment, the data size must be a multiple of 8. Take MTU − header, then round <strong>down</strong>.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>Step 1: find the network</h3>
+    <p><strong>203.0.113.150/27.</strong> Mask 255.255.255.224, block size 256 − 224 = 32. Multiples: 128, then 160. So the network is <strong>.128</strong>, the broadcast <strong>.159</strong>, the usable range .129 to .158 (30 hosts).</p>
+    <p><strong>10.50.77.200/21.</strong> Mask 255.255.248.0, so look at the third octet. Block size 256 − 248 = 8. Multiples: 72, then 80. Network <strong>10.50.72.0</strong>, broadcast <strong>10.50.79.255</strong>, usable 10.50.72.1 to 10.50.79.254 (2,046 hosts).</p>
+
+    <h3>Step 2: VLSM</h3>
+    <p>Split 10.20.4.0/23 (512 addresses) for 180, 70 and 28 hosts, plus a link between two routers (2 addresses).</p>
+<pre><code>Need  Prefix  Usable  Network       First – last usable          Broadcast
+180   /24     254     10.20.4.0     10.20.4.1 – 10.20.4.254      10.20.4.255
+ 70   /25     126     10.20.5.0     10.20.5.1 – 10.20.5.126      10.20.5.127
+ 28   /27      30     10.20.5.128   10.20.5.129 – 10.20.5.158    10.20.5.159
+  2   /30       2     10.20.5.160   10.20.5.161 – 10.20.5.162    10.20.5.163</code></pre>
+    <figure class="illus">
+      <svg viewBox="0 0 532 104" role="img" aria-label="The 512 addresses drawn to scale: a /24 of 256, a /25 of 128, a /27 of 32, a /30 of 4, and 92 free addresses"><g font-family="system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor"><rect x="10" y="20" width="256" height="46" fill="#5b7fe0" fill-opacity="0.3" stroke="#5b7fe0"/><rect x="266" y="20" width="128" height="46" fill="#1f9d63" fill-opacity="0.3" stroke="#1f9d63"/><rect x="394" y="20" width="32" height="46" fill="#9b6be0" fill-opacity="0.3" stroke="#9b6be0"/><rect x="426" y="20" width="4" height="46" fill="#e8792b" stroke="#e8792b"/><rect x="430" y="20" width="92" height="46" fill="none" stroke="#8a94a3" stroke-dasharray="5 4"/><text x="138" y="48">/24 (256)</text><text x="330" y="48">/25 (128)</text><text x="410" y="48">/27</text><text x="476" y="48">92 free</text><text x="428" y="88">/30</text></g></svg>
+      <figcaption>Drawn to scale: 256 + 128 + 32 + 4 = 420 addresses used. The next free one is 10.20.5.164.</figcaption>
+    </figure>
+    <p>With FLSM, four equal subnets would be four /25s. Each has only 126 usable addresses: the group of 180 does not fit.</p>
+
+    <h3>Step 3: aggregation</h3>
+    <p>172.20.12.0/24 to 172.20.15.0/24 are 4 blocks. \(4 = 2^2\), so remove 2 from the prefix: <strong>172.20.12.0/22</strong>. It is aligned because 12 is a multiple of 4. The blocks 13 to 16 would fail: 13 is not.</p>
+
+    <h3>Step 4: delivery</h3>
+    <p>Host A, 10.20.5.10/25, sends to B, 10.20.5.140. A's network is 10.20.5.0. With A's mask, B is in 10.20.5.128. They differ, so delivery is <strong>indirect</strong>. The gateway is 10.20.5.1.</p>
+<pre><code>Hop          IP source → destination      MAC source → destination   ARP resolves
+A → router   10.20.5.10 → 10.20.5.140     A → router (A's side)      10.20.5.1
+router → B   10.20.5.10 → 10.20.5.140     router (B's side) → B      10.20.5.140</code></pre>
+    <p>Without NAT (address translation), the IP addresses stay the same. The MAC addresses change at every hop.</p>
+
+    <h3>Step 5: fragmentation</h3>
+    <p>A packet has total length 3,200 bytes, a 20-byte header, ID 0x1C3F and DF = 0. The MTU is 1,250.</p>
+    <div class="math">$$\text{data} = 3200 - 20 = 3180 \qquad 1250 - 20 = 1230 \rightarrow 153 \times 8 = 1224$$</div>
+<pre><code>Fragment  Data   Total length  Offset            MF  ID
+1         1224   1244          0                 1   0x1C3F
+2         1224   1244          1224 / 8 = 153    1   0x1C3F
+3          732    752          2448 / 8 = 306    0   0x1C3F
+<span class="comment">Check: 1224 + 1224 + 732 = 3180</span></code></pre>
+
+    <h3>Step 6: shorten an IPv6 address</h3>
+    <p><code>2001:0db8:0a00:0000:0000:0000:00c4:0015</code> becomes <code>2001:db8:a00::c4:15</code>. The zeros at the end of <code>a00</code> stay: only leading zeros go.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>VLSM wastes fewer addresses.</li>
+        <li>Aggregation keeps routing tables small.</li>
+        <li>Fragmentation lets big packets cross small links.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>VLSM needs careful planning to avoid overlaps.</li>
+        <li>If one fragment is lost, the whole packet is lost.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Classful addressing:</strong> the old system with fixed sizes (A = /8, B = /16, C = /24); if a prefix is given, the prefix wins.</div>
+      <div><strong>Path MTU Discovery:</strong> the source finds the smallest MTU on the path and sends packets that fit.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In an IPv4 address, the prefix length /n counts the bits of the _____ part.</p>
+        <details><summary>Answer</summary><p><strong>Network.</strong> The first n bits name the network, and the remaining 32 − n bits name the host.</p></details></li>
+      <li><p class="q">Which subnet mask matches the prefix /27?</p>
+        <ol class="options"><li>255.255.255.192</li><li>255.255.255.240</li><li>255.255.255.224</li><li>255.255.255.248</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> /27 puts 3 bits in the last octet: 128 + 64 + 32 = 224. A is tempting, but 192 is only 2 bits, so it is /26.</p></details></li>
+      <li><p class="q">Is it true that a /30 subnet has exactly two usable host addresses, not counting network and broadcast?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A /30 has 2² = 4 addresses. Removing the network and broadcast addresses leaves 2, which suits a link between two routers.</p></details></li>
+      <li><p class="q">What is the network address of 192.0.2.109/28?</p>
+        <ol class="options"><li>192.0.2.0</li><li>192.0.2.96</li><li>192.0.2.108</li><li>192.0.2.112</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The block size is 256 − 240 = 16, and the largest multiple of 16 that is ≤ 109 is 96. D is the next network, which starts after this address.</p></details></li>
+      <li><p class="q">What is the broadcast address of the subnet that contains 172.30.53.9/20?</p>
+        <ol class="options"><li>172.30.63.255</li><li>172.30.53.255</li><li>172.30.255.255</li><li>172.30.64.255</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The mask is 255.255.240.0, so blocks of 16 in the third octet. 53 is in the block 48 to 63, and the last octet becomes 255. B would be the broadcast for a /24.</p></details></li>
+      <li><p class="q">What is the difference between FLSM and VLSM?</p>
+        <details><summary>Answer</summary><p>FLSM cuts a block into subnets of equal size, while VLSM gives each subnet its own size. VLSM wastes fewer addresses because each prefix follows the real need.</p></details></li>
+      <li><p class="q">What is the smallest IPv4 subnet that has room for 31 hosts?</p>
+        <ol class="options"><li>/28</li><li>/27</li><li>/25</li><li>/26</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> A /26 has 64 − 2 = 62 usable addresses. B is tempting because a /27 has 32 addresses, but only 30 are usable.</p></details></li>
+      <li><p class="q">Why do you allocate the largest subnet first in VLSM?</p>
+        <details><summary>Answer</summary><p>So that each block can start at the first free address and still be aligned. Placing small blocks first can force you to leave gaps, because a block must start at a multiple of its size.</p></details></li>
+      <li><p class="q">You split 10.8.0.0/24 with VLSM, using the smallest blocks that fit: first 100 hosts, then 40 hosts. What is the second subnet?</p>
+        <ol class="options"><li>10.8.0.64/26</li><li>10.8.0.128/27</li><li>10.8.0.128/26</li><li>10.8.0.101/26</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 100 hosts need a /25, which uses .0 to .127. 40 hosts need a /26 (62 usable), starting at .128. B is too small: a /27 has only 30 usable addresses.</p></details></li>
+      <li><p class="q">Is it true that 10.3.5.0/24 and 10.3.6.0/24 can be aggregated into one exact /23?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> They are neighbours but not aligned: a /23 must start at an even third octet. 5 belongs to the pair 4–5, and 6 belongs to the pair 6–7.</p></details></li>
+      <li><p class="q">The four networks from 10.9.8.0/24 to 10.9.11.0/24 can be aggregated exactly into 10.9.8.0/_____.</p>
+        <details><summary>Answer</summary><p><strong>22.</strong> Four blocks = 2², so the prefix gets 2 bits shorter: 24 − 2 = 22. It is aligned because 8 is a multiple of 4.</p></details></li>
+      <li><p class="q">Host 192.0.2.20/26 sends a packet to 192.0.2.90. Whose MAC address does it need from ARP?</p>
+        <ol class="options"><li>The destination host's</li><li>The default gateway's</li><li>The DNS server's</li><li>The local switch's</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> With /26, .20 is in network .0 and .90 is in network .64, so delivery is indirect. A would be right only if both were in the same subnet.</p></details></li>
+      <li><p class="q">When a packet crosses several routers without NAT, which addresses stay the same and which change at each hop?</p>
+        <details><summary>Answer</summary><p>The source and destination IP addresses stay the same; the source and destination MAC addresses change at each hop. Each router builds a new frame for the next local link, because MAC addresses only work on one link.</p></details></li>
+      <li><p class="q">An IPv4 packet with a 20-byte header is fragmented for an MTU of 800 bytes. Each non-final fragment can carry at most _____ data bytes.</p>
+        <details><summary>Answer</summary><p><strong>776.</strong> 800 − 20 = 780, which is not a multiple of 8. Rounding down gives 97 × 8 = 776.</p></details></li>
+      <li><p class="q">An IPv4 packet is cut into three fragments. The first two carry 1,200 data bytes each. What are the third fragment's offset field and MF flag?</p>
+        <ol class="options"><li>Offset 2400, MF = 0</li><li>Offset 300, MF = 1</li><li>Offset 450, MF = 0</li><li>Offset 300, MF = 0</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> 2,400 bytes come before it, and 2400 / 8 = 300. It is the last fragment, so MF = 0. A is tempting, but it forgets to divide by 8.</p></details></li>
+      <li><p class="q">An IPv4 router receives a packet with DF = 1 that is bigger than the next link's MTU. What happens?</p>
+        <details><summary>Answer</summary><p>The router drops the packet and sends an ICMP "Fragmentation Needed" error to the source. DF = 1 forbids fragmentation, so the packet cannot cross the link; the error lets the source send smaller packets.</p></details></li>
+      <li><p class="q">What is the shortest correct form of 2001:0db8:0000:0000:0000:0000:0300:0041?</p>
+        <ol class="options"><li>2001:db8::300:41</li><li>2001:db8::3:41</li><li>2001:db8:300:41</li><li>2001:db::300:41</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Remove the leading zeros of each group, then replace the run of zero groups by "::". B is tempting, but the zeros at the end of 300 are not leading zeros, so they must stay.</p></details></li>
+      <li><p class="q">Is it true that an IPv6 router fragments a packet that is too big for the next link?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Only the IPv6 source may fragment. The router drops the packet and replies "Packet Too Big", which keeps routers simple and fast.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Longest-prefix matching: which route wins when several match</li>
+      <li>Static routing and RIP</li>
+      <li>SLAAC: how an IPv6 host configures its own address</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="ipv4-subnetting-vlsm-fragmentation.quiz.json">ipv4-subnetting-vlsm-fragmentation.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
