@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OSPF in practice · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-02">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="ospf.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🗺️</span>OSPF in practice</h1>
+    <p class="lede">How routers build a shared map of the network, and how to configure, check and repair it.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-02</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>OSPF (Open Shortest Path First) is a <strong>link-state</strong> routing protocol. Each router describes its own links to all the others. Everyone ends up with the same map. Each router then computes its own cheapest paths on that map.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Each villager draws the roads around their own house and photocopies the drawing for everyone. Put together, the drawings form one map. Each villager then plans their own trips.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-handshake"></i><span class="tag">Hello</span>Meet neighbours</div>
+        <div class="arrow"></div>
+        <div class="node c-purple"><i class="fa-solid fa-file-lines"></i><span class="tag">LSA</span>Share links</div>
+        <div class="arrow"></div>
+        <div class="node c-purple"><i class="fa-solid fa-map"></i><span class="tag">LSDB</span>Same map</div>
+        <div class="arrow"></div>
+        <div class="node c-orange"><i class="fa-solid fa-calculator"></i><span class="tag">SPF</span>Cheapest paths</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-table-cells"></i><span class="tag">Routes</span>Code O</div>
+      </div>
+      <figcaption>The whole protocol in one line. Learn this chain by heart.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Hello</dt><dd>A small message that finds neighbours and proves they are still alive.</dd></div>
+      <div><dt>LSA</dt><dd>Link-State Advertisement: a router's description of its links and their costs.</dd></div>
+      <div><dt>LSDB</dt><dd>Link-State Database: all the LSAs, identical on every router of an area.</dd></div>
+      <div><dt>SPF</dt><dd>Shortest Path First: Dijkstra's algorithm, run by each router on its LSDB.</dd></div>
+      <div><dt>FULL</dt><dd>The neighbour state meaning "our two databases are synchronized".</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Hello.</strong> Routers send Hellos, by default every 10 s on Ethernet. After 40 s of silence (the dead interval), the neighbour is declared down.</li>
+      <li><strong>Adjacency.</strong> Both sides must agree on the area and the timers, and on Ethernet also on the subnet and mask. They then exchange databases until FULL. On Ethernet, two routers that are neither DR nor BDR normally stop at 2-Way; this is not a fault.</li>
+      <li><strong>Flooding.</strong> LSAs are passed on to every router in the area. A link change triggers a new LSA.</li>
+      <li><strong>SPF.</strong> Each router computes the lowest-cost paths, with itself as the root.</li>
+      <li><strong>Install.</strong> The best paths enter the routing table with code <code>O</code>.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-power-off"></i>Down</div>
+        <div class="stop c-blue"><i class="fa-solid fa-envelope"></i>Init: Hello heard</div>
+        <div class="stop c-blue"><i class="fa-solid fa-arrows-left-right"></i>2-Way: both heard</div>
+        <div class="stop c-purple"><i class="fa-solid fa-file-lines"></i>ExStart, Exchange, Loading</div>
+        <div class="stop c-green active"><i class="fa-solid fa-check"></i>Full</div>
+      </div>
+      <figcaption>Neighbour states. On Ethernet, <code>/DR</code> or <code>/BDR</code> is the neighbour's role: the (backup) designated router that coordinates the exchange on that link.</figcaption>
+    </figure>
+    <h3>Four settings to know</h3>
+    <ul>
+      <li><strong>Cost:</strong> each outgoing interface has a cost. The default Cisco formula rounds down, with a minimum of 1. A path's cost is the sum.</li>
+    </ul>
+    <div class="math">$$\text{cost} = \frac{100\ \text{Mbit/s}}{\text{bandwidth}}$$</div>
+    <ul>
+      <li><strong>Router ID:</strong> the router's unique name, written like an IPv4 address. Choice order: <code>router-id</code> command, then highest loopback address (a virtual interface), then highest active interface address.</li>
+      <li><strong>Area:</strong> a group of routers sharing one LSDB. <strong>Area 0</strong> is the backbone: all other areas connect to it. A small network uses area 0 only.</li>
+      <li><strong>Wildcard mask:</strong> the inverse of the subnet mask. Compute 255 minus each byte: /30 (255.255.255.252) gives 0.0.0.3.</li>
+    </ul>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>In <code>router ospf 1</code>, the 1 is a <strong>process ID</strong>. It is local and need not match. The <strong>area number</strong> must match on both ends of a link.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Three routers form a triangle. LAN A is 172.16.10.0/24; LAN C is 172.16.64.0/26. Which way does A send packets to LAN C?</p>
+    <figure class="illus">
+      <svg viewBox="0 0 460 250" role="img" aria-label="Triangle of routers: A to B cost 10, B to C cost 1, A to C cost 64. LAN A is on router A, LAN C on router C, each with cost 1.">
+        <g stroke="#1f9d63" stroke-width="4"><line x1="100" y1="165" x2="230" y2="45"/><line x1="230" y1="45" x2="360" y2="165"/></g>
+        <line x1="100" y1="165" x2="360" y2="165" stroke="#8a94a3" stroke-width="3" stroke-dasharray="7 5"/>
+        <g fill="#5b7fe0"><circle cx="100" cy="165" r="23"/><circle cx="230" cy="45" r="23"/><circle cx="360" cy="165" r="23"/></g>
+        <g fill="#ffffff" font-family="system-ui,sans-serif" font-size="18" font-weight="700" text-anchor="middle"><text x="100" y="171">A</text><text x="230" y="51">B</text><text x="360" y="171">C</text></g>
+        <g fill="currentColor" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle"><text x="88" y="92">172.20.0.0/30</text><text x="88" y="110" font-weight="700">cost 10</text><text x="372" y="92">172.20.0.4/30</text><text x="372" y="110" font-weight="700">cost 1</text><text x="230" y="154">172.20.0.8/30</text><text x="230" y="186" font-weight="700">cost 64</text><text x="100" y="212">LAN A</text><text x="100" y="230">172.16.10.0/24</text><text x="360" y="212">LAN C (cost 1)</text><text x="360" y="230">172.16.64.0/26</text></g>
+      </svg>
+      <figcaption>A-B: A is .1, B is .2. B-C: B is .5, C is .6. A-C (serial): A is .9, C is .10.</figcaption>
+    </figure>
+    <h3>Step 1: costs</h3>
+    <p>A-B runs at 10 Mbit/s: 100 / 10 = <strong>10</strong>. A-C runs at 1.544 Mbit/s: 100 / 1.544 = 64.8, so <strong>64</strong>. B-C and the LANs run at 100 Mbit/s: <strong>1</strong>.</p>
+    <h3>Step 2: configure (addresses already set)</h3>
+<pre><code><span class="comment">! Router A (G0/0 = LAN, G0/1 = to B, S0/0/0 = to C)</span>
+router ospf 1
+ router-id 11.11.11.11
+ network 172.16.10.0 0.0.0.255 area 0
+ network 172.20.0.0 0.0.0.3 area 0
+ network 172.20.0.8 0.0.0.3 area 0
+ passive-interface G0/0</code></pre>
+<pre><code><span class="comment">! Router B</span>
+router ospf 1
+ router-id 22.22.22.22
+ network 172.20.0.0 0.0.0.3 area 0
+ network 172.20.0.4 0.0.0.3 area 0
+<span class="comment">! Router C (G0/0 = LAN); /26 gives wildcard 0.0.0.63</span>
+router ospf 1
+ router-id 33.33.33.33
+ network 172.16.64.0 0.0.0.63 area 0
+ network 172.20.0.4 0.0.0.3 area 0
+ network 172.20.0.8 0.0.0.3 area 0
+ passive-interface G0/0</code></pre>
+    <p><code>network</code> selects the interfaces that run OSPF. Their subnets are then advertised. <code>passive-interface</code> stops Hellos towards the LAN, where no router lives, but the LAN is <strong>still advertised</strong>.</p>
+    <h3>Step 3: check the neighbours</h3>
+<pre><code>A# show ip ospf neighbor
+Neighbor ID  Pri  State    Dead Time  Address      Interface
+22.22.22.22   1   FULL/DR  00:00:34   172.20.0.2   G0/1
+33.33.33.33   0   FULL/ -  00:00:38   172.20.0.10  S0/0/0</code></pre>
+    <p>Both are FULL. The serial link shows <code>-</code> because a point-to-point link needs no DR.</p>
+    <h3>Step 4: check the routes</h3>
+    <div class="stats">
+      <div class="stat c-green"><div class="value">12</div><div class="label">via B: 10 + 1 + 1</div></div>
+      <div class="stat c-gray"><div class="value">65</div><div class="label">direct to C: 64 + 1</div></div>
+    </div>
+<pre><code>A# show ip route ospf
+O  172.16.64.0/26 [110/12] via 172.20.0.2, G0/1
+O  172.20.0.4/30  [110/11] via 172.20.0.2, G0/1</code></pre>
+    <p><code>[110/12]</code> means administrative distance 110 (trust in the source, lower is better) and OSPF cost 12.</p>
+    <h3>Step 5: test end to end</h3>
+    <p>A PC in LAN A pings 172.16.64.20, then runs <code>tracert</code>: 172.16.10.1 → 172.20.0.2 → 172.20.0.6 → 172.16.64.20. This matches the route. Also ping from C's side.</p>
+    <h3>Step 6: what if A-B fails?</h3>
+    <p>A and B flood new LSAs. Every router reruns SPF. A now uses 172.20.0.10 with cost 65.</p>
+
+    <h3>Troubleshooting order</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-plug"></i><div><strong>1 · Interface</strong><span><code>show ip interface brief</code>: up/up, right address?</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-arrows-left-right"></i><div><strong>2 · Direct reachability</strong><span>Ping the neighbour's link address.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-handshake"></i><div><strong>3 · Neighbour</strong><span><code>show ip ospf neighbor</code>, then <code>show ip ospf interface</code>: area, mask, timers, passive?</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-table-cells"></i><div><strong>4 · Route</strong><span><code>show ip route ospf</code>. Missing? Check the remote <code>network</code> line and wildcard.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-flag-checkered"></i><div><strong>5 · End to end</strong><span>Ping and traceroute. Check the PC gateway and return path.</span></div></div>
+      </div>
+      <figcaption>Stop at the first layer that fails, change one thing, test again.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ FULL is not enough</strong>
+      <p>FULL proves the databases match. It does not prove that the remote network is advertised, that the route is installed, or that replies come back.</p>
+    </aside>
+    <p>Two more faults: <strong>duplicate router IDs</strong> block the adjacency, and an <strong>MTU mismatch</strong> (different maximum packet sizes) often leaves it stuck in ExStart or Exchange.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Reacts quickly to failures.</li>
+        <li>Prefers fast links, not just few hops.</li>
+        <li>No 15-hop limit; areas help it grow.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Needs more memory and CPU than RIP.</li>
+        <li>More settings that must match.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-orange"><span class="chip c-orange">RIP</span><p>Distance vector, Bellman-Ford. Metric: hops (max 15). Sends its table to neighbours every 30 s. Distance 120.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-blue"><span class="chip c-blue">OSPF</span><p>Link state, Dijkstra. Metric: cost. Floods LSAs across the area. Distance 110.</p></div>
+      </div>
+      <figcaption>In the example, RIP would pick the slow direct A-C link, because it has fewer hops.</figcaption>
+    </figure>
+    <div class="alternatives">
+      <div><strong>Static routes:</strong> typed by hand; fine for tiny networks, but they do not adapt by themselves to most failures.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">OSPF routers discover their neighbours by sending small messages called _____ packets.</p>
+        <details><summary>Answer</summary><p><strong>Hello.</strong> Hellos find neighbours, check that key settings match, and show that the neighbour is still alive.</p></details></li>
+      <li><p class="q">In OSPF, what does a router's LSA describe?</p>
+        <ol class="options"><li>Its complete routing table</li><li>The shortest path to every network</li><li>Its own links and their costs</li><li>The list of PCs on its LAN</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A router advertises its own links, and the others assemble the map. A is tempting, but sharing route tables is how distance-vector protocols like RIP work.</p></details></li>
+      <li><p class="q">Is it true that, once OSPF has converged, all routers in one area hold the same link-state database?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> LSAs are flooded to every router in the area, so all of them build the same map. Their routing tables still differ, because each router computes from its own position.</p></details></li>
+      <li><p class="q">In a multi-area OSPF network, the backbone that all other areas connect to is area number _____.</p>
+        <details><summary>Answer</summary><p><strong>0.</strong> Traffic between areas passes through the backbone, which keeps routing between areas loop-free.</p></details></li>
+      <li><p class="q">Is it true that two OSPF routers must use the same process ID to become neighbours?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The process ID only has meaning inside one router and is not compared. The area number, however, must match on the shared link.</p></details></li>
+      <li><p class="q">OSPF starts on a Cisco router with no manual router ID. Its active interfaces are Loopback0 10.1.1.1 and G0/0 192.168.50.1. Which router ID is chosen?</p>
+        <ol class="options"><li>192.168.50.1</li><li>0.0.0.0</li><li>1.1.1.1</li><li>10.1.1.1</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Without a manual ID, a loopback address wins over any physical interface address. A is tempting because it is numerically higher, but it only counts if no loopback exists.</p></details></li>
+      <li><p class="q">The wildcard mask that matches the subnet mask 255.255.255.240 is _____.</p>
+        <details><summary>Answer</summary><p><strong>0.0.0.15.</strong> A wildcard is the inverse of the mask: 255 − 255 = 0 for the first three bytes, and 255 − 240 = 15 for the last.</p></details></li>
+      <li><p class="q">On a Cisco IOS router, which command uses the correct wildcard mask to enable OSPF in area 0 on exactly the subnet 10.5.8.0/22?</p>
+        <ol class="options"><li>network 10.5.8.0 255.255.252.0 area 0</li><li>network 10.5.8.0 0.0.3.255 area 0</li><li>network 10.5.8.0 0.0.4.255 area 0</li><li>network 10.5.8.0 0.0.0.3 area 0</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> A /22 mask is 255.255.252.0, so the wildcard is 0.0.3.255. A is tempting, but it uses the subnet mask instead of its inverse.</p></details></li>
+      <li><p class="q">With a reference bandwidth of 100 Mbit/s, what is the OSPF cost of a 20 Mbit/s link?</p>
+        <ol class="options"><li>5</li><li>20</li><li>1</li><li>2000</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Cost = reference / bandwidth = 100 / 20 = 5. B simply copies the bandwidth, which would make faster links look worse.</p></details></li>
+      <li><p class="q">An OSPF path leaves through three interfaces with costs 10, 5 and 1, the last being the destination LAN. Its total cost is _____.</p>
+        <details><summary>Answer</summary><p><strong>16.</strong> OSPF adds the cost of every outgoing interface on the path, including the destination LAN: 10 + 5 + 1 = 16.</p></details></li>
+      <li><p class="q">Is it true that making a LAN interface passive stops OSPF from advertising that LAN?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Passive only stops Hellos, so no neighbour can form there. If OSPF is enabled on the interface, its network is still advertised.</p></details></li>
+      <li><p class="q">Why should an OSPF router's interface to a LAN with only PCs be passive?</p>
+        <details><summary>Answer</summary><p>No OSPF router is on that LAN, so Hellos there are useless, and a rogue device could try to become a neighbour. Passive mode avoids the wasted traffic and the security risk, while the LAN stays advertised.</p></details></li>
+      <li><p class="q">A Cisco routing table shows "O 10.9.0.0/16 [110/27] via 10.0.5.2". The OSPF cost of this route is _____.</p>
+        <details><summary>Answer</summary><p><strong>27.</strong> The brackets show [administrative distance/metric]. 110 is OSPF's default administrative distance, and 27 is the total path cost.</p></details></li>
+      <li><p class="q">An OSPF router uses a 40 s dead interval. It receives a neighbour's last Hello at t = 25 s. With no further Hello, it declares the neighbour down at t = _____ s.</p>
+        <details><summary>Answer</summary><p><strong>65.</strong> Each Hello restarts the dead timer, so the neighbour expires 40 s after the last one: 25 + 40 = 65 s.</p></details></li>
+      <li><p class="q">Two routers can ping each other on their shared link, but neither lists the other as an OSPF neighbour. What should you check next?</p>
+        <ol class="options"><li>Whether both ends use the same OSPF process ID</li><li>Whether both ends have the same OSPF cost</li><li>The OSPF area, timers and passive settings on that link</li><li>The OSPF routes in the routing table</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The ping proves that the direct link works, so check the settings that can block a neighbour. A and B need not match, and D comes later: routes need a neighbour first.</p></details></li>
+      <li><p class="q">Path X has 2 hops and OSPF cost 70. Path Y has 4 hops and OSPF cost 12. Which paths do RIP and OSPF choose?</p>
+        <ol class="options"><li>Both choose X</li><li>RIP chooses X, OSPF chooses Y</li><li>RIP chooses Y, OSPF chooses X</li><li>Both choose Y</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> RIP counts hops only (2 is less than 4), while OSPF minimises total cost (12 is less than 70). C swaps the two metrics.</p></details></li>
+      <li><p class="q">Why is a FULL OSPF neighbour not enough to prove that a remote network is reachable?</p>
+        <details><summary>Answer</summary><p>FULL only proves that the two neighbours' databases are synchronized. The remote network may not be advertised, its route may be missing, or the return path may fail. You must also check the O route and test with ping and traceroute.</p></details></li>
+      <li><p class="q">How does OSPF go from Hello messages to a route in the routing table?</p>
+        <details><summary>Answer</summary><p>Hellos discover neighbours, which form adjacencies and exchange LSAs. The LSAs fill an identical LSDB on every router of the area. Each router runs SPF (Dijkstra) on it and installs its best paths as O routes. Each step needs the previous one: no neighbour means no LSAs, so no complete map and no route.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Dijkstra's algorithm: filling in the SPF table by hand</li>
+      <li>How the DR and BDR are elected</li>
+      <li>Multi-area OSPF and area border routers</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="ospf.quiz.json">ospf.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

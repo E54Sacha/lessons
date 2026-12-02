@@ -1,0 +1,196 @@
+{
+  "lesson": "cs/networking/ospf",
+  "title": "OSPF in practice",
+  "subject": "cs",
+  "topic": "networking",
+  "difficulty": "beginner",
+  "created": "2026-12-02",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "OSPF routers discover their neighbours by sending small messages called _____ packets.",
+      "answer": "Hello",
+      "accept": [
+        "hello",
+        "Hellos",
+        "hellos"
+      ],
+      "explanation": "Hellos find neighbours, check that key settings match, and show that the neighbour is still alive."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "In OSPF, what does a router's LSA describe?",
+      "options": [
+        "Its complete routing table",
+        "The shortest path to every network",
+        "Its own links and their costs",
+        "The list of PCs on its LAN"
+      ],
+      "answer": 2,
+      "explanation": "A router advertises its own links, and the others assemble the map. A is tempting, but sharing route tables is how distance-vector protocols like RIP work."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that, once OSPF has converged, all routers in one area hold the same link-state database?",
+      "answer": true,
+      "explanation": "LSAs are flooded to every router in the area, so all of them build the same map. Their routing tables still differ, because each router computes from its own position."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "In a multi-area OSPF network, the backbone that all other areas connect to is area number _____.",
+      "answer": "0",
+      "accept": [
+        "zero",
+        "area 0",
+        "0.0.0.0"
+      ],
+      "explanation": "Traffic between areas passes through the backbone, which keeps routing between areas loop-free."
+    },
+    {
+      "id": "q5",
+      "type": "true_false",
+      "question": "Is it true that two OSPF routers must use the same process ID to become neighbours?",
+      "answer": false,
+      "explanation": "The process ID only has meaning inside one router and is not compared. The area number, however, must match on the shared link."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "OSPF starts on a Cisco router with no manual router ID. Its active interfaces are Loopback0 10.1.1.1 and G0/0 192.168.50.1. Which router ID is chosen?",
+      "options": [
+        "192.168.50.1",
+        "0.0.0.0",
+        "1.1.1.1",
+        "10.1.1.1"
+      ],
+      "answer": 3,
+      "explanation": "Without a manual ID, a loopback address wins over any physical interface address. A is tempting because it is numerically higher, but it only counts if no loopback exists."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "The wildcard mask that matches the subnet mask 255.255.255.240 is _____.",
+      "answer": "0.0.0.15",
+      "accept": [
+        "0.0.0.15."
+      ],
+      "explanation": "A wildcard is the inverse of the mask: 255 − 255 = 0 for the first three bytes, and 255 − 240 = 15 for the last."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "On a Cisco IOS router, which command uses the correct wildcard mask to enable OSPF in area 0 on exactly the subnet 10.5.8.0/22?",
+      "options": [
+        "network 10.5.8.0 255.255.252.0 area 0",
+        "network 10.5.8.0 0.0.3.255 area 0",
+        "network 10.5.8.0 0.0.4.255 area 0",
+        "network 10.5.8.0 0.0.0.3 area 0"
+      ],
+      "answer": 1,
+      "explanation": "A /22 mask is 255.255.252.0, so the wildcard is 0.0.3.255. A is tempting, but it uses the subnet mask instead of its inverse."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "With a reference bandwidth of 100 Mbit/s, what is the OSPF cost of a 20 Mbit/s link?",
+      "options": [
+        "5",
+        "20",
+        "1",
+        "2000"
+      ],
+      "answer": 0,
+      "explanation": "Cost = reference / bandwidth = 100 / 20 = 5. B simply copies the bandwidth, which would make faster links look worse."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "An OSPF path leaves through three interfaces with costs 10, 5 and 1, the last being the destination LAN. Its total cost is _____.",
+      "answer": "16",
+      "accept": [
+        "sixteen"
+      ],
+      "explanation": "OSPF adds the cost of every outgoing interface on the path, including the destination LAN: 10 + 5 + 1 = 16."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that making a LAN interface passive stops OSPF from advertising that LAN?",
+      "answer": false,
+      "explanation": "Passive only stops Hellos, so no neighbour can form there. If OSPF is enabled on the interface, its network is still advertised."
+    },
+    {
+      "id": "q12",
+      "type": "open",
+      "question": "Why should an OSPF router's interface to a LAN with only PCs be passive?",
+      "answer": "No OSPF router is on that LAN, so Hellos there are useless, and a rogue device could try to become a neighbour.",
+      "explanation": "Passive mode avoids the wasted traffic and the security risk, while the LAN stays advertised."
+    },
+    {
+      "id": "q13",
+      "type": "fill_blank",
+      "question": "A Cisco routing table shows \"O 10.9.0.0/16 [110/27] via 10.0.5.2\". The OSPF cost of this route is _____.",
+      "answer": "27",
+      "accept": [
+        "twenty-seven"
+      ],
+      "explanation": "The brackets show [administrative distance/metric]. 110 is OSPF's default administrative distance, and 27 is the total path cost."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "An OSPF router uses a 40 s dead interval. It receives a neighbour's last Hello at t = 25 s. With no further Hello, it declares the neighbour down at t = _____ s.",
+      "answer": "65",
+      "accept": [
+        "65 s",
+        "65s",
+        "sixty-five"
+      ],
+      "explanation": "Each Hello restarts the dead timer, so the neighbour expires 40 s after the last one: 25 + 40 = 65 s."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "Two routers can ping each other on their shared link, but neither lists the other as an OSPF neighbour. What should you check next?",
+      "options": [
+        "Whether both ends use the same OSPF process ID",
+        "Whether both ends have the same OSPF cost",
+        "The OSPF area, timers and passive settings on that link",
+        "The OSPF routes in the routing table"
+      ],
+      "answer": 2,
+      "explanation": "The ping proves that the direct link works, so check the settings that can block a neighbour. A and B need not match, and D comes later: routes need a neighbour first."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "Path X has 2 hops and OSPF cost 70. Path Y has 4 hops and OSPF cost 12. Which paths do RIP and OSPF choose?",
+      "options": [
+        "Both choose X",
+        "RIP chooses X, OSPF chooses Y",
+        "RIP chooses Y, OSPF chooses X",
+        "Both choose Y"
+      ],
+      "answer": 1,
+      "explanation": "RIP counts hops only (2 is less than 4), while OSPF minimises total cost (12 is less than 70). C swaps the two metrics."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Why is a FULL OSPF neighbour not enough to prove that a remote network is reachable?",
+      "answer": "FULL only proves that the two neighbours' databases are synchronized. The remote network may not be advertised, its route may be missing, or the return path may fail.",
+      "explanation": "You must also check the O route and test with ping and traceroute."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "How does OSPF go from Hello messages to a route in the routing table?",
+      "answer": "Hellos discover neighbours, which form adjacencies and exchange LSAs. The LSAs fill an identical LSDB on every router of the area. Each router runs SPF (Dijkstra) on it and installs its best paths as O routes.",
+      "explanation": "Each step needs the previous one: no neighbour means no LSAs, so no complete map and no route."
+    }
+  ]
+}
