@@ -110,6 +110,26 @@
       "page": "cs/devops/docker-and-docker-compose.html"
     },
     {
+      "id": "cs/networking/dhcp-dns-http-end-to-end",
+      "title": "DHCP, DNS, HTTP and layered troubleshooting",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/dhcp-dns-http-end-to-end.quiz.json",
+      "page": "cs/networking/dhcp-dns-http-end-to-end.html"
+    },
+    {
+      "id": "cs/networking/forwarding-static-routes-rip",
+      "title": "Forwarding, static routes and RIP",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/forwarding-static-routes-rip.quiz.json",
+      "page": "cs/networking/forwarding-static-routes-rip.html"
+    },
+    {
       "id": "cs/networking/how-the-internet-works",
       "title": "How the internet works",
       "subject": "cs",
@@ -120,6 +140,46 @@
       "page": "cs/networking/how-the-internet-works.html"
     },
     {
+      "id": "cs/networking/ipv4-subnetting-vlsm-fragmentation",
+      "title": "IPv4 subnetting, VLSM and fragmentation",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/ipv4-subnetting-vlsm-fragmentation.quiz.json",
+      "page": "cs/networking/ipv4-subnetting-vlsm-fragmentation.html"
+    },
+    {
+      "id": "cs/networking/layers-signals-crc-ethernet",
+      "title": "Network layers, signals, CRC and Ethernet",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/layers-signals-crc-ethernet.quiz.json",
+      "page": "cs/networking/layers-signals-crc-ethernet.html"
+    },
+    {
+      "id": "cs/networking/link-state-routing-dijkstra",
+      "title": "Link-state routing and Dijkstra's algorithm",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/link-state-routing-dijkstra.quiz.json",
+      "page": "cs/networking/link-state-routing-dijkstra.html"
+    },
+    {
+      "id": "cs/networking/ospf",
+      "title": "OSPF in practice",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/ospf.quiz.json",
+      "page": "cs/networking/ospf.html"
+    },
+    {
       "id": "cs/networking/sending-email-smtp-vs-api",
       "title": "How programs send email: SMTP vs HTTP email APIs",
       "subject": "cs",
@@ -128,6 +188,26 @@
       "questions": 13,
       "quiz": "cs/networking/sending-email-smtp-vs-api.quiz.json",
       "page": "cs/networking/sending-email-smtp-vs-api.html"
+    },
+    {
+      "id": "cs/networking/sliding-window-and-tcp-control",
+      "title": "Sliding window and TCP control",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/sliding-window-and-tcp-control.quiz.json",
+      "page": "cs/networking/sliding-window-and-tcp-control.html"
+    },
+    {
+      "id": "cs/networking/tcp-udp-headers-and-connections",
+      "title": "TCP and UDP headers and connections",
+      "subject": "cs",
+      "topic": "networking",
+      "created": "2026-12-02",
+      "questions": 18,
+      "quiz": "cs/networking/tcp-udp-headers-and-connections.quiz.json",
+      "page": "cs/networking/tcp-udp-headers-and-connections.html"
     },
     {
       "id": "cs/operating-systems/operating-systems-basics",

@@ -1,0 +1,147 @@
+{
+  "lesson": "cs/networking/layers-signals-crc-ethernet",
+  "title": "Network layers, signals, CRC and Ethernet",
+  "subject": "cs",
+  "topic": "networking",
+  "difficulty": "beginner",
+  "created": "2026-12-02",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "The data unit (PDU) of the data link layer is called a _____.",
+      "answer": "frame",
+      "accept": ["Frame", "frames", "a frame"],
+      "explanation": "The link layer wraps the network layer's packet with its own header and trailer, and the result is a frame."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that the TCP/IP model has separate presentation and session layers?",
+      "answer": false,
+      "explanation": "Only OSI separates them. In TCP/IP, the application layer does the work of OSI's application, presentation and session layers."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "A packet crosses a router between two Ethernet networks, without NAT. Which addresses change?",
+      "options": ["Only the IP addresses", "Both the IP and MAC addresses", "Only the MAC addresses", "Neither the IP nor the MAC addresses"],
+      "answer": 2,
+      "explanation": "MAC addresses serve one local hop, so the router builds a new frame. IP addresses identify the two ends of the whole trip, so they stay the same, which rules out B."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "An application sends 100 bytes. TCP adds 20 bytes, IP adds 20 bytes, and Ethernet adds 18 bytes (header and FCS). How big is the frame?",
+      "options": ["140 bytes", "158 bytes", "118 bytes", "138 bytes"],
+      "answer": 1,
+      "explanation": "Every layer adds its part: 100 + 20 + 20 + 18 = 158 bytes. A is the IP packet, before Ethernet is added."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "Why does packet switching suit bursty traffic better than circuit switching?",
+      "answer": "When one user is silent, other users can use the link.",
+      "explanation": "A circuit keeps its capacity reserved even during silence, so bursty traffic would waste most of it."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A noise-free channel has a bandwidth of 5 kHz and uses 4 signal levels. What is its Nyquist capacity?",
+      "options": ["20 kbps", "40 kbps", "10 kbps", "80 kbps"],
+      "answer": 0,
+      "explanation": "C = 2B × log₂ M = 2 × 5,000 × 2 = 20,000 bps. B is the mistake of multiplying by M = 4 instead of log₂ 4 = 2."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "An SNR of 20 dB equals a plain power ratio of _____.",
+      "answer": "100",
+      "accept": ["one hundred", "a hundred", "100:1"],
+      "explanation": "SNR = 10^(20/10) = 10² = 100. Shannon's formula needs this ratio, not the decibels."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "A channel has a bandwidth of 3 MHz and an SNR of 15 (plain ratio, not dB). What is its Shannon capacity?",
+      "options": ["45 Mbps", "24 Mbps", "48 Mbps", "12 Mbps"],
+      "answer": 3,
+      "explanation": "C = B × log₂(1 + SNR) = 3 × log₂ 16 = 3 × 4 = 12 Mbps. B adds the factor 2, which belongs to Nyquist, not Shannon."
+    },
+    {
+      "id": "q9",
+      "type": "open",
+      "question": "What different things do the Shannon and Nyquist formulas tell you about a channel?",
+      "answer": "Shannon gives the maximum possible bit rate on a noisy channel. Nyquist links bit rate to the number of signal levels on a noise-free channel.",
+      "explanation": "Used together, Shannon sets the limit and Nyquist suggests how many levels that rate needs."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "A signal with 16 levels is sent at 5,000 baud. Its bit rate is _____ kbps.",
+      "answer": "20",
+      "accept": ["twenty", "20 kbps", "20.0"],
+      "explanation": "Each symbol carries log₂ 16 = 4 bits, so R = 5,000 × 4 = 20,000 bps = 20 kbps."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "In NRZ-I, a 1 means a change at the start of the bit and a 0 means no change. The signal starts low. What are the levels for bits 1011?",
+      "options": ["High, low, high, high", "High, high, low, high", "Low, low, high, low", "High, high, high, low"],
+      "answer": 1,
+      "explanation": "1 changes to high, 0 stays high, 1 changes to low, 1 changes to high. A is NRZ-L with 1 = high, where the level itself gives the bit."
+    },
+    {
+      "id": "q12",
+      "type": "open",
+      "question": "Why does Manchester coding help the receiver stay synchronized?",
+      "answer": "There is a transition in the middle of every bit.",
+      "explanation": "The receiver uses it to realign its clock, even during a long run of identical bits."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that the maximum baud rate of Manchester coding is twice the bit rate?",
+      "answer": true,
+      "explanation": "Manchester can need two signal changes per bit: one in the middle and one at the boundary. Better synchronization costs more bandwidth."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "To compute a CRC with a 6-bit generator, you first append _____ zeros to the data.",
+      "answer": "5",
+      "accept": ["five", "Five"],
+      "explanation": "An n-bit generator gives a remainder of n − 1 bits, so you make room for 6 − 1 = 5 check bits."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "The data is 1101 and the CRC generator is 101. What is the CRC?",
+      "options": ["01", "11", "10", "00"],
+      "answer": 2,
+      "explanation": "Divide 110100 by 101: 110 → 011, 111 → 010, 100 → 001, then 010 starts with 0, so the remainder is 10. A is what you get if you forget to bring down the last zero."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that the CRC in an Ethernet frame lets the receiver repair damaged bits?",
+      "answer": false,
+      "explanation": "Ethernet uses the CRC only to detect errors. A frame with a non-zero remainder is thrown away, and a higher layer such as TCP may resend the data."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "In CSMA/CD, why do stations wait a random time after a collision?",
+      "answer": "If both stations waited the same time, they would send together and collide again.",
+      "explanation": "Random waits make it likely that one starts first, and the other hears it and waits."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "A CSMA/CD network runs at 10 Mbps with a maximum one-way propagation delay of 20 µs. What minimum frame size guarantees collision detection?",
+      "options": ["400 bits", "200 bits", "800 bits", "100 bits"],
+      "answer": 0,
+      "explanation": "The sender must still be sending after a round trip: 2 × 20 = 40 µs, and 10⁷ × 40 × 10⁻⁶ = 400 bits. B counts only one way, but the collision must also travel back."
+    }
+  ]
+}
