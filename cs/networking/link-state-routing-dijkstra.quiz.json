@@ -1,0 +1,195 @@
+{
+  "lesson": "cs/networking/link-state-routing-dijkstra",
+  "title": "Link-state routing and Dijkstra's algorithm",
+  "subject": "cs",
+  "topic": "networking",
+  "difficulty": "beginner",
+  "created": "2026-12-02",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In link-state routing, the number on each link, which routers add up along a path, is the link's _____.",
+      "answer": "cost",
+      "accept": [
+        "costs",
+        "link cost",
+        "weight",
+        "link weight",
+        "metric"
+      ],
+      "explanation": "The routing algorithm adds the link costs along a path to compare paths."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that a link-state router learns the full network map before computing its routes?",
+      "answer": true,
+      "explanation": "Dijkstra's algorithm needs all routers, links and costs. Flooded link-state advertisements provide them."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "In Dijkstra's algorithm, what does the set N′ contain?",
+      "options": [
+        "The routers whose least cost from the source is final",
+        "The direct neighbours of the source",
+        "The routers that still have an infinite distance",
+        "The routers on the path to one chosen destination"
+      ],
+      "answer": 0,
+      "explanation": "A router joins N′ once its least cost is certain. B is tempting, but a neighbour is not settled until it has the smallest tentative distance."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "In a Dijkstra table, what do D(v) and p(v) mean?",
+      "answer": "D(v) is the cheapest cost found so far from the source to v. p(v) is the router just before v on that path.",
+      "explanation": "The cost lets you compare paths, and the predecessor lets you rebuild the path at the end."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "When Dijkstra's algorithm starts, a router that is not a neighbour of the source gets the distance _____.",
+      "answer": "infinity",
+      "accept": [
+        "∞",
+        "inf",
+        "infinite"
+      ],
+      "explanation": "No path to that router is known yet, so any real path found later will be cheaper."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "In a Dijkstra table, the unsettled routers have these distances: W = 7, X = 9, Y = 5, Z = ∞. Which router joins N′ next?",
+      "options": [
+        "W",
+        "X",
+        "Y",
+        "Z"
+      ],
+      "answer": 2,
+      "explanation": "Dijkstra always picks the unsettled router with the smallest distance, and 5 is the smallest. W is first in the list, but the order of the columns does not matter."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "In Dijkstra's algorithm, D(v) = 14. Router w has just joined N′ with D(w) = 6, and c(w,v) = 5. The new D(v) is _____.",
+      "answer": "11",
+      "accept": [
+        "eleven"
+      ],
+      "explanation": "D(v) = min(14, 6 + 5) = 11. The path through w is cheaper, so p(v) also becomes w."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "In Dijkstra's algorithm, v's entry is \"10, x\". Router w joins N′ with D(w) = 7 and c(w,v) = 4. What is v's entry now?",
+      "options": [
+        "11, w",
+        "10, w",
+        "4, w",
+        "10, x"
+      ],
+      "answer": 3,
+      "explanation": "Through w the cost is 7 + 4 = 11, which is worse than 10, so nothing changes. C is the mistake of using the link cost alone and forgetting D(w)."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "With non-negative link costs, is it true that D(v) can still decrease after v has joined N′?",
+      "answer": false,
+      "explanation": "Every unsettled router is at least as far from the source as v. A detour through one of them cannot be cheaper, so D(v) is final."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "In Dijkstra's algorithm, a new path to v costs exactly the same as D(v). What can you write in the table?",
+      "answer": "Keep the old predecessor and note that there was a tie.",
+      "explanation": "Both paths have the same cost, so either predecessor is correct. Stating your choice makes the result easy to check."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Dijkstra from source S gives p(A) = S, p(B) = A, p(C) = S and p(E) = B. What is the least-cost path from S to E?",
+      "options": [
+        "S → B → E",
+        "S → A → B → E",
+        "S → C → E",
+        "S → A → E"
+      ],
+      "answer": 1,
+      "explanation": "Trace backward: E, B, A, S. Then reverse the list. The first option is tempting, but B's predecessor is A, not S."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "The least-cost path from router S to router X is S → T → V → X. In S's forwarding table, the next hop for X is _____.",
+      "answer": "T",
+      "accept": [
+        "t",
+        "router T"
+      ],
+      "explanation": "The next hop is the first router after the source. V is the predecessor of X, which is a different thing."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that the least-cost path to a direct neighbour always uses the direct link?",
+      "answer": false,
+      "explanation": "The direct link may be expensive. Two cheap links, such as 4 + 2 = 6, beat one direct link of cost 9."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "A network has links S–A 6, S–B 2, A–B 3, A–C 4 and B–C 8. What is the least cost from S to C?",
+      "figure": "<svg viewBox=\"0 0 300 160\" role=\"img\" aria-label=\"Graph with links S-A 6, S-B 2, A-B 3, A-C 4, B-C 8\"><path d=\"M40 80 L150 25 M40 80 L150 135 M150 25 L150 135 M150 25 L260 80 M150 135 L260 80\" stroke=\"#8a94a3\" stroke-width=\"2\" fill=\"none\"/><circle cx=\"40\" cy=\"80\" r=\"17\" fill=\"#5b7fe0\"/><circle cx=\"150\" cy=\"25\" r=\"17\" fill=\"#5b7fe0\"/><circle cx=\"150\" cy=\"135\" r=\"17\" fill=\"#5b7fe0\"/><circle cx=\"260\" cy=\"80\" r=\"17\" fill=\"#5b7fe0\"/><g font-family=\"system-ui,sans-serif\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#ffffff\"><text x=\"40\" y=\"85\">S</text><text x=\"150\" y=\"30\">A</text><text x=\"150\" y=\"140\">B</text><text x=\"260\" y=\"85\">C</text></g><g font-family=\"system-ui,sans-serif\" font-size=\"15\" font-weight=\"700\" text-anchor=\"middle\" fill=\"currentColor\"><text x=\"86\" y=\"44\">6</text><text x=\"86\" y=\"126\">2</text><text x=\"164\" y=\"85\">3</text><text x=\"214\" y=\"44\">4</text><text x=\"214\" y=\"126\">8</text></g></svg>",
+      "options": [
+        "9",
+        "10",
+        "8",
+        "7"
+      ],
+      "answer": 0,
+      "explanation": "The path S → B → A → C costs 2 + 3 + 4 = 9. The second option, 10, is the cost of both two-link paths: 6 + 4 and 2 + 8."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "A network has links S–A 5, S–B 1 and A–B 2. What are S's least cost and next hop for A?",
+      "answer": "The least cost is 3 and the next hop is B.",
+      "explanation": "The path S → B → A costs 1 + 2 = 3, which is less than the direct link of cost 5."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "A router knows only its own link costs and exchanges route estimates with its neighbours. Which type of routing is this?",
+      "options": [
+        "Global, link-state",
+        "Static, manually configured",
+        "Decentralized, distance-vector",
+        "Global, distance-vector"
+      ],
+      "answer": 2,
+      "explanation": "The router has no full map and relies on its neighbours' estimates, as in Bellman-Ford. Link-state routing is global because every router knows the whole topology."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "In link-state routing, what must happen after the cost of a link changes?",
+      "answer": "The routers at the ends of the link flood new link-state advertisements with the new cost. Every router updates its map and runs Dijkstra again.",
+      "explanation": "All routers need the same up-to-date map, otherwise their routes may disagree."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "question": "The simple version of Dijkstra's algorithm, for n routers, has a time complexity of O(n^k), where k = _____.",
+      "answer": "2",
+      "accept": [
+        "two"
+      ],
+      "explanation": "There are about n rounds, and each round scans up to n routers to find the minimum, so the time is O(n²). A priority queue makes it faster on networks with few links."
+    }
+  ]
+}

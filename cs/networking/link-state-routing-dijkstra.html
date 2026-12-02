@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link-state routing and Dijkstra's algorithm · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-02">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="link-state-routing-dijkstra.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🗺️</span>Link-state routing and Dijkstra's algorithm</h1>
+    <p class="lede">Every router gets the same map of the network, then computes its own cheapest paths on it.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-02</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A network can be drawn as a <strong>weighted graph</strong>: routers are points, links are lines, and each link has a cost. In <strong>link-state routing</strong>, every router tells the whole network about its own links. So every router ends up with the full map. Each one then runs <strong>Dijkstra's algorithm</strong> to find the cheapest path from itself to everyone else.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Each town posts the length of its own roads. Everyone collects the posts, draws the same road map, then plans the best trips from home.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-bullhorn"></i><span class="tag">Flood</span>Share own links</div>
+        <div class="arrow"></div>
+        <div class="node c-purple"><i class="fa-solid fa-map"></i><span class="tag">Map</span>Same database everywhere</div>
+        <div class="arrow"></div>
+        <div class="node c-orange"><i class="fa-solid fa-calculator"></i><span class="tag">Dijkstra</span>Cheapest paths</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-table"></i><span class="tag">Forwarding table</span>Next hops</div>
+      </div>
+      <figcaption>From link information to a forwarding table.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Link-state advertisement (LSA)</dt><dd>A message where a router describes its links and their costs; it is flooded, meaning passed on to all routers.</dd></div>
+      <div><dt>N′ (settled set)</dt><dd>The routers whose cheapest path from the source is final.</dd></div>
+      <div><dt>D(v)</dt><dd>The cheapest cost found so far from the source to router v (the "tentative distance").</dd></div>
+      <div><dt>p(v)</dt><dd>The predecessor: the router just before v on that path.</dd></div>
+      <div><dt>c(w,v)</dt><dd>The cost of the direct link between w and v.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Start.</strong> Put only the source in N′. Each neighbour gets its link cost, with the source as predecessor. All others get ∞ (no path known yet).</li>
+      <li><strong>Pick.</strong> Among the routers outside N′, take the one with the smallest D. Call it w and add it to N′. Its cost is now final.</li>
+      <li><strong>Update.</strong> For each neighbour v of w outside N′, apply the rule below. If the path through w is cheaper, write the new cost and set p(v) = w.</li>
+      <li><strong>Repeat</strong> steps 2 and 3 until every router is in N′.</li>
+      <li><strong>Trace.</strong> Follow the predecessors back from the destination to the source, then reverse the list.</li>
+      <li><strong>Forward.</strong> Keep only the next hop: the first router after the source.</li>
+    </ol>
+    <div class="math">$$D(v) = \min\big(D(v),\ D(w) + c(w,v)\big)$$</div>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-plus"></i>Compute D(w) + c(w,v)</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Smaller than D(v)?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-pen"></i>Write new cost<small>and p(v) = w</small></div></div>
+        <div class="branch"><span class="chip c-gray">no, or equal</span><div class="node c-gray"><i class="fa-solid fa-lock"></i>Keep old entry</div></div>
+      </div>
+      <figcaption>The update decision, made for each neighbour of the router just added.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Ties</strong>
+      <p>Two kinds exist. If two routers share the smallest D, pick either one. If a new path equals D(v), we keep the old predecessor. The final costs never change, but the chosen path may. On an exam, write how you broke the tie.</p>
+    </aside>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Add D(w), the whole cost from the source to w. Do not compare D(v) with the link cost c(w,v) alone. Also, Dijkstra needs costs that are never negative.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Find the cheapest paths from router G. Links work in both directions.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 500 260" role="img" aria-label="Weighted graph. G-H 3, G-K 4, G-J 9, H-J 4, J-K 2, H-L 6, J-L 3, J-M 6, L-M 1">
+        <path class="svg-line" d="M50 130 L170 40 M50 130 L170 220 M50 130 L250 130 M170 40 L250 130 M170 220 L250 130 M170 40 L370 40 M250 130 L370 40 M250 130 L450 170 M370 40 L450 170"/>
+        <circle class="svg-accent" cx="50" cy="130" r="20"/><circle class="svg-box" cx="170" cy="40" r="20"/><circle class="svg-box" cx="170" cy="220" r="20"/><circle class="svg-box" cx="250" cy="130" r="20"/><circle class="svg-box" cx="370" cy="40" r="20"/><circle class="svg-box" cx="450" cy="170" r="20"/>
+        <g class="svg-text" text-anchor="middle"><text x="50" y="136">G</text><text x="170" y="46">H</text><text x="170" y="226">K</text><text x="250" y="136">J</text><text x="370" y="46">L</text><text x="450" y="176">M</text></g>
+        <g text-anchor="middle"><text class="svg-strong" x="98" y="78">3</text><text class="svg-strong" x="98" y="196">4</text><text class="svg-strong" x="140" y="122">9</text><text class="svg-strong" x="224" y="80">4</text><text class="svg-strong" x="226" y="190">2</text><text class="svg-strong" x="270" y="32">6</text><text class="svg-strong" x="298" y="78">3</text><text class="svg-strong" x="350" y="142">6</text><text class="svg-strong" x="426" y="100">1</text></g>
+      </svg>
+      <figcaption>The map. The source G is highlighted.</figcaption>
+    </figure>
+
+    <h3>Step 1: fill the table</h3>
+    <p>Each cell is D, p. A dash means the router is already settled.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Step</th><th>N′</th><th>H</th><th>J</th><th>K</th><th>L</th><th>M</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>{G}</td><td><strong>3, G</strong></td><td>9, G</td><td>4, G</td><td>∞</td><td>∞</td></tr>
+          <tr><td>1</td><td>{G, H}</td><td>—</td><td>7, H</td><td><strong>4, G</strong></td><td>9, H</td><td>∞</td></tr>
+          <tr><td>2</td><td>{G, H, K}</td><td>—</td><td><strong>6, K</strong></td><td>—</td><td>9, H</td><td>∞</td></tr>
+          <tr><td>3</td><td>{G, H, K, J}</td><td>—</td><td>—</td><td>—</td><td><strong>9, H</strong></td><td>12, J</td></tr>
+          <tr><td>4</td><td>{G, H, K, J, L}</td><td>—</td><td>—</td><td>—</td><td>—</td><td><strong>10, L</strong></td></tr>
+          <tr><td>5</td><td>{G, H, K, J, L, M}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Bold is the smallest value in the row: that router joins N′ on the next row.</p>
+    <ul>
+      <li><strong>Add H (3):</strong> J = min(9, 3 + 4) = 7. L = min(∞, 3 + 6) = 9.</li>
+      <li><strong>Add K (4):</strong> J = min(7, 4 + 2) = 6.</li>
+      <li><strong>Add J (6):</strong> L = min(9, 6 + 3) = 9, a tie, so we keep H. M = min(∞, 6 + 6) = 12.</li>
+      <li><strong>Add L (9):</strong> M = min(12, 9 + 1) = 10.</li>
+      <li><strong>Add M (10):</strong> nothing is left to update.</li>
+    </ul>
+
+    <h3>Step 2: trace a path</h3>
+    <p>For M: p(M) = L, p(L) = H, p(H) = G. Reversed: <strong>G → H → L → M</strong>. Check: 3 + 6 + 1 = 10.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 500 260" role="img" aria-label="Least-cost tree from G: G-H, H-L, L-M, G-K, K-J">
+        <path class="svg-arrow" d="M50 130 L170 40 M50 130 L170 220 M170 220 L250 130 M170 40 L370 40 M370 40 L450 170"/>
+        <circle class="svg-accent" cx="50" cy="130" r="20"/><circle class="svg-box" cx="170" cy="40" r="20"/><circle class="svg-box" cx="170" cy="220" r="20"/><circle class="svg-box" cx="250" cy="130" r="20"/><circle class="svg-box" cx="370" cy="40" r="20"/><circle class="svg-box" cx="450" cy="170" r="20"/>
+        <g class="svg-text" text-anchor="middle"><text x="50" y="136">G</text><text x="170" y="46">H</text><text x="170" y="226">K</text><text x="250" y="136">J</text><text x="370" y="46">L</text><text x="450" y="176">M</text></g>
+        <g class="svg-label" text-anchor="middle"><text x="170" y="14">D = 3</text><text x="170" y="256">D = 4</text><text x="250" y="102">D = 6</text><text x="370" y="14">D = 9</text><text x="450" y="206">D = 10</text></g>
+      </svg>
+      <figcaption>Keeping only the predecessor links gives the least-cost-path tree.</figcaption>
+    </figure>
+
+    <h3>Step 3: build G's forwarding table</h3>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Destination</th><th>Least cost</th><th>Path</th><th>Next hop</th><th>Outgoing link</th></tr></thead>
+        <tbody>
+          <tr><td>H</td><td>3</td><td>G → H</td><td><strong>H</strong></td><td>G–H</td></tr>
+          <tr><td>J</td><td>6</td><td>G → K → J</td><td><strong>K</strong></td><td>G–K</td></tr>
+          <tr><td>K</td><td>4</td><td>G → K</td><td><strong>K</strong></td><td>G–K</td></tr>
+          <tr><td>L</td><td>9</td><td>G → H → L</td><td><strong>H</strong></td><td>G–H</td></tr>
+          <tr><td>M</td><td>10</td><td>G → H → L → M</td><td><strong>H</strong></td><td>G–H</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>J is a direct neighbour, yet G goes through K, because 6 &lt; 9. The next hop for M is H, not its predecessor L. With the other tie choice (p(L) = J), L and M would use next hop K at the same costs.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Reacts fast: when a link cost changes, the routers at its ends flood new LSAs, and everyone recomputes.</li>
+        <li>Each router has a complete view, so it avoids the slow count-to-infinity problem.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Uses more memory and processing, plus flooding traffic.</li>
+        <li>Simple Dijkstra takes \( O(n^2) \) time for n routers. With m links, a binary heap (a structure that finds the minimum fast) gives \( O((n+m)\log n) \).</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">link-state</span><p>Global: knows the full map. Floods link costs to everyone. Uses Dijkstra. Example: OSPF.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-purple"><span class="chip c-purple">distance-vector</span><p>Decentralized: knows its links and neighbours' estimates. Talks only to neighbours. Uses Bellman-Ford. Example: RIP.</p></div>
+      </div>
+      <figcaption>Both are dynamic: routes adapt when the network changes.</figcaption>
+    </figure>
+    <div class="alternatives">
+      <div><strong>Distance-vector:</strong> simpler and lighter, but bad news can spread slowly and create loops.</div>
+      <div><strong>Static routes:</strong> an administrator types them in; they do not recompute paths by themselves.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In link-state routing, the number on each link, which routers add up along a path, is the link's _____.</p>
+        <details><summary>Answer</summary><p><strong>Cost.</strong> The routing algorithm adds the link costs along a path to compare paths.</p></details></li>
+      <li><p class="q">Is it true that a link-state router learns the full network map before computing its routes?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Dijkstra's algorithm needs all routers, links and costs. Flooded link-state advertisements provide them.</p></details></li>
+      <li><p class="q">In Dijkstra's algorithm, what does the set N′ contain?</p>
+        <ol class="options"><li>The routers whose least cost from the source is final</li><li>The direct neighbours of the source</li><li>The routers that still have an infinite distance</li><li>The routers on the path to one chosen destination</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> A router joins N′ once its least cost is certain. B is tempting, but a neighbour is not settled until it has the smallest tentative distance.</p></details></li>
+      <li><p class="q">In a Dijkstra table, what do D(v) and p(v) mean?</p>
+        <details><summary>Answer</summary><p>D(v) is the cheapest cost found so far from the source to v. p(v) is the router just before v on that path. The cost lets you compare paths, and the predecessor lets you rebuild the path at the end.</p></details></li>
+      <li><p class="q">When Dijkstra's algorithm starts, a router that is not a neighbour of the source gets the distance _____.</p>
+        <details><summary>Answer</summary><p><strong>Infinity.</strong> No path to that router is known yet, so any real path found later will be cheaper.</p></details></li>
+      <li><p class="q">In a Dijkstra table, the unsettled routers have these distances: W = 7, X = 9, Y = 5, Z = ∞. Which router joins N′ next?</p>
+        <ol class="options"><li>W</li><li>X</li><li>Y</li><li>Z</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Dijkstra always picks the unsettled router with the smallest distance, and 5 is the smallest. W is first in the list, but the order of the columns does not matter.</p></details></li>
+      <li><p class="q">In Dijkstra's algorithm, D(v) = 14. Router w has just joined N′ with D(w) = 6, and c(w,v) = 5. The new D(v) is _____.</p>
+        <details><summary>Answer</summary><p><strong>11.</strong> D(v) = min(14, 6 + 5) = 11. The path through w is cheaper, so p(v) also becomes w.</p></details></li>
+      <li><p class="q">In Dijkstra's algorithm, v's entry is "10, x". Router w joins N′ with D(w) = 7 and c(w,v) = 4. What is v's entry now?</p>
+        <ol class="options"><li>11, w</li><li>10, w</li><li>4, w</li><li>10, x</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Through w the cost is 7 + 4 = 11, which is worse than 10, so nothing changes. C is the mistake of using the link cost alone and forgetting D(w).</p></details></li>
+      <li><p class="q">With non-negative link costs, is it true that D(v) can still decrease after v has joined N′?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Every unsettled router is at least as far from the source as v. A detour through one of them cannot be cheaper, so D(v) is final.</p></details></li>
+      <li><p class="q">In Dijkstra's algorithm, a new path to v costs exactly the same as D(v). What can you write in the table?</p>
+        <details><summary>Answer</summary><p>Keep the old predecessor and note that there was a tie. Both paths have the same cost, so either predecessor is correct. Stating your choice makes the result easy to check.</p></details></li>
+      <li><p class="q">Dijkstra from source S gives p(A) = S, p(B) = A, p(C) = S and p(E) = B. What is the least-cost path from S to E?</p>
+        <ol class="options"><li>S → B → E</li><li>S → A → B → E</li><li>S → C → E</li><li>S → A → E</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Trace backward: E, B, A, S. Then reverse the list. The first option is tempting, but B's predecessor is A, not S.</p></details></li>
+      <li><p class="q">The least-cost path from router S to router X is S → T → V → X. In S's forwarding table, the next hop for X is _____.</p>
+        <details><summary>Answer</summary><p><strong>T.</strong> The next hop is the first router after the source. V is the predecessor of X, which is a different thing.</p></details></li>
+      <li><p class="q">Is it true that the least-cost path to a direct neighbour always uses the direct link?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The direct link may be expensive. Two cheap links, such as 4 + 2 = 6, beat one direct link of cost 9.</p></details></li>
+      <li><p class="q">A network has links S–A 6, S–B 2, A–B 3, A–C 4 and B–C 8. What is the least cost from S to C?</p>
+        <div class="q-figure"><svg viewBox="0 0 300 160" role="img" aria-label="Graph with links S-A 6, S-B 2, A-B 3, A-C 4, B-C 8"><path d="M40 80 L150 25 M40 80 L150 135 M150 25 L150 135 M150 25 L260 80 M150 135 L260 80" stroke="#8a94a3" stroke-width="2" fill="none"/><circle cx="40" cy="80" r="17" fill="#5b7fe0"/><circle cx="150" cy="25" r="17" fill="#5b7fe0"/><circle cx="150" cy="135" r="17" fill="#5b7fe0"/><circle cx="260" cy="80" r="17" fill="#5b7fe0"/><g font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#ffffff"><text x="40" y="85">S</text><text x="150" y="30">A</text><text x="150" y="140">B</text><text x="260" y="85">C</text></g><g font-family="system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor"><text x="86" y="44">6</text><text x="86" y="126">2</text><text x="164" y="85">3</text><text x="214" y="44">4</text><text x="214" y="126">8</text></g></svg></div>
+        <ol class="options"><li>9</li><li>10</li><li>8</li><li>7</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The path S → B → A → C costs 2 + 3 + 4 = 9. The second option, 10, is the cost of both two-link paths: 6 + 4 and 2 + 8.</p></details></li>
+      <li><p class="q">A network has links S–A 5, S–B 1 and A–B 2. What are S's least cost and next hop for A?</p>
+        <details><summary>Answer</summary><p>The least cost is 3 and the next hop is B. The path S → B → A costs 1 + 2 = 3, which is less than the direct link of cost 5.</p></details></li>
+      <li><p class="q">A router knows only its own link costs and exchanges route estimates with its neighbours. Which type of routing is this?</p>
+        <ol class="options"><li>Global, link-state</li><li>Static, manually configured</li><li>Decentralized, distance-vector</li><li>Global, distance-vector</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The router has no full map and relies on its neighbours' estimates, as in Bellman-Ford. Link-state routing is global because every router knows the whole topology.</p></details></li>
+      <li><p class="q">In link-state routing, what must happen after the cost of a link changes?</p>
+        <details><summary>Answer</summary><p>The routers at the ends of the link flood new link-state advertisements with the new cost. Every router updates its map and runs Dijkstra again. All routers need the same up-to-date map, otherwise their routes may disagree.</p></details></li>
+      <li><p class="q">The simple version of Dijkstra's algorithm, for n routers, has a time complexity of O(n^k), where k = _____.</p>
+        <details><summary>Answer</summary><p><strong>2.</strong> There are about n rounds, and each round scans up to n routers to find the minimum, so the time is O(n²). A priority queue makes it faster on networks with few links.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>OSPF: how Hello messages and LSAs build the map in real routers</li>
+      <li>Bellman-Ford and the count-to-infinity problem</li>
+      <li>Equal-cost multipath: using several tied paths at once</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="link-state-routing-dijkstra.quiz.json">link-state-routing-dijkstra.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
