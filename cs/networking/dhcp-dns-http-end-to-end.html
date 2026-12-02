@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DHCP, DNS, HTTP and layered troubleshooting · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-02">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="dhcp-dns-http-end-to-end.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🔌</span>DHCP, DNS, HTTP and layered troubleshooting</h1>
+    <p class="lede">From plugging in a PC to loading a page: each protocol prepares the next one, so the first missing step tells you what is broken.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-02</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A web page needs a chain of protocols. <strong>DHCP</strong> configures the PC, <strong>ARP</strong> finds the next device on the local link, <strong>DNS</strong> finds the server's IP address, <strong>TCP</strong> opens a connection, and <strong>HTTP</strong> asks for the page. Each step needs the one before it. To troubleshoot, follow the chain and stop at the first step with no evidence of success.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You arrive in a new town. The town hall gives you an address (DHCP). You find the local post office (ARP), look up a shop in the directory (DNS), phone it (TCP), then order (HTTP).</p>
+    </aside>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-green active"><i class="fa-solid fa-id-card"></i>DHCP<br>my settings</div>
+        <div class="stop c-orange"><i class="fa-solid fa-magnifying-glass"></i>ARP<br>gateway's MAC</div>
+        <div class="stop c-purple"><i class="fa-solid fa-address-book"></i>DNS<br>server's IP</div>
+        <div class="stop c-blue"><i class="fa-solid fa-handshake"></i>TCP<br>connection</div>
+        <div class="stop c-purple"><i class="fa-solid fa-file-lines"></i>HTTP<br>the page</div>
+      </div>
+      <figcaption>The dependency chain to know by heart.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>DHCP lease</dt><dd>The right to use an IP address for a limited time.</dd></div>
+      <div><dt>Default gateway</dt><dd>The local router that receives packets going to other networks.</dd></div>
+      <div><dt>ARP</dt><dd>The protocol that finds the MAC address (local hardware address) matching a local IP address.</dd></div>
+      <div><dt>DNS resolver</dt><dd>The DNS server your PC asks; it finds the answer and caches (remembers) it.</dd></div>
+      <div><dt>Status code</dt><dd>The three-digit result of an HTTP request, such as 200 or 404.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>DHCP: "DORA".</strong> Discover, Offer, Request, ACK. The client gets its IP address, subnet mask, default gateway, DNS server and lease time. By default it tries to renew at 50% of the lease, then tries any server at 87.5%.</li>
+      <li><strong>ARP.</strong> For a remote destination, the PC asks for the <strong>gateway's</strong> MAC, not the server's. The request is broadcast (sent to everyone on the link); the reply is unicast (sent to one device).</li>
+      <li><strong>DNS.</strong> The PC asks its resolver. If nothing is cached, the resolver asks a root server, then a top-level-domain (TLD) server, then the authoritative server, which holds the record. The answer is cached for its TTL (time to live, in seconds).</li>
+      <li><strong>TCP.</strong> SYN, SYN-ACK, ACK to the server's IP and port.</li>
+      <li><strong>HTTP.</strong> The client sends a method, a target and headers. <code>GET</code> retrieves a resource; <code>POST</code> sends data in the body to be processed. HTTP/1.1 keeps the connection open by default for more requests.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-laptop"></i><span class="tag">1 · Discover</span>Any DHCP server?<small>client → broadcast, UDP 68 → 67</small></div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-server"></i><span class="tag">2 · Offer</span>You can have this address<small>server → client, UDP 67 → 68</small></div>
+        <div class="arrow"></div>
+        <div class="node c-blue"><i class="fa-solid fa-laptop"></i><span class="tag">3 · Request</span>I choose this offer<small>client → broadcast, UDP 68 → 67</small></div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-server"></i><span class="tag">4 · ACK</span>Confirmed, with all settings<small>server → client, UDP 67 → 68</small></div>
+      </div>
+      <figcaption>The Offer and ACK may be broadcast or sent to the offered IP. The Request is broadcast so that other servers know they were not chosen.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-address-book"></i><div><strong>A / AAAA</strong><span>Name → IPv4 address / IPv6 address.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-link"></i><div><strong>CNAME</strong><span>Alias: name → another name.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-envelope"></i><div><strong>MX / NS</strong><span>Mail server / authoritative DNS server of a domain.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-arrow-left"></i><div><strong>PTR</strong><span>Reverse lookup: IP address → name.</span></div></div>
+      </div>
+      <figcaption>DNS record types. NOERROR means the query succeeded; NXDOMAIN means the name does not exist.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-green"><div class="value">2xx</div><div class="label">success: 200 OK</div></div>
+        <div class="stat c-blue"><div class="value">3xx</div><div class="label">redirect or cache: 301 moved, 304 not modified</div></div>
+        <div class="stat c-orange"><div class="value">4xx</div><div class="label">client error: 403 forbidden, 404 not found</div></div>
+        <div class="stat c-red"><div class="value">5xx</div><div class="label">server error: 500 internal, 503 unavailable</div></div>
+      </div>
+      <figcaption>The first digit of a status code gives its family.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-green"><div class="value">67 / 68</div><div class="label">DHCP server / client, UDP</div></div>
+        <div class="stat c-purple"><div class="value">53</div><div class="label">DNS: UDP, or TCP for large answers</div></div>
+        <div class="stat c-blue"><div class="value">80 / 443</div><div class="label">HTTP / HTTPS over TCP</div></div>
+      </div>
+      <figcaption>Server ports to know. ARP has no port: it does not use IP, TCP or UDP.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>A 404 is not "the network is down". The server answered, so addressing, routing and TCP all worked.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A PC is plugged in, all caches empty, and opens <code>http://www.shop.example</code>. There is no NAT (address translation). MAC addresses are shortened to two characters.</p>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-laptop"></i><span class="tag">PC · MAC A1</span>10.20.30.57/24</div>
+        <div class="arrow both"></div>
+        <div class="node c-orange"><i class="fa-solid fa-network-wired"></i><span class="tag">R1 · MAC B1, B2</span>10.20.30.1<small>also the DHCP server</small></div>
+        <div class="arrow both"></div>
+        <div class="node c-orange"><i class="fa-solid fa-network-wired"></i><span class="tag">R2 · MAC C1, C2</span>172.30.8.1</div>
+        <div class="arrow both"></div>
+        <div class="node c-green"><i class="fa-solid fa-server"></i><span class="tag">Web · MAC D1</span>172.30.8.80<small>DNS is 172.30.8.53, same LAN</small></div>
+      </div>
+      <figcaption>Left interface of each router first: B1 faces the PC, C2 faces the servers.</figcaption>
+    </figure>
+    <h3>Step 1: the full exchange</h3>
+<pre><code><span class="comment"># DHCP (UDP 68 ↔ 67)</span>
+0.0.0.0 → 255.255.255.255      Discover
+10.20.30.1 → 255.255.255.255   Offer   10.20.30.57
+0.0.0.0 → 255.255.255.255      Request 10.20.30.57
+10.20.30.1 → 255.255.255.255   ACK     /24, gw 10.20.30.1, DNS 172.30.8.53
+<span class="comment"># ARP: the DNS server is remote, so find the gateway</span>
+A1 → FF:FF:FF:FF:FF:FF   Who has 10.20.30.1?
+B1 → A1                  10.20.30.1 is at B1
+<span class="comment"># DNS (UDP 50111 ↔ 53)</span>
+PC → 172.30.8.53   A? www.shop.example
+172.30.8.53 → PC   NOERROR, A 172.30.8.80, TTL 300
+<span class="comment"># TCP (50222 ↔ 80), then HTTP inside it</span>
+PC → Web  SYN  |  Web → PC  SYN-ACK  |  PC → Web  ACK
+PC → Web  GET / HTTP/1.1, Host: www.shop.example
+Web → PC  HTTP/1.1 200 OK + the page</code></pre>
+    <p>The PC does not repeat ARP before TCP: the gateway's MAC is already in its cache. Each router also uses ARP on its next Ethernet link when needed.</p>
+    <h3>Step 2: follow the SYN, hop by hop</h3>
+<pre><code>Link       MAC src → dst   IP src → dst                 IP TTL
+PC → R1    A1 → B1         10.20.30.57 → 172.30.8.80    128
+R1 → R2    B2 → C1         10.20.30.57 → 172.30.8.80    127
+R2 → Web   C2 → D1         10.20.30.57 → 172.30.8.80    126</code></pre>
+    <p><strong>MAC addresses change on every link. IP addresses and ports stay the same</strong> (without NAT). Each router lowers the IP TTL by 1. This TTL counts routers; the DNS TTL counts seconds.</p>
+    <h3>Step 3: time before the page starts to arrive</h3>
+    <p>RTT (round-trip time) is the time to go there and back. Suppose DNS takes 10 ms and the RTT to the web server is 30 ms. Ignore ARP, processing and sending time.</p>
+    <div class="math">$$T = \underbrace{10}_{\text{DNS}} + \underbrace{30}_{\text{TCP}} + \underbrace{30}_{\text{HTTP}} = 70\ \text{ms}$$</div>
+    <h3>Step 4: if it fails, test in order</h3>
+<pre><code>0 Link   cable, link light, Wi-Fi
+1 DHCP   ipconfig /all              <span class="comment"># 169.254.x.x = DHCP failed</span>
+2 ARP    ping 10.20.30.1 ; arp -a   <span class="comment"># gateway's MAC listed?</span>
+3 Route  ping 172.30.8.53           <span class="comment"># remote IP reachable?</span>
+         tracert -d 172.30.8.53     <span class="comment"># where does it stop?</span>
+4 DNS    nslookup www.shop.example  <span class="comment"># address or NXDOMAIN?</span>
+5 TCP    Test-NetConnection www.shop.example -Port 80
+6 HTTP   curl.exe -v http://www.shop.example  <span class="comment"># status code?</span></code></pre>
+    <p>These are Windows commands; Test-NetConnection runs in PowerShell. On Linux, use <code>ip addr</code>, <code>ip neigh</code>, <code>traceroute</code> and <code>dig</code>. Useful Wireshark filters: <code>dhcp</code>, <code>arp</code>, <code>dns</code>, <code>tcp.flags.syn == 1</code>, <code>http</code>.</p>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">The SYN left. What came back?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">SYN-ACK</span><div class="node c-green"><i class="fa-solid fa-check"></i>TCP works<small>check HTTP next</small></div></div>
+        <div class="branch"><span class="chip c-orange">RST</span><div class="node c-orange"><i class="fa-solid fa-xmark"></i>Port probably closed<small>check the service</small></div></div>
+        <div class="branch"><span class="chip c-red">nothing</span><div class="node c-red"><i class="fa-solid fa-filter"></i>Filtered or unreachable<small>check firewall and route</small></div></div>
+      </div>
+      <figcaption>Three different answers, three different next tests.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Exam tip</strong>
+      <p>Write a diagnosis as <strong>layer + symptom + next test</strong>: "Application layer (DNS): nslookup returns NXDOMAIN; next, check the name and its A record."</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>One ordered method replaces guessing.</li>
+        <li>A success at one step clears most of the steps below it.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Firewalls can block ping while the website works.</li>
+        <li>Caches can hide DNS or ARP messages in a capture.</li>
+        <li>HTTPS hides the HTTP content from Wireshark.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Static configuration:</strong> type the IP settings by hand instead of using DHCP, common for servers.</div>
+      <div><strong>Top-down or divide and conquer:</strong> start testing at HTTP, or in the middle with a ping, then move up or down.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The four DHCP messages, in order, are Discover, Offer, _____ and ACK.</p>
+        <details><summary>Answer</summary><p><strong>Request.</strong> The client must say which offer it chooses before the server confirms it. The initials spell DORA.</p></details></li>
+      <li><p class="q">Is it true that DHCP can give a host an IP address but not a default gateway or a DNS server?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> DHCP can also provide the subnet mask, default gateway, DNS server and lease time, because a host needs them to reach other networks and use names.</p></details></li>
+      <li><p class="q">Which UDP ports does a DHCP Discover message use (source → destination)?</p>
+        <ol class="options"><li>67 → 68</li><li>68 → 67</li><li>53 → 67</li><li>68 → 53</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The client uses port 68 and the server listens on port 67. A is tempting, but it is the direction of the server's Offer and ACK.</p></details></li>
+      <li><p class="q">Why does a new client send its DHCP Discover as a broadcast?</p>
+        <details><summary>Answer</summary><p>It cannot target a server it has never heard of, and it has no address of its own to use. A broadcast reaches every device on the local link, so any DHCP server there can answer.</p></details></li>
+      <li><p class="q">A DHCP lease lasts 24 hours. With the default timer, the client first tries to renew it after _____ hours.</p>
+        <details><summary>Answer</summary><p><strong>12.</strong> The first renewal attempt comes at 50% of the lease: 0.5 × 24 = 12 hours. This leaves time to try again before the lease expires.</p></details></li>
+      <li><p class="q">Which DNS record type makes one name an alias of another name?</p>
+        <ol class="options"><li>A</li><li>MX</li><li>CNAME</li><li>PTR</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A CNAME record points a name to another name. A is tempting, but an A record points a name directly to an IPv4 address.</p></details></li>
+      <li><p class="q">A DNS resolver with an empty cache must find the address of a website. Which server does it normally ask first?</p>
+        <ol class="options"><li>A root server</li><li>A top-level-domain server</li><li>The authoritative server</li><li>The web server</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The root server points to the top-level-domain server, which points to the authoritative server. C is tempting because it holds the record, but the resolver does not know where it is yet.</p></details></li>
+      <li><p class="q">A resolver caches a DNS record with a TTL of 300 seconds. After 4 minutes, the record stays valid for _____ more seconds.</p>
+        <details><summary>Answer</summary><p><strong>60.</strong> 4 minutes = 240 seconds, and 300 − 240 = 60. After that, the resolver must ask again because the record may have changed.</p></details></li>
+      <li><p class="q">A PC has an empty ARP cache. It must query a DNS server on another subnet. What does it send first?</p>
+        <div class="q-figure"><svg viewBox="0 0 320 110" role="img" aria-label="A PC connected to its gateway router, which is connected to a DNS server on another subnet"><line x1="80" y1="50" x2="240" y2="50" stroke="#8a94a3" stroke-width="3"/><rect x="10" y="28" width="76" height="44" rx="8" fill="#5b7fe0" fill-opacity="0.2" stroke="#5b7fe0" stroke-width="2"/><text x="48" y="55" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">PC</text><circle cx="160" cy="50" r="28" fill="#e8792b" fill-opacity="0.2" stroke="#e8792b" stroke-width="2"/><text x="160" y="55" text-anchor="middle" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="currentColor">Router</text><rect x="234" y="28" width="76" height="44" rx="8" fill="#1f9d63" fill-opacity="0.2" stroke="#1f9d63" stroke-width="2"/><text x="272" y="55" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">DNS</text><text x="70" y="98" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">subnet 1</text><text x="250" y="98" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">subnet 2</text></svg></div>
+        <ol class="options"><li>A DNS query to the DNS server</li><li>A TCP SYN to the web server</li><li>An ARP request for the DNS server's IP address</li><li>An ARP request for the default gateway's IP address</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The destination is remote, so the frame must go to the gateway, and the PC needs its MAC address first. C is wrong because ARP broadcasts do not cross routers.</p></details></li>
+      <li><p class="q">What is the difference between the HTTP methods GET and POST?</p>
+        <details><summary>Answer</summary><p>GET asks the server for a resource and should not change anything. POST carries data to the server, such as a filled-in form, inside the body of the message. They differ because one reads and the other submits.</p></details></li>
+      <li><p class="q">A web server's own code crashes while it handles a valid request. Which status code best fits?</p>
+        <ol class="options"><li>500</li><li>404</li><li>301</li><li>200</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> 5xx codes mean the server failed, and 500 is a general internal error. 404 is tempting, but it means the requested resource was not found.</p></details></li>
+      <li><p class="q">Is it true that receiving an HTTP 404 status means the TCP connection failed?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> HTTP status codes travel inside a working connection. A 404 means the server answered but did not find the resource.</p></details></li>
+      <li><p class="q">A DNS lookup takes 20 ms. The web server's RTT is 50 ms. Ignoring other delays, when does a plain HTTP response start to arrive, counted from the start of the lookup?</p>
+        <ol class="options"><li>70 ms</li><li>120 ms</li><li>100 ms</li><li>170 ms</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 20 (DNS) + 50 (TCP handshake) + 50 (HTTP request and response) = 120 ms. A is tempting, but it forgets that the TCP handshake costs one RTT.</p></details></li>
+      <li><p class="q">An IP packet leaves a PC with a TTL of 64 and crosses 5 routers. It reaches the server with a TTL of _____.</p>
+        <details><summary>Answer</summary><p><strong>59.</strong> Each router lowers the TTL by 1, so 64 − 5 = 59. This stops packets from looping forever.</p></details></li>
+      <li><p class="q">A packet crosses a router between two Ethernet networks, without NAT. Which addresses change?</p>
+        <ol class="options"><li>The source and destination IP addresses</li><li>Only the destination IP address</li><li>The source and destination MAC addresses</li><li>No address changes</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The router builds a new frame for the next link, with new MAC addresses. A is tempting, but the IP addresses identify the two end hosts and stay the same without NAT.</p></details></li>
+      <li><p class="q">Is it true that a PC set to use DHCP that shows an address starting with 169.254 probably got no DHCP answer?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The PC gives itself a 169.254.x.x address when no DHCP server answers. It only works on the local link, so check the link and the DHCP server.</p></details></li>
+      <li><p class="q">A client sends a TCP SYN to a server and immediately receives a RST. What is the most likely cause?</p>
+        <ol class="options"><li>The name does not exist in DNS</li><li>The client has no IP address</li><li>The web page was not found</li><li>No service is listening on that port</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> A reachable host usually answers with RST when the port is closed. C is tempting, but a missing page gives an HTTP 404, after the TCP connection is open.</p></details></li>
+      <li><p class="q">A name resolves correctly and the server answers ping, but the web page does not load. What should you test next, and why?</p>
+        <details><summary>Answer</summary><p>Test the TCP connection to the web port (80 or 443), for example with Test-NetConnection. DNS and IP already work, so TCP is the next step in the chain; if it works, check the HTTP status code.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>How NAT changes IP addresses and ports</li>
+      <li>DHCP relay: using a DHCP server on another subnet</li>
+      <li>What HTTPS (TLS) adds between TCP and HTTP</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="dhcp-dns-http-end-to-end.quiz.json">dhcp-dns-http-end-to-end.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

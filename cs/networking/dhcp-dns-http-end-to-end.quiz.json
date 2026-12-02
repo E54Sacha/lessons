@@ -1,0 +1,149 @@
+{
+  "lesson": "cs/networking/dhcp-dns-http-end-to-end",
+  "title": "DHCP, DNS, HTTP and layered troubleshooting",
+  "subject": "cs",
+  "topic": "networking",
+  "difficulty": "beginner",
+  "created": "2026-12-02",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "The four DHCP messages, in order, are Discover, Offer, _____ and ACK.",
+      "answer": "Request",
+      "accept": ["request", "DHCP Request", "DHCPREQUEST"],
+      "explanation": "The client must say which offer it chooses before the server confirms it. The initials spell DORA."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that DHCP can give a host an IP address but not a default gateway or a DNS server?",
+      "answer": false,
+      "explanation": "DHCP can also provide the subnet mask, default gateway, DNS server and lease time, because a host needs them to reach other networks and use names."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "Which UDP ports does a DHCP Discover message use (source → destination)?",
+      "options": ["67 → 68", "68 → 67", "53 → 67", "68 → 53"],
+      "answer": 1,
+      "explanation": "The client uses port 68 and the server listens on port 67. A is tempting, but it is the direction of the server's Offer and ACK."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "Why does a new client send its DHCP Discover as a broadcast?",
+      "answer": "It cannot target a server it has never heard of, and it has no address of its own to use.",
+      "explanation": "A broadcast reaches every device on the local link, so any DHCP server there can answer."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "A DHCP lease lasts 24 hours. With the default timer, the client first tries to renew it after _____ hours.",
+      "answer": "12",
+      "accept": ["twelve", "12 hours", "12 h", "12h"],
+      "explanation": "The first renewal attempt comes at 50% of the lease: 0.5 × 24 = 12 hours. This leaves time to try again before the lease expires."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "Which DNS record type makes one name an alias of another name?",
+      "options": ["A", "MX", "CNAME", "PTR"],
+      "answer": 2,
+      "explanation": "A CNAME record points a name to another name. A is tempting, but an A record points a name directly to an IPv4 address."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "A DNS resolver with an empty cache must find the address of a website. Which server does it normally ask first?",
+      "options": ["A root server", "A top-level-domain server", "The authoritative server", "The web server"],
+      "answer": 0,
+      "explanation": "The root server points to the top-level-domain server, which points to the authoritative server. C is tempting because it holds the record, but the resolver does not know where it is yet."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "A resolver caches a DNS record with a TTL of 300 seconds. After 4 minutes, the record stays valid for _____ more seconds.",
+      "answer": "60",
+      "accept": ["sixty", "60 seconds", "60 s", "60s"],
+      "explanation": "4 minutes = 240 seconds, and 300 − 240 = 60. After that, the resolver must ask again because the record may have changed."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "A PC has an empty ARP cache. It must query a DNS server on another subnet. What does it send first?",
+      "options": ["A DNS query to the DNS server", "A TCP SYN to the web server", "An ARP request for the DNS server's IP address", "An ARP request for the default gateway's IP address"],
+      "answer": 3,
+      "explanation": "The destination is remote, so the frame must go to the gateway, and the PC needs its MAC address first. C is wrong because ARP broadcasts do not cross routers.",
+      "figure": "<svg viewBox=\"0 0 320 110\" role=\"img\" aria-label=\"A PC connected to its gateway router, which is connected to a DNS server on another subnet\"><line x1=\"80\" y1=\"50\" x2=\"240\" y2=\"50\" stroke=\"#8a94a3\" stroke-width=\"3\"/><rect x=\"10\" y=\"28\" width=\"76\" height=\"44\" rx=\"8\" fill=\"#5b7fe0\" fill-opacity=\"0.2\" stroke=\"#5b7fe0\" stroke-width=\"2\"/><text x=\"48\" y=\"55\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\">PC</text><circle cx=\"160\" cy=\"50\" r=\"28\" fill=\"#e8792b\" fill-opacity=\"0.2\" stroke=\"#e8792b\" stroke-width=\"2\"/><text x=\"160\" y=\"55\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"13\" font-weight=\"700\" fill=\"currentColor\">Router</text><rect x=\"234\" y=\"28\" width=\"76\" height=\"44\" rx=\"8\" fill=\"#1f9d63\" fill-opacity=\"0.2\" stroke=\"#1f9d63\" stroke-width=\"2\"/><text x=\"272\" y=\"55\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\">DNS</text><text x=\"70\" y=\"98\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\">subnet 1</text><text x=\"250\" y=\"98\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\">subnet 2</text></svg>"
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "What is the difference between the HTTP methods GET and POST?",
+      "answer": "GET asks the server for a resource and should not change anything. POST carries data to the server, such as a filled-in form, inside the body of the message.",
+      "explanation": "They differ because one reads and the other submits."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "A web server's own code crashes while it handles a valid request. Which status code best fits?",
+      "options": ["500", "404", "301", "200"],
+      "answer": 0,
+      "explanation": "5xx codes mean the server failed, and 500 is a general internal error. 404 is tempting, but it means the requested resource was not found."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that receiving an HTTP 404 status means the TCP connection failed?",
+      "answer": false,
+      "explanation": "HTTP status codes travel inside a working connection. A 404 means the server answered but did not find the resource."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A DNS lookup takes 20 ms. The web server's RTT is 50 ms. Ignoring other delays, when does a plain HTTP response start to arrive, counted from the start of the lookup?",
+      "options": ["70 ms", "120 ms", "100 ms", "170 ms"],
+      "answer": 1,
+      "explanation": "20 (DNS) + 50 (TCP handshake) + 50 (HTTP request and response) = 120 ms. A is tempting, but it forgets that the TCP handshake costs one RTT."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "An IP packet leaves a PC with a TTL of 64 and crosses 5 routers. It reaches the server with a TTL of _____.",
+      "answer": "59",
+      "accept": ["fifty-nine", "fifty nine"],
+      "explanation": "Each router lowers the TTL by 1, so 64 − 5 = 59. This stops packets from looping forever."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "A packet crosses a router between two Ethernet networks, without NAT. Which addresses change?",
+      "options": ["The source and destination IP addresses", "Only the destination IP address", "The source and destination MAC addresses", "No address changes"],
+      "answer": 2,
+      "explanation": "The router builds a new frame for the next link, with new MAC addresses. A is tempting, but the IP addresses identify the two end hosts and stay the same without NAT."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that a PC set to use DHCP that shows an address starting with 169.254 probably got no DHCP answer?",
+      "answer": true,
+      "explanation": "The PC gives itself a 169.254.x.x address when no DHCP server answers. It only works on the local link, so check the link and the DHCP server."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "A client sends a TCP SYN to a server and immediately receives a RST. What is the most likely cause?",
+      "options": ["The name does not exist in DNS", "The client has no IP address", "The web page was not found", "No service is listening on that port"],
+      "answer": 3,
+      "explanation": "A reachable host usually answers with RST when the port is closed. C is tempting, but a missing page gives an HTTP 404, after the TCP connection is open."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "A name resolves correctly and the server answers ping, but the web page does not load. What should you test next, and why?",
+      "answer": "Test the TCP connection to the web port (80 or 443), for example with Test-NetConnection.",
+      "explanation": "DNS and IP already work, so TCP is the next step in the chain; if it works, check the HTTP status code."
+    }
+  ]
+}
