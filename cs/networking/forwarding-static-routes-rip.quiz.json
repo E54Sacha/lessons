@@ -1,0 +1,156 @@
+{
+  "lesson": "cs/networking/forwarding-static-routes-rip",
+  "title": "Forwarding, static routes and RIP",
+  "subject": "cs",
+  "topic": "networking",
+  "difficulty": "beginner",
+  "created": "2026-12-02",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "Using the routing table to send one packet towards its next hop is called _____.",
+      "answer": "forwarding",
+      "accept": ["packet forwarding", "Forwarding"],
+      "explanation": "Routing builds the table; forwarding uses it for each packet."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that a router uses the default route whenever it appears first in the routing table?",
+      "answer": false,
+      "explanation": "The order of the lines does not matter. The default route has prefix length 0, so any other matching route beats it."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "A table contains 172.18.0.0/16, 172.18.64.0/18, 172.18.96.0/20 and 0.0.0.0/0. Which route is used for 172.18.115.4?",
+      "options": ["172.18.0.0/16", "172.18.64.0/18", "172.18.96.0/20", "0.0.0.0/0"],
+      "answer": 1,
+      "explanation": "The /18 covers 172.18.64.0 to 172.18.127.255, so it matches and is longer than the /16. The /20 is tempting, but it stops at 172.18.111.255."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "Why does a router prefer the longest matching prefix?",
+      "answer": "Because it is the most specific route for that address.",
+      "explanation": "A longer prefix fixes more bits, so it describes a smaller group of addresses and gives more precise directions."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "In prefix notation, the IPv4 default route is written _____.",
+      "answer": "0.0.0.0/0",
+      "accept": ["0.0.0.0 /0", "0.0.0.0 / 0"],
+      "explanation": "A /0 fixes no bits, so it matches every IPv4 address."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A packet matches no route, and the router has no default route. What does the router do?",
+      "options": [
+        "It drops the packet and normally sends an ICMP unreachable message",
+        "It broadcasts the packet on all interfaces",
+        "It sends the packet to its nearest neighbour",
+        "It stores the packet until a route appears"
+      ],
+      "answer": 0,
+      "explanation": "Without a matching route, there is no next hop to use. B is tempting because switches flood unknown frames, but routers do not flood packets without a route."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "Which Cisco command creates a static route to 10.70.32.0/20 through next hop 192.168.5.2?",
+      "options": [
+        "ip route 192.168.5.2 255.255.240.0 10.70.32.0",
+        "ip route 10.70.32.0 255.255.255.0 192.168.5.2",
+        "ip route 10.70.32.0 255.255.240.0 192.168.5.2",
+        "ip route 10.70.32.0 255.255.224.0 192.168.5.2"
+      ],
+      "answer": 2,
+      "explanation": "The order is network, mask, next hop, and /20 is 255.255.240.0. B uses the /24 mask, D uses the /19 mask, and A swaps the network and the next hop."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Two routers each have one LAN. Only the first has a route to the other's LAN, and there are no default routes. Why does a ping between the LANs fail?",
+      "answer": "The second router has no return route to the first LAN.",
+      "explanation": "Ping needs a request and a reply, so packets need a working route in both directions."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Is it true that a distance-vector router can choose routes without a complete map of the network?",
+      "answer": true,
+      "explanation": "It uses only its own links and the costs advertised by its neighbours. A complete map is what link-state routing uses."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "Router A has a link of cost 3 to B and cost 5 to C. B advertises network N at cost 7, and C advertises it at cost 4. Which route does A choose?",
+      "options": ["Cost 10 via B", "Cost 7 via B", "Cost 4 via C", "Cost 9 via C"],
+      "answer": 3,
+      "explanation": "Via B the total is 3 + 7 = 10, and via C it is 5 + 4 = 9, so C wins. The option with cost 4 forgets to add the link to C."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "Router A reaches N at cost 8 via B. Router C, on a link of cost 2, now advertises N at cost 5. A's new cost to N is _____.",
+      "answer": "7",
+      "accept": ["seven"],
+      "explanation": "The candidate is 2 + 5 = 7, which is lower than 8, so A changes its next hop to C."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that a distance-vector router accepts a worse cost when it comes from its current next hop?",
+      "answer": true,
+      "explanation": "The route depends on that neighbour, so its new cost replaces the old one, unless another neighbour now offers a better route. This is also how the metric climbs in count-to-infinity."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "RIP router X loses network N. Neighbour Y still advertises N at metric 4, a route it learned from X. With no loop prevention, what does X install?",
+      "options": ["Metric 5 via Y", "Metric 4 via Y", "Metric 3 via Y", "Metric 16, unreachable"],
+      "answer": 0,
+      "explanation": "X adds one hop: 4 + 1 = 5. It cannot see that Y's route goes back through X, so a loop forms. Metric 16 would be right only if X had no other offer."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "What is the difference between split horizon and poison reverse?",
+      "answer": "Split horizon does not advertise a route back to the neighbour it was learned from. Poison reverse advertises it back, but with an infinite metric (16 in RIP).",
+      "explanation": "Both stop that neighbour from using a route that leads back to itself."
+    },
+    {
+      "id": "q15",
+      "type": "fill_blank",
+      "question": "In RIP, the metric that means a network is unreachable is _____.",
+      "answer": "16",
+      "accept": ["sixteen"],
+      "explanation": "The largest usable metric is 15 hops, so 16 plays the role of infinity and ends the counting."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that RIP prefers a 4-hop path of fast links to a 2-hop path of slow links?",
+      "answer": false,
+      "explanation": "RIP compares only the hop count, so it picks the 2-hop path. It ignores link speed, delay and load."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "A Cisco routing table shows: R 10.80.0.0/16 [120/3] via 10.9.0.2. What do R, 120 and 3 mean?",
+      "answer": "R means learned by RIP, 120 is the administrative distance, and 3 is the metric in hops.",
+      "explanation": "The first number in brackets says how trusted the source is, and the second is the protocol's own cost."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "Which RIPv2 command stops a Cisco router from grouping subnets into one old class-based network in its updates?",
+      "options": ["version 2", "no auto-summary", "no shutdown", "show ip route"],
+      "answer": 1,
+      "explanation": "It turns off automatic summarization, so the real subnets are advertised. Version 2 is tempting because it sends masks, but it does not turn summarization off by itself."
+    }
+  ]
+}

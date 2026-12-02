@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Forwarding, static routes and RIP · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="networking">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-02">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="forwarding-static-routes-rip.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Networking</nav>
+    <h1><span class="icon">🧭</span>Forwarding, static routes and RIP</h1>
+    <p class="lede">How a router picks the next hop for each packet, and how its table gets filled: by hand or by talking to neighbours.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-02</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A router does two jobs. <strong>Routing</strong> builds a table of known networks. <strong>Forwarding</strong> uses that table to send each packet to its <strong>next hop</strong> (the next router on the way). An administrator can type the routes (static), or routers can learn them from each other (dynamic, for example with RIP).</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Routing is putting up the road signs. Forwarding is reading the sign at each crossroads and turning the right way.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-purple"><i class="fa-solid fa-pen"></i><span class="tag">Routing</span>Static routes or RIP<small>now and then</small></div>
+        <div class="arrow c-purple">fills</div>
+        <div class="node c-gray"><i class="fa-solid fa-table-cells"></i>Routing table</div>
+        <div class="arrow c-blue">guides</div>
+        <div class="node c-blue"><i class="fa-solid fa-envelope"></i><span class="tag">Forwarding</span>Send to next hop<small>for every packet</small></div>
+      </div>
+      <figcaption>Routing writes the table, forwarding reads it.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Routing table</dt><dd>A list of routes: destination prefix, next hop and outgoing interface (the port to use).</dd></div>
+      <div><dt>Longest-prefix match</dt><dd>Among the routes that contain the address, the one with the biggest /n wins.</dd></div>
+      <div><dt>Default route</dt><dd>0.0.0.0/0, which contains every address and is used only when nothing else matches.</dd></div>
+      <div><dt>Distance vector</dt><dd>A method where each router tells its neighbours its cost to each network.</dd></div>
+      <div><dt>Convergence</dt><dd>The moment when routes are correct and updates no longer change any table.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Look up.</strong> List every route whose range contains the destination address. Keep the longest prefix.</li>
+      <li><strong>Forward.</strong> Send the packet to that next hop, or straight to the host if its network is directly connected. With no match at all, the router drops the packet and normally returns an ICMP "unreachable" message.</li>
+      <li><strong>Fill by hand.</strong> The Cisco command is <code>ip route network mask next-hop</code>. Each side needs a route to the other: the reply must also find its way back.</li>
+      <li><strong>Or learn.</strong> For each neighbour, add your link cost to the cost it advertises. Keep the lowest total and its next hop. This is the Bellman-Ford rule:</li>
+    </ol>
+    <div class="math">$$D_x(y) = \min_v \{\, c(x,v) + D_v(y) \,\}$$</div>
+    <p>Here \(x\) is you, \(y\) the destination and \(v\) a neighbour.</p>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-gray"><i class="fa-solid fa-magnifying-glass"></i>Read destination IP</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Which routes contain it?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">one or more</span><div class="node c-green"><i class="fa-solid fa-check"></i>Longest prefix wins</div></div>
+        <div class="branch"><span class="chip c-orange">only 0.0.0.0/0</span><div class="node c-orange"><i class="fa-solid fa-road"></i>Use default route</div></div>
+        <div class="branch"><span class="chip c-red">none</span><div class="node c-red"><i class="fa-solid fa-xmark"></i>Drop the packet</div></div>
+      </div>
+      <figcaption>The same lookup happens whether a route is static or learned.</figcaption>
+    </figure>
+
+    <h3>RIP and count-to-infinity</h3>
+    <p>RIP is a distance-vector protocol. Its cost (the <strong>metric</strong>) is the number of hops: 15 is the maximum, and 16 means unreachable.</p>
+    <p>Suppose A reaches network N through B, and N is connected to B. If N fails, B may hear A's old route and believe it. A then follows B's worse value, because B is its next hop. They mislead each other:</p>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-green active"><i class="fa-solid fa-check"></i><span>Before<br><small>B: 0, A: 1 via B</small></span></div>
+        <div class="stop c-red active"><i class="fa-solid fa-xmark"></i><span>N fails<br><small>B: 1 + 1 = 2 via A</small></span></div>
+        <div class="stop c-orange"><i class="fa-solid fa-plus"></i><span>A updates<br><small>2 + 1 = 3 via B</small></span></div>
+        <div class="stop c-orange"><i class="fa-solid fa-plus"></i><span>B, then A<br><small>4, 5, 6 … 15</small></span></div>
+        <div class="stop c-red active"><i class="fa-solid fa-ban"></i><span>Stop<br><small>16 = unreachable</small></span></div>
+      </div>
+      <figcaption>Count-to-infinity: packets for N loop while the metric climbs.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-ban"></i><div><strong>Split horizon</strong><span>A learned N from B, so A says nothing about N to B.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-skull"></i><div><strong>Poison reverse</strong><span>A does tell B about N, but with metric 16.</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-stop"></i><div><strong>Maximum 15 hops</strong><span>The count always ends, but not instantly.</span></div></div>
+      </div>
+      <figcaption>The first two stop loops between two routers. Longer loops can still happen.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>Part 1: longest-prefix match</h3>
+    <div class="math">$$\begin{array}{l|l|l|l}
+\text{Route} &amp; \text{Range} &amp; \text{Next hop} &amp; \text{Interface} \\ \hline
+\text{172.20.0.0/16} &amp; \text{172.20.0.0 – 172.20.255.255} &amp; \text{10.9.9.2} &amp; \text{G0/1} \\
+\text{172.20.32.0/19} &amp; \text{172.20.32.0 – 172.20.63.255} &amp; \text{10.9.9.6} &amp; \text{G0/2} \\
+\text{172.20.40.0/22} &amp; \text{172.20.40.0 – 172.20.43.255} &amp; \text{10.9.9.10} &amp; \text{G0/3} \\
+\text{0.0.0.0/0} &amp; \text{everything} &amp; \text{10.9.9.14} &amp; \text{G0/0}
+\end{array}$$</div>
+    <ul>
+      <li><strong>172.20.42.7</strong> matches /16, /19, /22 and /0. The /22 wins: 10.9.9.10, G0/3.</li>
+      <li><strong>172.20.44.7</strong> matches /16, /19 and /0. The /19 wins: 10.9.9.6, G0/2.</li>
+      <li><strong>172.20.70.1</strong> matches /16 and /0. The /16 wins: 10.9.9.2, G0/1.</li>
+      <li><strong>198.51.100.9</strong> matches only /0: 10.9.9.14, G0/0.</li>
+    </ul>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Do not pick the biggest /n in the table. First check that its range really contains the address: the /22 stops at 172.20.43.255.</p>
+    </aside>
+
+    <h3>Part 2: Bellman-Ford updates</h3>
+    <p>Network N is connected to D, at cost 0. All routers exchange their costs at the same time in each round.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 460 230" width="460" role="img" aria-label="Network: A to B costs 4, A to C costs 1, B to C costs 2, B to D costs 1, C to D costs 6, and network N is connected to D">
+        <path class="svg-line" d="M60 115 L190 45 M60 115 L190 185 M190 45 L190 185 M190 45 L320 115 M190 185 L320 115 M320 115 L420 115"/>
+        <circle class="svg-accent" cx="60" cy="115" r="24"/><circle class="svg-accent" cx="190" cy="45" r="24"/><circle class="svg-accent" cx="190" cy="185" r="24"/><circle class="svg-accent" cx="320" cy="115" r="24"/>
+        <rect class="svg-box" x="390" y="95" width="56" height="40" rx="8"/>
+        <text class="svg-strong" x="60" y="121" text-anchor="middle">A</text><text class="svg-strong" x="190" y="51" text-anchor="middle">B</text><text class="svg-strong" x="190" y="191" text-anchor="middle">C</text><text class="svg-strong" x="320" y="121" text-anchor="middle">D</text><text class="svg-text" x="418" y="121" text-anchor="middle">N</text>
+        <text class="svg-text" x="112" y="70" text-anchor="middle">4</text><text class="svg-text" x="112" y="170" text-anchor="middle">1</text><text class="svg-text" x="206" y="120" text-anchor="middle">2</text><text class="svg-text" x="268" y="70" text-anchor="middle">1</text><text class="svg-text" x="268" y="170" text-anchor="middle">6</text><text class="svg-text" x="366" y="106" text-anchor="middle">0</text>
+      </svg>
+      <figcaption>Each number is the cost of a link.</figcaption>
+    </figure>
+    <div class="math">$$\begin{array}{c|l|l|l}
+\text{Round} &amp; \text{A to N} &amp; \text{B to N} &amp; \text{C to N} \\ \hline
+0 &amp; \infty &amp; \infty &amp; \infty \\
+1 &amp; \infty &amp; 1\ \text{via D} &amp; 6\ \text{via D} \\
+2 &amp; 5\ \text{via B} &amp; 1\ \text{via D} &amp; 3\ \text{via B} \\
+3 &amp; 4\ \text{via C} &amp; 1\ \text{via D} &amp; 3\ \text{via B} \\
+4 &amp; 4\ \text{via C} &amp; 1\ \text{via D} &amp; 3\ \text{via B}
+\end{array}$$</div>
+    <ul>
+      <li><strong>Round 1:</strong> B = 1 + 0 = 1. C = 6 + 0 = 6.</li>
+      <li><strong>Round 2:</strong> A = min(4 + 1, 1 + 6) = 5 via B. C = min(6 + 0, 2 + 1) = 3 via B.</li>
+      <li><strong>Round 3:</strong> A = min(4 + 1, 1 + 3) = 4 via C.</li>
+      <li><strong>Round 4:</strong> nothing changes. The network has converged.</li>
+    </ul>
+
+    <h3>Part 3: Cisco configuration</h3>
+    <p>West has LAN 10.50.8.0/22. East has LAN 10.50.16.0/24. Their link is 192.168.99.0/30 (West .1, East .2). Choose static routes <em>or</em> RIP.</p>
+<pre><code><span class="comment">! STATIC, on West: route to East's LAN</span>
+ip route 10.50.16.0 255.255.255.0 192.168.99.2
+<span class="comment">! STATIC, on East: the return route (/22 mask)</span>
+ip route 10.50.8.0 255.255.252.0 192.168.99.1
+
+<span class="comment">! RIP instead, on both routers</span>
+router rip
+ version 2
+ no auto-summary
+ network 10.0.0.0
+ network 192.168.99.0
+
+<span class="comment">! "show ip route" on West, with RIP only</span>
+R  10.50.16.0/24 [120/1] via 192.168.99.2</code></pre>
+    <p>The <code>network</code> command takes the old class-based network, so the 10.50 LANs become 10.0.0.0. It turns RIP on for the interfaces inside it. <code>no auto-summary</code> keeps the real subnets in the updates.</p>
+    <p>In the output, <strong>R</strong> means RIP, <strong>S</strong> static and <strong>C</strong> connected. In [120/1], 120 is the <strong>administrative distance</strong> (trust in the source, lower is better) and 1 is the hop count. Static routes default to distance 1, so they beat RIP for the same prefix.</p>
+    <aside class="callout tip">
+      <strong>✅ Check in this order</strong>
+      <p><code>show ip interface brief</code> (up/up), ping the next hop, <code>show ip route</code> on <strong>both</strong> routers, ping end to end, then <code>traceroute</code>. Check each PC's default gateway too.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li><strong>Static:</strong> simple, predictable, no update traffic.</li>
+        <li><strong>RIP:</strong> learns routes and adapts to failures by itself.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li><strong>Static:</strong> someone must usually fix routes by hand after a change.</li>
+        <li><strong>RIP:</strong> slow to converge, 15 hops maximum, ignores link speed.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>OSPF (link state):</strong> each router builds a map of its area and computes the shortest paths itself.</div>
+      <div><strong>BGP:</strong> exchanges routes between the large networks that form the Internet.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Using the routing table to send one packet towards its next hop is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Forwarding.</strong> Routing builds the table; forwarding uses it for each packet.</p></details></li>
+      <li><p class="q">Is it true that a router uses the default route whenever it appears first in the routing table?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The order of the lines does not matter. The default route has prefix length 0, so any other matching route beats it.</p></details></li>
+      <li><p class="q">A table contains 172.18.0.0/16, 172.18.64.0/18, 172.18.96.0/20 and 0.0.0.0/0. Which route is used for 172.18.115.4?</p>
+        <ol class="options"><li>172.18.0.0/16</li><li>172.18.64.0/18</li><li>172.18.96.0/20</li><li>0.0.0.0/0</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The /18 covers 172.18.64.0 to 172.18.127.255, so it matches and is longer than the /16. The /20 is tempting, but it stops at 172.18.111.255.</p></details></li>
+      <li><p class="q">Why does a router prefer the longest matching prefix?</p>
+        <details><summary>Answer</summary><p>Because it is the most specific route for that address. A longer prefix fixes more bits, so it describes a smaller group of addresses and gives more precise directions.</p></details></li>
+      <li><p class="q">In prefix notation, the IPv4 default route is written _____.</p>
+        <details><summary>Answer</summary><p><strong>0.0.0.0/0.</strong> A /0 fixes no bits, so it matches every IPv4 address.</p></details></li>
+      <li><p class="q">A packet matches no route, and the router has no default route. What does the router do?</p>
+        <ol class="options"><li>It drops the packet and normally sends an ICMP unreachable message</li><li>It broadcasts the packet on all interfaces</li><li>It sends the packet to its nearest neighbour</li><li>It stores the packet until a route appears</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Without a matching route, there is no next hop to use. B is tempting because switches flood unknown frames, but routers do not flood packets without a route.</p></details></li>
+      <li><p class="q">Which Cisco command creates a static route to 10.70.32.0/20 through next hop 192.168.5.2?</p>
+        <ol class="options"><li>ip route 192.168.5.2 255.255.240.0 10.70.32.0</li><li>ip route 10.70.32.0 255.255.255.0 192.168.5.2</li><li>ip route 10.70.32.0 255.255.240.0 192.168.5.2</li><li>ip route 10.70.32.0 255.255.224.0 192.168.5.2</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The order is network, mask, next hop, and /20 is 255.255.240.0. B uses the /24 mask, D uses the /19 mask, and A swaps the network and the next hop.</p></details></li>
+      <li><p class="q">Two routers each have one LAN. Only the first has a route to the other's LAN, and there are no default routes. Why does a ping between the LANs fail?</p>
+        <details><summary>Answer</summary><p>The second router has no return route to the first LAN. Ping needs a request and a reply, so packets need a working route in both directions.</p></details></li>
+      <li><p class="q">Is it true that a distance-vector router can choose routes without a complete map of the network?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> It uses only its own links and the costs advertised by its neighbours. A complete map is what link-state routing uses.</p></details></li>
+      <li><p class="q">Router A has a link of cost 3 to B and cost 5 to C. B advertises network N at cost 7, and C advertises it at cost 4. Which route does A choose?</p>
+        <ol class="options"><li>Cost 10 via B</li><li>Cost 7 via B</li><li>Cost 4 via C</li><li>Cost 9 via C</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Via B the total is 3 + 7 = 10, and via C it is 5 + 4 = 9, so C wins. The option with cost 4 forgets to add the link to C.</p></details></li>
+      <li><p class="q">Router A reaches N at cost 8 via B. Router C, on a link of cost 2, now advertises N at cost 5. A's new cost to N is _____.</p>
+        <details><summary>Answer</summary><p><strong>7.</strong> The candidate is 2 + 5 = 7, which is lower than 8, so A changes its next hop to C.</p></details></li>
+      <li><p class="q">Is it true that a distance-vector router accepts a worse cost when it comes from its current next hop?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The route depends on that neighbour, so its new cost replaces the old one, unless another neighbour now offers a better route. This is also how the metric climbs in count-to-infinity.</p></details></li>
+      <li><p class="q">RIP router X loses network N. Neighbour Y still advertises N at metric 4, a route it learned from X. With no loop prevention, what does X install?</p>
+        <ol class="options"><li>Metric 5 via Y</li><li>Metric 4 via Y</li><li>Metric 3 via Y</li><li>Metric 16, unreachable</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> X adds one hop: 4 + 1 = 5. It cannot see that Y's route goes back through X, so a loop forms. Metric 16 would be right only if X had no other offer.</p></details></li>
+      <li><p class="q">What is the difference between split horizon and poison reverse?</p>
+        <details><summary>Answer</summary><p>Split horizon does not advertise a route back to the neighbour it was learned from. Poison reverse advertises it back, but with an infinite metric (16 in RIP). Both stop that neighbour from using a route that leads back to itself.</p></details></li>
+      <li><p class="q">In RIP, the metric that means a network is unreachable is _____.</p>
+        <details><summary>Answer</summary><p><strong>16.</strong> The largest usable metric is 15 hops, so 16 plays the role of infinity and ends the counting.</p></details></li>
+      <li><p class="q">Is it true that RIP prefers a 4-hop path of fast links to a 2-hop path of slow links?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> RIP compares only the hop count, so it picks the 2-hop path. It ignores link speed, delay and load.</p></details></li>
+      <li><p class="q">A Cisco routing table shows: R 10.80.0.0/16 [120/3] via 10.9.0.2. What do R, 120 and 3 mean?</p>
+        <details><summary>Answer</summary><p>R means learned by RIP, 120 is the administrative distance, and 3 is the metric in hops. The first number in brackets says how trusted the source is, and the second is the protocol's own cost.</p></details></li>
+      <li><p class="q">Which RIPv2 command stops a Cisco router from grouping subnets into one old class-based network in its updates?</p>
+        <ol class="options"><li>version 2</li><li>no auto-summary</li><li>no shutdown</li><li>show ip route</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> It turns off automatic summarization, so the real subnets are advertised. Version 2 is tempting because it sends masks, but it does not turn summarization off by itself.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Link-state routing, Dijkstra's algorithm and OSPF</li>
+      <li>ARP: how the router finds the next hop's MAC address</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="forwarding-static-routes-rip.quiz.json">forwarding-static-routes-rip.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
