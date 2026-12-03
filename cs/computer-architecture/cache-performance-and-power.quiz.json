@@ -1,0 +1,148 @@
+{
+  "lesson": "cs/computer-architecture/cache-performance-and-power",
+  "title": "Cache performance and power management",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "When the requested data is already in the cache, the access is called a cache _____.",
+      "answer": "hit",
+      "accept": ["hits", "a hit", "cache hit"],
+      "explanation": "The fast cache answers, so the CPU does not wait for main memory. The opposite is a miss."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "A hit takes 2 ns in total and a miss takes 52 ns in total. The hit rate is 90%. What is the average access time?",
+      "options": ["27 ns", "47 ns", "7 ns", "5.2 ns"],
+      "answer": 2,
+      "explanation": "0.9 × 2 + 0.1 × 52 = 1.8 + 5.2 = 7 ns. A is the plain average of 2 and 52, which ignores that hits are much more frequent."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "Which type of miss happens the first time a program ever accesses a block?",
+      "options": ["Compulsory miss", "Capacity miss", "Conflict miss", "Associative miss"],
+      "answer": 0,
+      "explanation": "The block was never loaded before, so it cannot be in the cache without prefetching. Capacity and conflict misses happen to blocks that were loaded earlier, then evicted."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "The cache is always checked first (3 ns). On a miss, main memory then takes 60 ns more. The hit rate is 95%. What is the average access time?",
+      "options": ["5.85 ns", "6 ns", "63 ns", "3 ns"],
+      "answer": 1,
+      "explanation": "3 + 0.05 × 60 = 3 + 3 = 6 ns. A uses the hit-or-miss formula, but here a miss also pays the 3 ns cache check."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "If average time = h × 5 + (1 − h) × 105 ns, an average of 15 ns needs a hit rate h of _____ percent.",
+      "answer": "90",
+      "accept": ["90%", "90 %", "90.0", "ninety", "90 percent"],
+      "explanation": "15 = 105 − 100h, so h = 90 / 100 = 0.90. Check: 0.9 × 5 + 0.1 × 105 = 4.5 + 10.5 = 15 ns."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "If average time = 4 + (1 − h) × 80 ns, what hit rate h gives an average of 6 ns?",
+      "options": ["2.5%", "92.5%", "95%", "97.5%"],
+      "answer": 3,
+      "explanation": "1 − h = (6 − 4) / 80 = 0.025, so h = 0.975. A is the miss rate, not the hit rate."
+    },
+    {
+      "id": "q7",
+      "type": "open",
+      "question": "What is the difference between a capacity miss and a conflict miss?",
+      "answer": "A capacity miss happens because the program uses more data than the whole cache can hold. A conflict miss happens because too many blocks map to the same line or set, even if there is free space elsewhere.",
+      "explanation": "This matters because a bigger cache fixes the first, while more ways fix the second."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "A direct-mapped cache has 16 lines, and line = block number mod 16. Which block goes in the same line as block 5?",
+      "options": ["Block 10", "Block 16", "Block 21", "Block 80"],
+      "answer": 2,
+      "explanation": "21 mod 16 = 5. D is tempting because 80 is 5 × 16, but 80 mod 16 = 0."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "An empty direct-mapped cache has 8 lines (line = block number mod 8). Reading blocks 2, 10, 2, 10 in this order causes _____ misses.",
+      "answer": "4",
+      "accept": ["four", "4 misses"],
+      "explanation": "Blocks 2 and 10 both go in line 2, so each one evicts the other. The first two misses are compulsory and the last two are conflict misses."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "An empty 2-way set-associative cache has 4 sets (set = block number mod 4). How many hits occur when reading blocks 2, 10, 2, 10 in this order?",
+      "options": ["0", "2", "3", "4"],
+      "answer": 1,
+      "explanation": "Both blocks go in set 2, which has room for two blocks. The first two reads miss and the last two hit. A would be true if the set had only one place."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that adding ways to a cache, without changing its total size, can remove some conflict misses?",
+      "answer": true,
+      "explanation": "With more places per set, blocks that share a set can stay in the cache together instead of evicting each other."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Which of these is a software way to reduce cache misses?",
+      "options": ["Adding more ways to the cache", "Adding a second-level cache", "Making the cache larger", "Reordering loops to read arrays in memory order"],
+      "answer": 3,
+      "explanation": "Reordering loops only changes the program. A is tempting because it reduces misses too, but associativity is built into the hardware."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "A large 2D array is stored row by row. Why does reading it row by row usually cause fewer misses than column by column?",
+      "answer": "Neighbours in a row are next to each other in memory, so one loaded block serves several reads. Going down a column jumps far in memory, often to a new block each time.",
+      "explanation": "Using data that is close together is called spatial locality."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "What is the difference between static and dynamic power management?",
+      "answer": "Static management is started by an explicit request, such as asking for sleep mode. Dynamic management reacts automatically to the processor's activity while it runs.",
+      "explanation": "The difference is what triggers it: a request from outside, or the current activity."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that automatically switching off an idle unit while the processor runs is static power management?",
+      "answer": false,
+      "explanation": "It is dynamic, because the decision depends on the processor's activity at that moment."
+    },
+    {
+      "id": "q16",
+      "type": "fill_blank",
+      "question": "Lowering a processor's voltage and clock frequency when the load is light is known by the four-letter acronym _____.",
+      "answer": "DVFS",
+      "accept": ["D.V.F.S.", "dynamic voltage and frequency scaling"],
+      "explanation": "It stands for dynamic voltage and frequency scaling. It saves power because switching power depends on both voltage and frequency."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "Switching power is proportional to V² × f. If voltage V and frequency f are both halved, what does the switching power become?",
+      "options": ["One eighth", "One quarter", "One half", "One sixteenth"],
+      "answer": 0,
+      "explanation": "(1/2)² × 1/2 = 1/8. B is tempting, but it forgets either the square on the voltage or the effect of the frequency."
+    },
+    {
+      "id": "q18",
+      "type": "true_false",
+      "question": "Switching power is proportional to V² × f. Is it true that halving only f halves the switching energy of a fixed task?",
+      "answer": false,
+      "explanation": "Power is halved, but the task takes twice as long, so energy (power × time) stays the same. Lowering the voltage is what reduces the switching energy."
+    }
+  ]
+}

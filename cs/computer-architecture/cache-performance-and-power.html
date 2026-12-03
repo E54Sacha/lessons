@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cache performance and power management · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="cache-performance-and-power.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">⚡</span>Cache performance and power management</h1>
+    <p class="lede">How to calculate what a cache gains, why it sometimes misses, and how a processor saves energy.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A cache is a small, fast memory between the CPU and main memory. If the data is there, it is a <strong>hit</strong>: fast. If not, it is a <strong>miss</strong>: the CPU must wait for main memory. A few misses are enough to slow everything down, so we measure them and reduce them. Processors must also save energy, by switching off or slowing down what is not needed.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>The cache is your desk and main memory is the library across the street. A book on the desk takes seconds. A trip to the library takes much longer, so you want few trips.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-microchip"></i>CPU asks for data</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Is it in the cache?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">hit</span><div class="node c-green"><i class="fa-solid fa-check"></i>Use the cache<small>a few ns</small></div></div>
+        <div class="branch"><span class="chip c-red">miss</span><div class="node c-red"><i class="fa-solid fa-memory"></i>Go to main memory<small>often 10 times longer or more</small></div></div>
+      </div>
+      <figcaption>Every memory access takes one of these two paths.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Hit rate (h)</dt><dd>The fraction of accesses found in the cache. The miss rate is 1 − h.</dd></div>
+      <div><dt>Block (or line)</dt><dd>The small group of neighbouring bytes that the cache loads in one go.</dd></div>
+      <div><dt>Direct-mapped</dt><dd>Each block has only one possible place in the cache.</dd></div>
+      <div><dt>Set-associative</dt><dd>Each block belongs to one set, and can use any of the N places (ways) in it.</dd></div>
+      <div><dt>DVFS</dt><dd>Dynamic voltage and frequency scaling: lowering voltage and clock speed when the load is light.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Compute the average time.</strong> Weight each case by how often it happens. There are two conventions (below).</li>
+      <li><strong>Name the miss.</strong> <em>Compulsory</em>: first access ever to the block. <em>Capacity</em>: the program uses more data than the cache can hold. <em>Conflict</em>: too many blocks share the same place, even if other places are free.</li>
+      <li><strong>Find the place.</strong> Direct-mapped: line = block number mod number of lines. Set-associative: set = block number mod number of sets.</li>
+      <li><strong>Reduce misses in hardware.</strong> Use a bigger cache (capacity), more ways (conflict), or prefetching, which loads data early (compulsory).</li>
+      <li><strong>Reduce misses in software.</strong> Read arrays in memory order, work on small pieces that fit in the cache, or shift arrays so they do not collide.</li>
+      <li><strong>Save power.</strong> Use static or dynamic power management.</li>
+    </ol>
+    <h3>Two conventions for the average time</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-code-branch"></i><div><strong>Hit-or-miss: h × Tc + (1 − h) × Tm</strong><span>A hit costs Tc. A miss costs Tm in total.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-list-ol"></i><div><strong>Cache-first: Tc + (1 − h) × Tm</strong><span>Every access pays Tc. A miss then pays Tm on top.</span></div></div>
+      </div>
+      <figcaption>Tc = cache access time, Tm = main memory access time.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Mixing the two formulas. Write the one you use before calculating, and follow the one your exam gives.</p>
+    </aside>
+    <h3>Direct-mapped or set-associative?</h3>
+    <p>Both caches below hold 8 blocks and start empty.The program reads blocks 3, 11, 3, 11.</p>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">direct-mapped, 8 lines</span><p>3 mod 8 = 3 and 11 mod 8 = 3.<br>They evict each other: <strong>4 misses</strong> (2 compulsory, 2 conflict).</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">2-way, 4 sets</span><p>3 mod 4 = 3 and 11 mod 4 = 3.<br>Set 3 has two places: <strong>2 misses, 2 hits</strong>.</p></div>
+      </div>
+      <figcaption>More ways remove the conflict, with the same total size.</figcaption>
+    </figure>
+    <h3>Static or dynamic power management?</h3>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-gray"><span class="chip c-gray">static</span><p>Started by an explicit request, not by CPU activity. Example: the user or a program asks for sleep mode.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-green"><span class="chip c-green">dynamic</span><p>Reacts to CPU activity while it runs. Examples: switching off an idle unit, DVFS.</p></div>
+      </div>
+      <figcaption>Ask: who decides, an outside request or the current activity?</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>The cache takes 4 ns and main memory takes 104 ns. We want an average of 9 ns. What hit rate is needed?</p>
+    <h3>Method 1: hit-or-miss</h3>
+    <div class="math">$$9 = 4h + 104(1 - h) = 104 - 100h$$</div>
+    <div class="math">$$h = \frac{104 - 9}{100} = 0.95 = 95\%$$</div>
+    <p>Check: \(0.95 \times 4 + 0.05 \times 104 = 3.8 + 5.2 = 9\) ns.</p>
+    <h3>Method 2: cache-first</h3>
+    <div class="math">$$9 = 4 + (1 - h) \times 104$$</div>
+    <div class="math">$$1 - h = \frac{5}{104} \approx 0.048 \quad\Rightarrow\quad h \approx 95.2\%$$</div>
+    <p>The answers are close, but not equal. Cache-first needs slightly more hits because each miss costs more.</p>
+    <h3>What DVFS saves</h3>
+    <p>The power used by switching circuits follows \(P \propto V^2 f\) (V = voltage, f = frequency). Go from 1.2 V and 1,000 MHz to 0.9 V and 500 MHz:</p>
+    <div class="math">$$\frac{P_{\text{new}}}{P_{\text{old}}} = \left(\frac{0.9}{1.2}\right)^2 \times \frac{500}{1000} = 0.5625 \times 0.5 \approx 0.28$$</div>
+    <p>Power drops to 28%. The same task takes twice as long, so its switching energy is \(0.28125 \times 2 = 0.5625\), about 56% of before. The energy gain comes from the lower <strong>voltage</strong>.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>A high hit rate makes slow memory look almost as fast as the cache.</li>
+        <li>Better loops cut misses with no new hardware.</li>
+        <li>Power management extends battery life and reduces heat.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Bigger or more associative caches cost more, use more power and can be slower per hit.</li>
+        <li>Waking up from sleep or changing voltage takes time and energy.</li>
+        <li>Caches make the exact run time harder to predict.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Fully associative cache:</strong> a block can go anywhere, so there are no conflict misses, but searching it is expensive.</div>
+      <div><strong>Second-level cache:</strong> a larger, slower cache that catches many misses of the first one.</div>
+      <div><strong>Race to sleep:</strong> finish quickly at full speed, then sleep deeply, instead of running slowly.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">When the requested data is already in the cache, the access is called a cache _____.</p>
+        <details><summary>Answer</summary><p><strong>Hit.</strong> The fast cache answers, so the CPU does not wait for main memory. The opposite is a miss.</p></details></li>
+      <li><p class="q">A hit takes 2 ns in total and a miss takes 52 ns in total. The hit rate is 90%. What is the average access time?</p>
+        <ol class="options"><li>27 ns</li><li>47 ns</li><li>7 ns</li><li>5.2 ns</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 0.9 × 2 + 0.1 × 52 = 1.8 + 5.2 = 7 ns. A is the plain average of 2 and 52, which ignores that hits are much more frequent.</p></details></li>
+      <li><p class="q">Which type of miss happens the first time a program ever accesses a block?</p>
+        <ol class="options"><li>Compulsory miss</li><li>Capacity miss</li><li>Conflict miss</li><li>Associative miss</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The block was never loaded before, so it cannot be in the cache without prefetching. Capacity and conflict misses happen to blocks that were loaded earlier, then evicted.</p></details></li>
+      <li><p class="q">The cache is always checked first (3 ns). On a miss, main memory then takes 60 ns more. The hit rate is 95%. What is the average access time?</p>
+        <ol class="options"><li>5.85 ns</li><li>6 ns</li><li>63 ns</li><li>3 ns</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 3 + 0.05 × 60 = 3 + 3 = 6 ns. A uses the hit-or-miss formula, but here a miss also pays the 3 ns cache check.</p></details></li>
+      <li><p class="q">If average time = h × 5 + (1 − h) × 105 ns, an average of 15 ns needs a hit rate h of _____ percent.</p>
+        <details><summary>Answer</summary><p><strong>90.</strong> 15 = 105 − 100h, so h = 90 / 100 = 0.90. Check: 0.9 × 5 + 0.1 × 105 = 4.5 + 10.5 = 15 ns.</p></details></li>
+      <li><p class="q">If average time = 4 + (1 − h) × 80 ns, what hit rate h gives an average of 6 ns?</p>
+        <ol class="options"><li>2.5%</li><li>92.5%</li><li>95%</li><li>97.5%</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> 1 − h = (6 − 4) / 80 = 0.025, so h = 0.975. A is the miss rate, not the hit rate.</p></details></li>
+      <li><p class="q">What is the difference between a capacity miss and a conflict miss?</p>
+        <details><summary>Answer</summary><p>A capacity miss happens because the program uses more data than the whole cache can hold. A conflict miss happens because too many blocks map to the same line or set, even if there is free space elsewhere. This matters because a bigger cache fixes the first, while more ways fix the second.</p></details></li>
+      <li><p class="q">A direct-mapped cache has 16 lines, and line = block number mod 16. Which block goes in the same line as block 5?</p>
+        <ol class="options"><li>Block 10</li><li>Block 16</li><li>Block 21</li><li>Block 80</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 21 mod 16 = 5. D is tempting because 80 is 5 × 16, but 80 mod 16 = 0.</p></details></li>
+      <li><p class="q">An empty direct-mapped cache has 8 lines (line = block number mod 8). Reading blocks 2, 10, 2, 10 in this order causes _____ misses.</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> Blocks 2 and 10 both go in line 2, so each one evicts the other. The first two misses are compulsory and the last two are conflict misses.</p></details></li>
+      <li><p class="q">An empty 2-way set-associative cache has 4 sets (set = block number mod 4). How many hits occur when reading blocks 2, 10, 2, 10 in this order?</p>
+        <ol class="options"><li>0</li><li>2</li><li>3</li><li>4</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Both blocks go in set 2, which has room for two blocks. The first two reads miss and the last two hit. A would be true if the set had only one place.</p></details></li>
+      <li><p class="q">Is it true that adding ways to a cache, without changing its total size, can remove some conflict misses?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> With more places per set, blocks that share a set can stay in the cache together instead of evicting each other.</p></details></li>
+      <li><p class="q">Which of these is a software way to reduce cache misses?</p>
+        <ol class="options"><li>Adding more ways to the cache</li><li>Adding a second-level cache</li><li>Making the cache larger</li><li>Reordering loops to read arrays in memory order</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Reordering loops only changes the program. A is tempting because it reduces misses too, but associativity is built into the hardware.</p></details></li>
+      <li><p class="q">A large 2D array is stored row by row. Why does reading it row by row usually cause fewer misses than column by column?</p>
+        <details><summary>Answer</summary><p>Neighbours in a row are next to each other in memory, so one loaded block serves several reads. Going down a column jumps far in memory, often to a new block each time. Using data that is close together is called spatial locality.</p></details></li>
+      <li><p class="q">What is the difference between static and dynamic power management?</p>
+        <details><summary>Answer</summary><p>Static management is started by an explicit request, such as asking for sleep mode. Dynamic management reacts automatically to the processor's activity while it runs. The difference is what triggers it: a request from outside, or the current activity.</p></details></li>
+      <li><p class="q">Is it true that automatically switching off an idle unit while the processor runs is static power management?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It is dynamic, because the decision depends on the processor's activity at that moment.</p></details></li>
+      <li><p class="q">Lowering a processor's voltage and clock frequency when the load is light is known by the four-letter acronym _____.</p>
+        <details><summary>Answer</summary><p><strong>DVFS.</strong> It stands for dynamic voltage and frequency scaling. It saves power because switching power depends on both voltage and frequency.</p></details></li>
+      <li><p class="q">Switching power is proportional to V² × f. If voltage V and frequency f are both halved, what does the switching power become?</p>
+        <ol class="options"><li>One eighth</li><li>One quarter</li><li>One half</li><li>One sixteenth</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> (1/2)² × 1/2 = 1/8. B is tempting, but it forgets either the square on the voltage or the effect of the frequency.</p></details></li>
+      <li><p class="q">Switching power is proportional to V² × f. Is it true that halving only f halves the switching energy of a fixed task?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Power is halved, but the task takes twice as long, so energy (power × time) stays the same. Lowering the voltage is what reduces the switching energy.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Tag, index and offset: how an address is split to search a cache</li>
+      <li>Write-through and write-back caches</li>
+      <li>Average access time with two cache levels</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="cache-performance-and-power.quiz.json">cache-performance-and-power.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
