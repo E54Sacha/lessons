@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPU architectures and x86 assembly · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="cpu-architectures-and-assembly.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">🧠</span>CPU architectures and x86 assembly</h1>
+    <p class="lede">How processors reach memory, what kind of instructions they offer, how a pipeline speeds them up, and how to read short assembly code.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A processor design answers three questions. How are instructions and data stored: together (<strong>Von Neumann</strong>) or apart (<strong>Harvard</strong>)? Are the instructions simple (<strong>RISC</strong>) or rich (<strong>CISC</strong>)? Can several instructions overlap (<strong>pipelining</strong>)? Assembly language lets you see the result: one line is usually one CPU instruction.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Von Neumann is a kitchen with one door for both recipes and ingredients. Harvard has two doors. A pipeline is a laundry: while one load dries, the next one is already washing.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-blue"><i class="fa-solid fa-microchip"></i><span class="tag">Von Neumann</span>CPU</div>
+        <div class="arrow both">one bus</div>
+        <div class="node c-orange"><i class="fa-solid fa-memory"></i>Instructions + data</div>
+      </div>
+      <div class="flow keep-row" style="margin-top:20px">
+        <div class="node c-purple"><i class="fa-solid fa-file-lines"></i>Instruction memory</div>
+        <div class="arrow both">bus 1</div>
+        <div class="node c-blue"><i class="fa-solid fa-microchip"></i><span class="tag">Harvard</span>CPU</div>
+        <div class="arrow both">bus 2</div>
+        <div class="node c-green"><i class="fa-solid fa-database"></i>Data memory</div>
+      </div>
+      <figcaption>One shared path, or two paths that work at the same time.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Bus</dt><dd>Shared wires that carry addresses, data and control signals.</dd></div>
+      <div><dt>RISC / CISC</dt><dd>Reduced / Complex Instruction Set Computer: simple, regular instructions, or richer ones.</dd></div>
+      <div><dt>Load/store</dt><dd>Only load and store instructions touch memory; arithmetic uses registers.</dd></div>
+      <div><dt>Pipeline</dt><dd>Instructions are split into stages that overlap.</dd></div>
+      <div><dt>Zero flag (ZF)</dt><dd>An x86 status bit set to 1 when a result is zero.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Memory layout.</strong> With one bus, a Von Neumann CPU cannot fetch an instruction and read data at the same moment. This is the <strong>Von Neumann bottleneck</strong>. Harvard does both at once, and is common in signal processors and microcontrollers. Many modern CPUs mix the two: separate caches, one main memory.</li>
+      <li><strong>Instruction style.</strong> RISC (ARM) keeps instructions simple and regular. CISC (x86) has instructions of different lengths, and arithmetic can use memory directly.</li>
+      <li><strong>ARM load/store.</strong> To add 1 to a variable in memory, ARM needs <code>LDR</code> (load), <code>ADD</code>, <code>STR</code> (store). x86 can do it with one <code>add</code>.</li>
+      <li><strong>Pipelining.</strong> A simple pipeline has three stages: fetch, decode, execute. Each instruction still passes through every stage, but a new one starts every cycle.</li>
+      <li><strong>Intel 80386.</strong> This CISC processor has 32-bit registers (<code>eax</code>, <code>ebx</code>, <code>ecx</code>, <code>edx</code>…). With 32-bit addresses, it reaches \( 2^{32} \) bytes = 4 GB.</li>
+    </ol>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">RISC · ARM</span><p>Simple instructions, usually fixed size. Load/store. Easy to pipeline. Programs may need more instructions.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-orange"><span class="chip c-orange">CISC · x86</span><p>Richer instructions, variable size. Arithmetic may access memory. Compact code, harder decoding.</p></div>
+      </div>
+      <figcaption>Classic ARM instructions are 32 bits long. Its Thumb format also offers 16-bit ones.</figcaption>
+    </figure>
+    <figure class="illus">
+      <svg viewBox="0 0 540 200" role="img" aria-label="Pipeline chart: four instructions, each taking fetch, decode and execute, start one cycle apart and finish in six cycles" font-family="system-ui,sans-serif" font-size="15" fill="currentColor" text-anchor="middle">
+        <g font-weight="700"><text x="55" y="20">Cycle</text><text x="145" y="20">1</text><text x="215" y="20">2</text><text x="285" y="20">3</text><text x="355" y="20">4</text><text x="425" y="20">5</text><text x="495" y="20">6</text></g>
+        <g fill="#5b7fe0" fill-opacity="0.2" stroke="#5b7fe0" stroke-width="2"><rect x="112" y="32" width="66" height="34" rx="6"/><rect x="182" y="72" width="66" height="34" rx="6"/><rect x="252" y="112" width="66" height="34" rx="6"/><rect x="322" y="152" width="66" height="34" rx="6"/></g>
+        <g fill="#9b6be0" fill-opacity="0.2" stroke="#9b6be0" stroke-width="2"><rect x="182" y="32" width="66" height="34" rx="6"/><rect x="252" y="72" width="66" height="34" rx="6"/><rect x="322" y="112" width="66" height="34" rx="6"/><rect x="392" y="152" width="66" height="34" rx="6"/></g>
+        <g fill="#1f9d63" fill-opacity="0.2" stroke="#1f9d63" stroke-width="2"><rect x="252" y="32" width="66" height="34" rx="6"/><rect x="322" y="72" width="66" height="34" rx="6"/><rect x="392" y="112" width="66" height="34" rx="6"/><rect x="462" y="152" width="66" height="34" rx="6"/></g>
+        <text x="55" y="54">Instr. 1</text><text x="145" y="54">Fetch</text><text x="215" y="54">Decode</text><text x="285" y="54">Execute</text>
+        <text x="55" y="94">Instr. 2</text><text x="215" y="94">Fetch</text><text x="285" y="94">Decode</text><text x="355" y="94">Execute</text>
+        <text x="55" y="134">Instr. 3</text><text x="285" y="134">Fetch</text><text x="355" y="134">Decode</text><text x="425" y="134">Execute</text>
+        <text x="55" y="174">Instr. 4</text><text x="355" y="174">Fetch</text><text x="425" y="174">Decode</text><text x="495" y="174">Execute</text>
+      </svg>
+      <figcaption>3 stages, 4 instructions: 6 cycles instead of 12.</figcaption>
+    </figure>
+    <p>For \( k \) stages and \( n \) instructions, an ideal pipeline (one cycle per stage, no waiting) needs:</p>
+    <div class="math">$$\text{cycles} = k + (n - 1)$$</div>
+    <aside class="callout warning">
+      <strong>⚠️ Real pipelines wait</strong>
+      <p>A <strong>hazard</strong> breaks the ideal flow. An instruction may need a result that is not ready. A taken jump may force the CPU to throw away instructions it already fetched.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-power-off"></i><div><strong>Real mode</strong><span>Active after reset. Behaves like an old 8086: about 1 MB, no protection.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-lock"></i><div><strong>Protected mode</strong><span>4 GB, memory protection, paging. Used by modern-style systems.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-window-restore"></i><div><strong>Virtual-8086 mode</strong><span>Runs 8086 programs as tasks under a protected-mode system.</span></div></div>
+      </div>
+      <figcaption>The three operating modes of the 80386.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>Part 1: count pipeline cycles</h3>
+    <p>A CPU runs 200 instructions through 5 stages. One cycle lasts 4 ns.</p>
+    <div class="math">$$\text{Pipelined: } 5 + 199 = 204\ \text{cycles} \Rightarrow 204 \times 4 = 816\ \text{ns}$$</div>
+    <div class="math">$$\text{Not pipelined: } 5 \times 200 = 1000\ \text{cycles} \Rightarrow 4000\ \text{ns}$$</div>
+    <div class="math">$$\text{Speedup} = \frac{4000}{816} \approx 4.9$$</div>
+    <p>The speedup gets close to 5, the number of stages, but never reaches it.</p>
+    <h3>Part 2: read x86 assembly</h3>
+    <p>In Intel syntax, the <strong>destination comes first</strong>: <code>add eax, ebx</code> means eax = eax + ebx. Text after <code>;</code> is a comment.</p>
+<pre><code>       mov  eax, 23    <span class="comment">; copy 23 into eax</span>
+       mov  ebx, 5
+       cdq             <span class="comment">; extend eax's sign into edx</span>
+       idiv ebx        <span class="comment">; eax = quotient, edx = remainder</span>
+       imul eax, edx   <span class="comment">; signed multiply</span>
+       neg  ebx        <span class="comment">; change the sign</span>
+       add  eax, ebx
+       and  eax, 6     <span class="comment">; 0111 AND 0110 = 0110</span>
+       xor  ecx, ecx   <span class="comment">; x XOR x = 0</span>
+again: inc  ecx        <span class="comment">; add 1</span>
+       shl  eax, 1     <span class="comment">; shift left 1 bit = times 2</span>
+       cmp  ecx, edx   <span class="comment">; compute ecx - edx, keep only flags</span>
+       jz   done       <span class="comment">; jump if ZF = 1 (equal)</span>
+       jmp  again      <span class="comment">; always jump</span>
+done:</code></pre>
+    <p>Trace it by writing the registers after each step (? = unknown):</p>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;text-align:center;font-size:15px" border="1" cellpadding="5">
+        <thead><tr><th>After</th><th>eax</th><th>ebx</th><th>ecx</th><th>edx</th></tr></thead>
+        <tbody>
+          <tr><td>both mov</td><td>23</td><td>5</td><td>?</td><td>?</td></tr>
+          <tr><td>cdq</td><td>23</td><td>5</td><td>?</td><td>0</td></tr>
+          <tr><td>idiv ebx</td><td>4</td><td>5</td><td>?</td><td>3</td></tr>
+          <tr><td>imul eax, edx</td><td>12</td><td>5</td><td>?</td><td>3</td></tr>
+          <tr><td>neg ebx</td><td>12</td><td>−5</td><td>?</td><td>3</td></tr>
+          <tr><td>add eax, ebx</td><td>7</td><td>−5</td><td>?</td><td>3</td></tr>
+          <tr><td>and eax, 6</td><td>6</td><td>−5</td><td>?</td><td>3</td></tr>
+          <tr><td>xor ecx, ecx</td><td>6</td><td>−5</td><td>0</td><td>3</td></tr>
+          <tr><td>loop pass 1</td><td>12</td><td>−5</td><td>1</td><td>3</td></tr>
+          <tr><td>loop pass 2</td><td>24</td><td>−5</td><td>2</td><td>3</td></tr>
+          <tr><td>loop pass 3</td><td><strong>48</strong></td><td>−5</td><td>3</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>On pass 3, ecx − edx = 0, so ZF = 1 and <code>jz</code> leaves the loop. The final eax is 48.</p>
+    <p>Three more instructions: <code>sub</code> subtracts, <code>dec</code> removes 1, and <code>or</code> gives 1 where either bit is 1 (4 OR 1 = 5).</p>
+    <aside class="callout tip">
+      <strong>✅ Before idiv</strong>
+      <p>32-bit <code>idiv</code> divides the 64-bit pair edx:eax. Always prepare edx first, normally with <code>cdq</code>. An old value in edx gives a wrong result or an error.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Harvard and pipelining do more work per second at the same clock speed.</li>
+        <li>Reading assembly shows exactly what the CPU does.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Harvard needs more wiring, and its split memories are less flexible.</li>
+        <li>Assembly is long to write and tied to one processor family.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Superscalar CPUs:</strong> start several instructions in the same cycle.</div>
+      <div><strong>C language:</strong> the compiler writes the assembly for you, for many processors.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a Von Neumann computer, instructions and data travel to the CPU over the same shared wires, called the _____.</p>
+        <details><summary>Answer</summary><p><strong>Bus.</strong> One memory and one bus serve both instructions and data, so they must take turns. This is the Von Neumann bottleneck.</p></details></li>
+      <li><p class="q">A Von Neumann CPU without cache fetches 40 one-word instructions. 15 of them each read one data word. How many one-word bus accesses are needed?</p>
+        <ol class="options"><li>40</li><li>55</li><li>15</li><li>25</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Fetches and data reads share the bus: 40 + 15 = 55. A is tempting, but it forgets the data reads.</p></details></li>
+      <li><p class="q">Why can a Harvard CPU be faster than a Von Neumann CPU at the same clock speed?</p>
+        <details><summary>Answer</summary><p>It can fetch an instruction and access data at the same time, because each has its own memory and bus. A Von Neumann CPU must do these accesses one after the other on its single bus.</p></details></li>
+      <li><p class="q">Which feature is typical of a CISC processor such as x86, but not of a RISC processor?</p>
+        <ol class="options"><li>Arithmetic instructions can use a value directly from memory</li><li>All instructions have the same length</li><li>Only load and store instructions access memory</li><li>Values can be kept in registers</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> An x86 add can read or update memory itself. B and C describe classic RISC designs, and D is true of both families.</p></details></li>
+      <li><p class="q">On a load/store processor, a value from memory must first be copied into a _____ before it can be added.</p>
+        <details><summary>Answer</summary><p><strong>Register.</strong> Arithmetic instructions work only on registers (or constants). Only loads and stores access memory.</p></details></li>
+      <li><p class="q">Which ARM instruction sequence adds 1 to a variable stored in memory?</p>
+        <ol class="options"><li>ADD only, directly on memory</li><li>STR, ADD, LDR</li><li>LDR, STR, ADD</li><li>LDR, ADD, STR</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Load the value into a register, add 1, then store it back. A is tempting because x86 allows it, but ARM arithmetic does not work on memory.</p></details></li>
+      <li><p class="q">An ideal 5-stage pipeline takes one cycle per stage and never stalls. Starting empty, it completes 12 instructions in _____ cycles.</p>
+        <details><summary>Answer</summary><p><strong>16.</strong> The first instruction takes 5 cycles, then one finishes every cycle: 5 + 11 = 16.</p></details></li>
+      <li><p class="q">An ideal 4-stage pipeline runs 100 instructions. What is its speedup over a CPU with the same clock that takes 4 cycles per instruction, without overlap?</p>
+        <ol class="options"><li>Exactly 4</li><li>About 1.03</li><li>About 3.88</li><li>About 25</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 400 cycles without overlap against 4 + 99 = 103 with the pipeline: 400 / 103 is about 3.88. A forgets the cycles needed to fill the pipeline.</p></details></li>
+      <li><p class="q">Is it true that a pipeline works by making each instruction pass through fewer stages?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Each instruction still passes through all its stages. The gain comes from overlap: more instructions finish per second.</p></details></li>
+      <li><p class="q">Why can a taken jump waste cycles in a simple pipeline?</p>
+        <details><summary>Answer</summary><p>The CPU has already fetched the instructions that follow the jump. They are not the right ones, so it discards them and fetches again from the jump target. This is called a control hazard.</p></details></li>
+      <li><p class="q">With 32-bit addresses and one byte per address, a processor such as the Intel 80386 can address _____ GB (1 GB = 2^30 bytes).</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> 32 bits give 2^32 addresses, and 2^32 / 2^30 = 2^2 = 4.</p></details></li>
+      <li><p class="q">Which Intel 80386 mode lets a protected-mode operating system run an old 16-bit real-mode program as a task?</p>
+        <ol class="options"><li>Real mode</li><li>Kernel mode</li><li>Virtual-8086 mode</li><li>Long mode</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Virtual-8086 mode imitates an 8086 while the system keeps its protection. A is tempting, but real mode gives no protection between programs.</p></details></li>
+      <li><p class="q">Is it true that an Intel 80386 is in protected mode immediately after a reset?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It starts in real mode, for compatibility with the 8086. Software must prepare some tables and then switch to protected mode.</p></details></li>
+      <li><p class="q">In 32-bit x86, eax = 29 and ebx = 4. The CPU runs cdq, then idiv ebx. What do eax and edx contain?</p>
+        <ol class="options"><li>eax = 1, edx = 7</li><li>eax = 7, edx = 1</li><li>eax = 7, edx = 0</li><li>eax = 8, edx = 3</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 29 = 4 × 7 + 1. The quotient goes to eax and the remainder to edx. A swaps the two.</p></details></li>
+      <li><p class="q">In Intel-syntax x86, the CPU runs: mov eax, 6 then shl eax, 3 then sub eax, 10. In decimal, eax is now _____.</p>
+        <details><summary>Answer</summary><p><strong>38.</strong> Shifting left by 3 bits multiplies by 2 × 2 × 2 = 8, so 6 becomes 48. Then 48 - 10 = 38.</p></details></li>
+      <li><p class="q">In Intel-syntax x86, the CPU runs: mov eax, 13 then and eax, 6 then or eax, 1. In decimal, eax is now _____.</p>
+        <details><summary>Answer</summary><p><strong>5.</strong> 1101 AND 0110 = 0100, because AND keeps only bits that are 1 in both. Then 0100 OR 0001 = 0101, which is 5.</p></details></li>
+      <li><p class="q">In Intel-syntax x86, what is ecx at the end? mov ecx, 9; cmp ecx, 9; jz skip; inc ecx; skip: dec ecx (semicolons separate instructions)</p>
+        <ol class="options"><li>8</li><li>9</li><li>10</li><li>0</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The values are equal, so the zero flag is 1 and jz skips inc. Then dec gives 9 - 1 = 8. B is what you get if you run inc by mistake.</p></details></li>
+      <li><p class="q">Is it true that the x86 instruction xor eax, eax sets eax to 0, whatever it contained before?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> XOR gives 0 when two bits are equal. A register compared with itself has only equal bits, so every bit becomes 0.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Two's complement, endianness and the ARM NZCV flags</li>
+      <li>Pipeline hazards: forwarding and branch prediction</li>
+      <li>The stack: push, pop, call and ret</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="cpu-architectures-and-assembly.quiz.json">cpu-architectures-and-assembly.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

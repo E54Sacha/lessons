@@ -80,6 +80,16 @@
       "page": "cs/computer-architecture/binary-twos-complement-and-endianness.html"
     },
     {
+      "id": "cs/computer-architecture/cpu-architectures-and-assembly",
+      "title": "CPU architectures and x86 assembly",
+      "subject": "cs",
+      "topic": "computer-architecture",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/computer-architecture/cpu-architectures-and-assembly.quiz.json",
+      "page": "cs/computer-architecture/cpu-architectures-and-assembly.html"
+    },
+    {
       "id": "cs/computer-architecture/embedded-system-design",
       "title": "Embedded system design: from requirements to state machines",
       "subject": "cs",

@@ -1,0 +1,206 @@
+{
+  "lesson": "cs/computer-architecture/cpu-architectures-and-assembly",
+  "title": "CPU architectures and x86 assembly",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In a Von Neumann computer, instructions and data travel to the CPU over the same shared wires, called the _____.",
+      "answer": "bus",
+      "accept": [
+        "the bus",
+        "shared bus",
+        "memory bus",
+        "system bus",
+        "buses"
+      ],
+      "explanation": "One memory and one bus serve both instructions and data, so they must take turns. This is the Von Neumann bottleneck."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "A Von Neumann CPU without cache fetches 40 one-word instructions. 15 of them each read one data word. How many one-word bus accesses are needed?",
+      "options": [
+        "40",
+        "55",
+        "15",
+        "25"
+      ],
+      "answer": 1,
+      "explanation": "Fetches and data reads share the bus: 40 + 15 = 55. A is tempting, but it forgets the data reads."
+    },
+    {
+      "id": "q3",
+      "type": "open",
+      "question": "Why can a Harvard CPU be faster than a Von Neumann CPU at the same clock speed?",
+      "answer": "It can fetch an instruction and access data at the same time, because each has its own memory and bus.",
+      "explanation": "A Von Neumann CPU must do these accesses one after the other on its single bus."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "Which feature is typical of a CISC processor such as x86, but not of a RISC processor?",
+      "options": [
+        "Arithmetic instructions can use a value directly from memory",
+        "All instructions have the same length",
+        "Only load and store instructions access memory",
+        "Values can be kept in registers"
+      ],
+      "answer": 0,
+      "explanation": "An x86 add can read or update memory itself. B and C describe classic RISC designs, and D is true of both families."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "On a load/store processor, a value from memory must first be copied into a _____ before it can be added.",
+      "answer": "register",
+      "accept": [
+        "registers",
+        "a register",
+        "CPU register"
+      ],
+      "explanation": "Arithmetic instructions work only on registers (or constants). Only loads and stores access memory."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "Which ARM instruction sequence adds 1 to a variable stored in memory?",
+      "options": [
+        "ADD only, directly on memory",
+        "STR, ADD, LDR",
+        "LDR, STR, ADD",
+        "LDR, ADD, STR"
+      ],
+      "answer": 3,
+      "explanation": "Load the value into a register, add 1, then store it back. A is tempting because x86 allows it, but ARM arithmetic does not work on memory."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "An ideal 5-stage pipeline takes one cycle per stage and never stalls. Starting empty, it completes 12 instructions in _____ cycles.",
+      "answer": "16",
+      "accept": [
+        "sixteen",
+        "16 cycles"
+      ],
+      "explanation": "The first instruction takes 5 cycles, then one finishes every cycle: 5 + 11 = 16."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "An ideal 4-stage pipeline runs 100 instructions. What is its speedup over a CPU with the same clock that takes 4 cycles per instruction, without overlap?",
+      "options": [
+        "Exactly 4",
+        "About 1.03",
+        "About 3.88",
+        "About 25"
+      ],
+      "answer": 2,
+      "explanation": "400 cycles without overlap against 4 + 99 = 103 with the pipeline: 400 / 103 is about 3.88. A forgets the cycles needed to fill the pipeline."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Is it true that a pipeline works by making each instruction pass through fewer stages?",
+      "answer": false,
+      "explanation": "Each instruction still passes through all its stages. The gain comes from overlap: more instructions finish per second."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "Why can a taken jump waste cycles in a simple pipeline?",
+      "answer": "The CPU has already fetched the instructions that follow the jump. They are not the right ones, so it discards them and fetches again from the jump target.",
+      "explanation": "This is called a control hazard."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "With 32-bit addresses and one byte per address, a processor such as the Intel 80386 can address _____ GB (1 GB = 2^30 bytes).",
+      "answer": "4",
+      "accept": [
+        "four",
+        "4 GB",
+        "4GB"
+      ],
+      "explanation": "32 bits give 2^32 addresses, and 2^32 / 2^30 = 2^2 = 4."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Which Intel 80386 mode lets a protected-mode operating system run an old 16-bit real-mode program as a task?",
+      "options": [
+        "Real mode",
+        "Kernel mode",
+        "Virtual-8086 mode",
+        "Long mode"
+      ],
+      "answer": 2,
+      "explanation": "Virtual-8086 mode imitates an 8086 while the system keeps its protection. A is tempting, but real mode gives no protection between programs."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that an Intel 80386 is in protected mode immediately after a reset?",
+      "answer": false,
+      "explanation": "It starts in real mode, for compatibility with the 8086. Software must prepare some tables and then switch to protected mode."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "In 32-bit x86, eax = 29 and ebx = 4. The CPU runs cdq, then idiv ebx. What do eax and edx contain?",
+      "options": [
+        "eax = 1, edx = 7",
+        "eax = 7, edx = 1",
+        "eax = 7, edx = 0",
+        "eax = 8, edx = 3"
+      ],
+      "answer": 1,
+      "explanation": "29 = 4 × 7 + 1. The quotient goes to eax and the remainder to edx. A swaps the two."
+    },
+    {
+      "id": "q15",
+      "type": "fill_blank",
+      "question": "In Intel-syntax x86, the CPU runs: mov eax, 6 then shl eax, 3 then sub eax, 10. In decimal, eax is now _____.",
+      "answer": "38",
+      "accept": [
+        "thirty-eight",
+        "thirty eight"
+      ],
+      "explanation": "Shifting left by 3 bits multiplies by 2 × 2 × 2 = 8, so 6 becomes 48. Then 48 - 10 = 38."
+    },
+    {
+      "id": "q16",
+      "type": "fill_blank",
+      "question": "In Intel-syntax x86, the CPU runs: mov eax, 13 then and eax, 6 then or eax, 1. In decimal, eax is now _____.",
+      "answer": "5",
+      "accept": [
+        "five"
+      ],
+      "explanation": "1101 AND 0110 = 0100, because AND keeps only bits that are 1 in both. Then 0100 OR 0001 = 0101, which is 5."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "In Intel-syntax x86, what is ecx at the end? mov ecx, 9; cmp ecx, 9; jz skip; inc ecx; skip: dec ecx (semicolons separate instructions)",
+      "options": [
+        "8",
+        "9",
+        "10",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "The values are equal, so the zero flag is 1 and jz skips inc. Then dec gives 9 - 1 = 8. B is what you get if you run inc by mistake."
+    },
+    {
+      "id": "q18",
+      "type": "true_false",
+      "question": "Is it true that the x86 instruction xor eax, eax sets eax to 0, whatever it contained before?",
+      "answer": true,
+      "explanation": "XOR gives 0 when two bits are equal. A register compared with itself has only equal bits, so every bit becomes 0."
+    }
+  ]
+}
