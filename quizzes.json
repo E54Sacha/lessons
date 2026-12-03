@@ -380,6 +380,16 @@
       "page": "cs/web-development/cors.html"
     },
     {
+      "id": "cs/web-development/nodejs-basics",
+      "title": "Node.js basics: JavaScript on the server",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/web-development/nodejs-basics.quiz.json",
+      "page": "cs/web-development/nodejs-basics.html"
+    },
+    {
       "id": "cs/web-development/rate-limiting",
       "title": "Rate limiting",
       "subject": "cs",

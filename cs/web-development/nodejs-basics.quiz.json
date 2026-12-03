@@ -1,0 +1,188 @@
+{
+  "lesson": "cs/web-development/nodejs-basics",
+  "title": "Node.js basics: JavaScript on the server",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "Node.js lets you run JavaScript outside the _____.",
+      "answer": "browser",
+      "accept": [
+        "web browser",
+        "the browser"
+      ],
+      "explanation": "Node runs JavaScript on your computer or a server, with access to files and the network."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that Node.js is a new programming language, different from JavaScript?",
+      "answer": false,
+      "explanation": "Node is a runtime: it runs ordinary JavaScript and adds tools like the fs and http modules."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "Which engine does Node.js use to run JavaScript code?",
+      "options": [
+        "Firefox's SpiderMonkey engine",
+        "Safari's JavaScriptCore engine",
+        "Chrome's V8 engine",
+        "The Java Virtual Machine"
+      ],
+      "answer": 2,
+      "explanation": "Node is built on V8, the engine of Google Chrome. The Java Virtual Machine runs Java, not JavaScript."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that Node.js runs your JavaScript code on a single main thread?",
+      "answer": true,
+      "explanation": "Your code runs one piece at a time on one main thread. Slow I/O is handed to the system, so the thread is rarely stuck."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "What does \"non-blocking I/O\" mean in Node.js?",
+      "answer": "Node starts a slow input/output task (reading a file, a network call) and keeps running the next lines instead of waiting. A callback handles the result when it is ready.",
+      "explanation": "This is why one Node process can serve many users at once: it never stands still waiting for the disk or the network."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "What does Node print for `console.log('A'); setTimeout(() => console.log('B'), 0); console.log('C');`?",
+      "options": [
+        "A B C",
+        "A C B",
+        "B A C",
+        "C A B"
+      ],
+      "answer": 1,
+      "explanation": "The timer callback goes to the queue, and the event loop runs it only after the current code ends. A delay of 0 does not mean \"right now\"."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "What is printed by `fs.readFile('a.txt', 'utf8', () => console.log('read')); console.log('next');` if the file exists?",
+      "options": [
+        "read, then next",
+        "An error, because the file is not ready yet",
+        "next, then read",
+        "Only read"
+      ],
+      "answer": 2,
+      "explanation": "readFile does not block: Node moves on and prints \"next\", then runs the callback once the file is read. \"read, then next\" is what blocking code would do."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Why should a server avoid `fs.readFileSync` when handling requests?",
+      "answer": "Because it blocks the single main thread: while the file is read, the server cannot answer anyone else. The asynchronous version lets other requests continue.",
+      "explanation": "Sync functions are fine for a quick script run once, but in a server every visitor would wait behind the file read."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "In CommonJS, you load a module with the _____ function.",
+      "answer": "require",
+      "accept": [
+        "require()"
+      ],
+      "explanation": "For example const fs = require('fs'). ES modules use import instead."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "Which line shares a function `add` with other files in CommonJS?",
+      "options": [
+        "export default add;",
+        "require.exports = add;",
+        "import add;",
+        "module.exports = add;"
+      ],
+      "answer": 3,
+      "explanation": "CommonJS shares values through module.exports. \"export default add;\" is the ES modules syntax, not CommonJS."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that adding `\"type\": \"module\"` to package.json makes Node treat `.js` files as ES modules?",
+      "answer": true,
+      "explanation": "With this field, import and export work in .js files. Another way is to name the file .mjs."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "In package.json, the _____ field gives names to commands you can run with npm run.",
+      "answer": "scripts",
+      "accept": [
+        "\"scripts\""
+      ],
+      "explanation": "For example \"dev\": \"vite\" lets you type npm run dev."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A package.json contains `\"scripts\": { \"start\": \"node server.js\" }`. Which command starts the server?",
+      "options": [
+        "npm start",
+        "npm server.js",
+        "node start",
+        "npm install start"
+      ],
+      "answer": 0,
+      "explanation": "npm start runs the \"start\" script (so does npm run start). \"node start\" is tempting, but it looks for a file called \"start\"."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that the `http` and `fs` modules must be installed with npm before you can use them?",
+      "answer": false,
+      "explanation": "They are built into Node. You only require (or import) them."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "Which Content-Type header should a server send with JSON data?",
+      "options": [
+        "text/plain",
+        "text/json",
+        "json/application",
+        "application/json"
+      ],
+      "answer": 3,
+      "explanation": "application/json is the official type. text/json looks logical but is not the standard name."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "A server runs `http.createServer((req, res) => res.end('Hi')).listen(3000)`. What does the browser show for http://localhost:3000/anything?",
+      "options": [
+        "A 404 error",
+        "Hi",
+        "Nothing, the server crashes",
+        "The text /anything"
+      ],
+      "answer": 1,
+      "explanation": "The function ignores req.url, so every path gets \"Hi\". A 404 only happens if your code sends one."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "What does `res.end()` do in a Node http server, and what happens if you never call it?",
+      "answer": "It sends the last part of the response and closes it. Without it, the browser keeps waiting (the page loads forever) until it gives up.",
+      "explanation": "The response is only complete once res.end() is called; writeHead alone sends nothing the browser can finish with."
+    },
+    {
+      "id": "q18",
+      "type": "true_false",
+      "question": "Is it true that the function passed to `http.createServer` runs only once, when the server starts?",
+      "answer": false,
+      "explanation": "It runs once for every incoming request, each time with a new req and res."
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node.js basics: JavaScript on the server · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="nodejs-basics.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Web development</nav>
+    <h1><span class="icon">🟢</span>Node.js basics: JavaScript on the server</h1>
+    <p class="lede">Node.js runs JavaScript outside the browser, so you can read files and build web servers that answer many users at once without waiting around.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>JavaScript was born inside the browser. <strong>Node.js</strong> takes the same language and runs it on your computer or on a server, using Chrome's <strong>V8 engine</strong> (the program that turns JavaScript into machine instructions). In Node there is no page and no DOM, but you get new powers: reading files, talking to the network, and building servers. Its big trick is that it <strong>never sits and waits</strong> for slow work like reading a file: it starts the work, moves on, and comes back when the result is ready.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Node is a single waiter in a busy restaurant. He takes an order, gives it to the kitchen, and serves the next table right away. When a dish is ready, the kitchen rings a bell and he brings it. One waiter, many tables, because he never stands in front of the oven.</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">JS in the browser</span><p><i class="fa-solid fa-window-maximize"></i> Changes the page (DOM), reacts to clicks. Cannot freely read your disk.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">JS in Node.js</span><p><i class="fa-solid fa-server"></i> No page. Reads files, opens network ports, runs servers and tools like npm.</p></div>
+      </div>
+      <figcaption>Same language, two different places to run it.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Runtime</dt><dd>A program that runs your code and gives it extra tools; Node is a JavaScript runtime.</dd></div>
+      <div><dt>Non-blocking I/O</dt><dd>I/O means input/output (files, network); non-blocking means Node starts it and keeps going instead of waiting.</dd></div>
+      <div><dt>Callback</dt><dd>A function you hand over so it can be called later, when the slow work is finished.</dd></div>
+      <div><dt>Event loop</dt><dd>The part of Node that picks finished jobs from a queue and runs their callbacks, one at a time.</dd></div>
+      <div><dt>Module</dt><dd>A file of code you can load into another file; Node has built-in ones like <code>http</code> and <code>fs</code>.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>One main thread.</strong> Node runs your JavaScript line by line, on one main thread (one worker doing one thing at a time).</li>
+      <li><strong>Slow work is handed off.</strong> When you call something like <code>fs.readFile</code>, Node hands the job off (to background threads for files, to the operating system for the network) and goes straight to the next line.</li>
+      <li><strong>The event loop delivers.</strong> When the job is done, its callback waits in a queue. As soon as your current code has finished, the event loop runs it. (Promise callbacks and <code>process.nextTick</code> have their own queues, which run before timers and I/O callbacks.)</li>
+      <li><strong>Modules organise code.</strong> The classic way is <strong>CommonJS</strong>: <code>const fs = require('fs')</code> to load and <code>module.exports = …</code> to share. The modern way is <strong>ES modules</strong>: <code>import fs from 'fs'</code> and <code>export</code>.</li>
+      <li><strong>package.json describes the project.</strong> Its <code>"scripts"</code> field gives names to commands, so <code>npm start</code> or <code>npm run dev</code> runs them for you.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-code"></i><span class="tag">Your code</span>calls readFile</div>
+        <div class="arrow c-blue">hands off</div>
+        <div class="node c-purple"><i class="fa-solid fa-hard-drive"></i><span class="tag">System</span>reads the file</div>
+        <div class="arrow c-purple">done</div>
+        <div class="node c-orange"><i class="fa-solid fa-list"></i><span class="tag">Queue</span>callback waits</div>
+        <div class="arrow c-orange">event loop</div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">Callback</span>runs with the data</div>
+      </div>
+      <figcaption>Your code never stops to wait: the result comes back later through the queue.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-1"></i>log('A')</div>
+        <div class="stop c-orange"><i class="fa-solid fa-clock"></i>setTimeout(B, 0) queued</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-2"></i>log('C')</div>
+        <div class="stop c-green active"><i class="fa-solid fa-3"></i>queue: log('B')</div>
+      </div>
+      <figcaption>Even with a delay of 0, a callback waits until the current code ends: the output is A, C, B.</figcaption>
+    </figure>
+    <p>A minimal <code>package.json</code> for the example below:</p>
+    <pre><code>{
+  "name": "library-server",
+  "version": "1.0.0",
+  "scripts": { "start": "node server.js" }
+}</code></pre>
+    <aside class="callout tip">
+      <strong>✅ ES modules in Node</strong>
+      <p>To use <code>import</code>/<code>export</code> in <code>.js</code> files, add <code>"type": "module"</code> to package.json (or name the file <code>.mjs</code>). Then write <code>import http from 'node:http';</code> instead of <code>require</code>. Vite and Vue projects already use ES modules.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A tiny library server. Next to <code>server.js</code>, create <code>books.json</code> containing <code>[{"title": "Dune"}, {"title": "Matilda"}]</code>. The <code>http</code> and <code>fs</code> modules are built into Node: no <code>npm install</code> needed.</p>
+    <pre><code><span class="comment">// server.js  (run it with: node server.js  or  npm start)</span>
+const http = require('http');
+const fs = require('fs');
+
+const server = http.createServer((req, res) =&gt; {
+  <span class="comment">// this function runs once for EVERY request</span>
+  if (req.url === '/') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('Welcome to the city library!');
+  } else if (req.url === '/books') {
+    fs.readFile('books.json', 'utf8', (err, data) =&gt; {
+      if (err) {
+        res.writeHead(500, { 'Content-Type': 'text/plain' });
+        return res.end('Could not read the books');
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(data);
+    });
+  } else {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('Page not found');
+  }
+});
+
+server.listen(3000, () =&gt; console.log('Library open on http://localhost:3000'));
+console.log('Starting the library...');</code></pre>
+    <h3>Step by step</h3>
+    <ol>
+      <li><code>require</code> loads the two built-in modules.</li>
+      <li><code>http.createServer</code> receives a function with <code>req</code> (the request: what the browser asked) and <code>res</code> (the response you send back).</li>
+      <li><code>req.url</code> is the path asked for. Each branch sets a status code (200 OK, 404 not found, 500 server error) and a <code>Content-Type</code> (what kind of data it is).</li>
+      <li>For <code>/books</code>, the file is read <strong>without blocking</strong>. Other visitors are served while the disk works.</li>
+      <li><code>res.end()</code> sends the answer and closes it. Forget it and the browser keeps loading until it gives up.</li>
+      <li><code>server.listen(3000)</code> starts listening on port 3000. The program keeps running until you press Ctrl + C.</li>
+    </ol>
+    <p><strong>In the terminal</strong>, you see <code>Starting the library...</code> first, then <code>Library open on http://localhost:3000</code>: listening is asynchronous too, so its callback runs after the last line.</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-green"><i class="fa-solid fa-house"></i><div><strong>localhost:3000/</strong><span>Welcome to the city library!</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-book"></i><div><strong>localhost:3000/books</strong><span>[{"title": "Dune"}, {"title": "Matilda"}]</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-xmark"></i><div><strong>localhost:3000/cats</strong><span>Page not found (status 404)</span></div></div>
+      </div>
+      <figcaption>What the browser shows for three different addresses.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p><code>fs.readFileSync</code> also works, but it <strong>blocks</strong>: while it reads, the whole server is frozen for every visitor. Use the callback (or promise) version inside servers.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>One language, JavaScript, for both the front end (Vue) and the back end.</li>
+        <li>Handles many users at once with little memory, thanks to non-blocking I/O.</li>
+        <li>npm gives access to a huge number of ready-made packages.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Heavy calculations (like image processing) block the single main thread.</li>
+        <li>The raw <code>http</code> module gets long fast; most people add a framework.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Express:</strong> a small framework on top of Node's <code>http</code> that makes routes much shorter (next lesson).</div>
+      <div><strong>Deno and Bun:</strong> newer JavaScript runtimes, very similar to Node.</div>
+      <div><strong>Other languages:</strong> Python (Django, Flask), PHP or Java (Spring) also build servers.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Node.js lets you run JavaScript outside the _____.</p>
+        <details><summary>Answer</summary><p><strong>Browser.</strong> Node runs JavaScript on your computer or a server, with access to files and the network.</p></details></li>
+      <li><p class="q">Is it true that Node.js is a new programming language, different from JavaScript?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Node is a runtime: it runs ordinary JavaScript and adds tools like the <code>fs</code> and <code>http</code> modules.</p></details></li>
+      <li><p class="q">Which engine does Node.js use to run JavaScript code?</p>
+        <ol class="options"><li>Firefox's SpiderMonkey engine</li><li>Safari's JavaScriptCore engine</li><li>Chrome's V8 engine</li><li>The Java Virtual Machine</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Node is built on V8, the engine of Google Chrome. The Java Virtual Machine runs Java, not JavaScript.</p></details></li>
+      <li><p class="q">Is it true that Node.js runs your JavaScript code on a single main thread?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Your code runs one piece at a time on one main thread. Slow I/O is handed to the system, so the thread is rarely stuck.</p></details></li>
+      <li><p class="q">What does "non-blocking I/O" mean in Node.js?</p>
+        <details><summary>Answer</summary><p>Node starts a slow input/output task (reading a file, a network call) and keeps running the next lines instead of waiting. A callback handles the result when it is ready.</p></details></li>
+      <li><p class="q">What does Node print for `console.log('A'); setTimeout(() =&gt; console.log('B'), 0); console.log('C');`?</p>
+        <ol class="options"><li>A B C</li><li>A C B</li><li>B A C</li><li>C A B</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The timer callback goes to the queue, and the event loop runs it only after the current code ends. A delay of 0 does not mean "right now".</p></details></li>
+      <li><p class="q">What is printed by `fs.readFile('a.txt', 'utf8', () =&gt; console.log('read')); console.log('next');` if the file exists?</p>
+        <ol class="options"><li>read, then next</li><li>An error, because the file is not ready yet</li><li>next, then read</li><li>Only read</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> <code>readFile</code> does not block: Node moves on and prints "next", then runs the callback once the file is read. A is what blocking code would do.</p></details></li>
+      <li><p class="q">Why should a server avoid `fs.readFileSync` when handling requests?</p>
+        <details><summary>Answer</summary><p>Because it blocks the single main thread: while the file is read, the server cannot answer anyone else. The asynchronous version lets other requests continue.</p></details></li>
+      <li><p class="q">In CommonJS, you load a module with the _____ function.</p>
+        <details><summary>Answer</summary><p><strong>require.</strong> For example <code>const fs = require('fs')</code>. ES modules use <code>import</code> instead.</p></details></li>
+      <li><p class="q">Which line shares a function `add` with other files in CommonJS?</p>
+        <ol class="options"><li>export default add;</li><li>require.exports = add;</li><li>import add;</li><li>module.exports = add;</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> CommonJS shares values through <code>module.exports</code>. A is the ES modules syntax, not CommonJS.</p></details></li>
+      <li><p class="q">Is it true that adding `"type": "module"` to package.json makes Node treat `.js` files as ES modules?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> With this field, <code>import</code> and <code>export</code> work in <code>.js</code> files. Another way is to name the file <code>.mjs</code>.</p></details></li>
+      <li><p class="q">In package.json, the _____ field gives names to commands you can run with npm run.</p>
+        <details><summary>Answer</summary><p><strong>scripts.</strong> For example <code>"dev": "vite"</code> lets you type <code>npm run dev</code>.</p></details></li>
+      <li><p class="q">A package.json contains `"scripts": { "start": "node server.js" }`. Which command starts the server?</p>
+        <ol class="options"><li>npm start</li><li>npm server.js</li><li>node start</li><li>npm install start</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>npm start</code> runs the "start" script (so does <code>npm run start</code>). C is tempting, but <code>node start</code> looks for a file called "start".</p></details></li>
+      <li><p class="q">Is it true that the `http` and `fs` modules must be installed with npm before you can use them?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> They are built into Node. You only <code>require</code> (or <code>import</code>) them.</p></details></li>
+      <li><p class="q">Which Content-Type header should a server send with JSON data?</p>
+        <ol class="options"><li>text/plain</li><li>text/json</li><li>json/application</li><li>application/json</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>application/json</code> is the official type. B looks logical but is not the standard name.</p></details></li>
+      <li><p class="q">A server runs `http.createServer((req, res) =&gt; res.end('Hi')).listen(3000)`. What does the browser show for http://localhost:3000/anything?</p>
+        <ol class="options"><li>A 404 error</li><li>Hi</li><li>Nothing, the server crashes</li><li>The text /anything</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The function ignores <code>req.url</code>, so every path gets "Hi". A 404 only happens if your code sends one.</p></details></li>
+      <li><p class="q">What does `res.end()` do in a Node http server, and what happens if you never call it?</p>
+        <details><summary>Answer</summary><p>It sends the last part of the response and closes it. Without it, the browser keeps waiting (the page loads forever) until it gives up.</p></details></li>
+      <li><p class="q">Is it true that the function passed to `http.createServer` runs only once, when the server starts?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It runs once for every incoming request, each time with a new <code>req</code> and <code>res</code>.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>The path <code>'books.json'</code> is relative to the folder where you <em>run</em> <code>node</code>, not where <code>server.js</code> lives. Run it from the project folder, or build the path with <code>path.join(__dirname, 'books.json')</code> (CommonJS; in an ES module use <code>import.meta.dirname</code>).</li>
+      <li>Recent Node versions can sometimes detect <code>import</code> syntax in a <code>.js</code> file on their own, with a warning. Do not rely on it: set <code>"type": "module"</code>.</li>
+      <li>The <code>node:</code> prefix (<code>require('node:fs')</code>) is the modern way to say "the built-in module" and works with both systems.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>REST APIs and Express (routes, middleware, JSON)</li>
+      <li>Promises and <code>async</code>/<code>await</code> with <code>fs/promises</code></li>
+      <li><a href="cors.html">CORS</a>, when a Vue app calls your Node server</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="nodejs-basics.quiz.json">nodejs-basics.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
