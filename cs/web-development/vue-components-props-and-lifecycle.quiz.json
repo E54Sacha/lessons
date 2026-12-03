@@ -1,0 +1,167 @@
+{
+  "lesson": "cs/web-development/vue-components-props-and-lifecycle",
+  "title": "Vue components, props and the lifecycle",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In Vue, a parent component passes data down to a child component through _____.",
+      "answer": "props",
+      "accept": ["prop", "Props"],
+      "explanation": "Props are like attributes on the child's tag. Data flows down from parent to child through them."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What is a Vue component?",
+      "options": [
+        "A file that stores the app's CSS",
+        "A function that runs when the page loads",
+        "Another name for a directive like v-if",
+        "A reusable, named piece of interface with its own template, data and logic"
+      ],
+      "answer": 3,
+      "explanation": "A component is a reusable Vue instance you use like a custom tag. B describes a lifecycle hook, not a component."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "In Vue 2, which line registers a global component named `book-card`?",
+      "options": [
+        "`Vue.register('book-card', { ... })`",
+        "`app.component('book-card', { ... })`",
+        "`Vue.component('book-card', { ... })`",
+        "`Vue.createComponent('book-card', { ... })`"
+      ],
+      "answer": 2,
+      "explanation": "Vue 2 uses `Vue.component(name, options)`. B is the Vue 3 way, where you register on the app created by `createApp`."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that a prop declared as `bookTitle` in JavaScript should be written `book-title` when used in the HTML page?",
+      "answer": true,
+      "explanation": "HTML attributes ignore upper and lower case, so in the page you write props in kebab-case: `book-title`. Vue matches it to `bookTitle`."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "A component has `props: ['title']` and template `<h3>{{ title }}</h3>`. The parent writes `<book-card title=\"book.name\">` and `book.name` is 'Dune'. What is displayed?",
+      "options": ["Dune", "book.name", "Nothing", "An error message"],
+      "answer": 1,
+      "explanation": "Without a colon, the prop receives the plain text \"book.name\". You need `:title=\"book.name\"` to pass the variable's value, Dune."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "Why must `data` be a function inside a component?",
+      "answer": "So that each copy of the component gets its own fresh data object.",
+      "explanation": "The function runs once per copy; a single shared object would make every copy change together."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that in a Vue 2 component, writing `data: { stock: 5 }` works the same as `data() { return { stock: 5 } }`?",
+      "answer": false,
+      "explanation": "In a component, Vue 2 warns that data should be a function and ignores the object, so `stock` is not defined. Only the root `new Vue` instance may use a plain object."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "Two `<seat-counter>` components each use `data() { return { taken: 0 } }`. You click the first one's button, which runs `taken++`. What does the second one show?",
+      "options": ["0", "1", "2", "It throws an error"],
+      "answer": 0,
+      "explanation": "Each copy called `data()` for itself and has its own `taken`. Only the first one goes to 1."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Is it true that a child component should modify its props directly to change the parent's data?",
+      "answer": false,
+      "explanation": "Props flow one way, from parent to child. Vue warns if a child changes a prop, and the parent's next render overwrites it. The child should emit an event instead."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "The lifecycle hook that runs once the component has been inserted into the page's DOM is called _____.",
+      "answer": "mounted",
+      "accept": ["mounted()", "Mounted"],
+      "explanation": "When `mounted` runs, the component's HTML is in the page, so you can safely work with the DOM."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Which lifecycle hook is the usual place to start loading data from an API as early as possible?",
+      "options": ["updated", "destroyed", "created", "beforeCreate"],
+      "answer": 2,
+      "explanation": "In `created`, data and props are ready, so you can store the result. D is too early: data does not exist yet in `beforeCreate`."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "A component logs a message in `mounted`, `created` and `beforeMount`. In what order do the messages appear in the console?",
+      "options": [
+        "mounted, created, beforeMount",
+        "beforeMount, created, mounted",
+        "created, mounted, beforeMount",
+        "created, beforeMount, mounted"
+      ],
+      "answer": 3,
+      "explanation": "Vue first creates the instance (data ready), then prepares to insert it (beforeMount), then inserts it in the page (mounted). The order in the code does not matter."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that the `updated` hook runs after a data change has re-drawn the component on screen?",
+      "answer": true,
+      "explanation": "When data used by the template changes, Vue re-renders the component and then calls `updated`."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "In Vue 3, the lifecycle hook that replaces Vue 2's `destroyed` hook is called _____.",
+      "answer": "unmounted",
+      "accept": ["unmounted()", "Unmounted"],
+      "explanation": "Vue 3 renamed `destroyed` to `unmounted` (and `beforeDestroy` to `beforeUnmount`). It runs when the component is removed."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "A parent and its only child component both log a message in `mounted`. On the first render, which message appears first?",
+      "options": [
+        "The parent's",
+        "The child's",
+        "It is random each time",
+        "Only the parent's: child components have no mounted hook"
+      ],
+      "answer": 1,
+      "explanation": "The parent is created first, but it counts as mounted only when its whole content, children included, is in the page. So the child's `mounted` runs before the parent's."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "Which tool lets users move between \"pages\" of a Vue single-page app without reloading?",
+      "options": ["vue-router", "Pinia", "Vue DevTools", "v-show"],
+      "answer": 0,
+      "explanation": "vue-router maps URLs to components. B, Pinia, stores shared data; it does not handle navigation."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "What three blocks make up a `.vue` single-file component, and what goes in each?",
+      "answer": "`<template>` holds the HTML, `<script>` holds the JavaScript (props, data, methods, hooks), and `<style>` holds the CSS.",
+      "explanation": "One file keeps everything about one component together."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "On a component tag, what is the difference between writing `stars=\"4\"` and `:stars=\"4\"`?",
+      "answer": "`stars=\"4\"` passes the text \"4\". `:stars=\"4\"` is read as JavaScript, so it passes the number 4.",
+      "explanation": "The colon is short for `v-bind`: it makes Vue evaluate the value as a JavaScript expression instead of plain text."
+    }
+  ]
+}
