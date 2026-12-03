@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue events: v-on, modifiers and $emit · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="vue-events-modifiers-and-emit.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Web development</nav>
+    <h1><span class="icon">🖱️</span>Vue events: v-on, modifiers and $emit</h1>
+    <p class="lede">How a Vue app reacts to clicks and key presses, how modifiers fine-tune that reaction, and how a child component sends news up to its parent.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An <strong>event</strong> is something that happens on the page: a click, a key press, a form being sent. In Vue you listen to an event with the <code>v-on</code> directive (short form: <code>@</code>) and say what to run: a method or a tiny expression. <strong>Modifiers</strong> are little suffixes like <code>.prevent</code> or <code>.stop</code> that change how the event behaves. And components can create their <strong>own</strong> events with <code>$emit</code>, so a child can tell its parent "something happened".</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A doorbell. <code>@click</code> wires the button to a bell (your method). A modifier is a setting on the bell: "ring only once", "don't let the sound reach the neighbours". <code>$emit</code> is a child pressing an intercom to call the parent downstairs.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-gray"><i class="fa-solid fa-user"></i><span class="tag">User</span>clicks a button</div>
+        <div class="arrow">event</div>
+        <div class="node c-blue"><i class="fa-solid fa-ear-listen"></i><span class="tag">v-on / @</span>listener hears it</div>
+        <div class="arrow">calls</div>
+        <div class="node c-purple"><i class="fa-solid fa-gear"></i><span class="tag">Method</span>changes data</div>
+        <div class="arrow">re-render</div>
+        <div class="node c-green"><i class="fa-solid fa-display"></i><span class="tag">Screen</span>updates by itself</div>
+      </div>
+      <figcaption>The event cycle of a Vue page: the user acts, a listener runs your code, data changes, and Vue redraws the page.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>v-on / @</dt><dd>The directive that listens to an event: <code>v-on:click="save"</code> or, shorter, <code>@click="save"</code>.</dd></div>
+      <div><dt>$event</dt><dd>A special variable in the template that holds the event object (or, for a custom event, the value the child sent).</dd></div>
+      <div><dt>Bubbling</dt><dd>A click on an element is also a click on every element around it, so the event "rises" from the inner element to its parents.</dd></div>
+      <div><dt>Modifier</dt><dd>A suffix after the event name (<code>.stop</code>, <code>.prevent</code>, <code>.enter</code>…) that changes when or how the listener runs.</dd></div>
+      <div><dt>$emit</dt><dd>The method a component calls to fire its own custom event, optionally with a value: <code>$emit('like', title)</code>.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Listen.</strong> Three ways to write a handler: a method name (<code>@click="play"</code>, Vue passes the event object automatically), a call with arguments (<code>@click="play('Intro')"</code>), or a short expression (<code>@click="likes++"</code>). Need your argument <em>and</em> the event? Write <code>@click="play('Intro', $event)"</code>.</li>
+      <li><strong>Pick the event.</strong> Common ones: <code>click</code>, <code>submit</code>, <code>input</code>, <code>change</code>, <code>keyup</code>, <code>keydown</code>, <code>mouseover</code>.</li>
+      <li><strong>Add modifiers.</strong> <code>.stop</code> stops bubbling. <code>.prevent</code> cancels the browser's default action (a form reloading the page). <code>.self</code> runs only if the click was on the element itself, not on a child. <code>.once</code> runs only the first time. <code>.capture</code> catches the event on the way down, before the children (rarely needed). Key modifiers (<code>.enter</code>, <code>.esc</code>, <code>.tab</code>, <code>.space</code>…) react to one key only. You can chain them: <code>@click.stop.prevent</code>.</li>
+      <li><strong>Emit from a child.</strong> The child never edits the parent's data. It calls <code>$emit('event-name', value)</code>, and the parent listens with <code>@event-name="handler"</code>, like any native event.</li>
+      <li><strong>Swap components.</strong> <code>&lt;component :is="name"&gt;</code> shows the component whose name is stored in <code>name</code>. Change the variable, and a different component appears.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-hand-pointer"></i><span class="tag">1</span>Click on the Like button</div>
+        <div class="arrow">bubbles up</div>
+        <div class="node c-purple"><i class="fa-solid fa-music"></i><span class="tag">2</span>The song row around it also gets the click</div>
+        <div class="arrow">bubbles up</div>
+        <div class="node c-gray"><i class="fa-solid fa-window-maximize"></i><span class="tag">3</span>Then the page body, and so on</div>
+      </div>
+      <figcaption>Bubbling: one click, several listeners. Put <code>@click.stop</code> on the button and the event stops at step 1.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-orange"><span class="chip c-orange">.stop</span><p>"Don't tell my parents." The click does not reach the outer elements. The browser's default action still happens.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-blue"><span class="chip c-blue">.prevent</span><p>"Don't do your usual thing, browser." No page reload on submit, no navigation on a link. The event still bubbles.</p></div>
+      </div>
+      <figcaption>The two most confused modifiers: they solve different problems.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-purple"><i class="fa-solid fa-sitemap"></i><span class="tag">Parent</span>owns the data</div>
+        <div class="arrow both">props ↓ · events ↑</div>
+        <div class="node c-blue"><i class="fa-solid fa-cube"></i><span class="tag">Child</span>shows it, emits news</div>
+      </div>
+      <figcaption>"Props down, events up": data flows down through props, news flows up through <code>$emit</code>.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>In a template written directly inside the HTML page, give custom events lowercase or kebab-case names (<code>like</code>, <code>song-liked</code>). HTML ignores capital letters, so a parent listening to <code>@songLiked</code> there would never hear it.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A small playlist. Save this as <code>playlist.html</code> and open it in a browser (it loads Vue 2 from a CDN, a public server for libraries).</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"&gt;&lt;/script&gt;
+  &lt;style&gt;.row { border: 1px solid #ccc; padding: 8px; margin: 4px 0; cursor: pointer; }&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div id="app"&gt;
+  <span class="comment">&lt;!-- 1. .prevent: no page reload; .esc: clear the box --&gt;</span>
+  &lt;form @submit.prevent="addSong"&gt;
+    &lt;input v-model="newTitle" @keyup.esc="newTitle = ''" placeholder="Song title"&gt;
+    &lt;button&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+
+  <span class="comment">&lt;!-- 2. listen to the child's custom events --&gt;</span>
+  &lt;song-row v-for="song in songs" :key="song" :title="song"
+            @play="playing = $event" @like="countLike"&gt;&lt;/song-row&gt;
+
+  <span class="comment">&lt;!-- 3. dynamic component: the name is in "player" --&gt;</span>
+  &lt;button @click="player = 'mini-player'"&gt;Mini&lt;/button&gt;
+  &lt;button @click="player = 'full-player'"&gt;Full&lt;/button&gt;
+  &lt;component :is="player" :song="playing"&gt;&lt;/component&gt;
+  &lt;p&gt;Likes: {{ likes }}&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+Vue.component('song-row', {
+  props: ['title'],
+  template: `
+    &lt;div class="row" @click="$emit('play', title)"&gt;
+      {{ title }}
+      &lt;button @click.stop="$emit('like', title)"&gt;Like&lt;/button&gt;
+    &lt;/div&gt;`
+});
+Vue.component('mini-player', { props: ['song'], template: '&lt;p&gt;Playing: {{ song }}&lt;/p&gt;' });
+Vue.component('full-player', { props: ['song'], template: '&lt;h2&gt;Now playing: {{ song }}&lt;/h2&gt;' });
+
+new Vue({
+  el: '#app',
+  data: { songs: ['Blue Train', 'So What'], newTitle: '', playing: 'nothing',
+          player: 'mini-player', likes: 0 },
+  methods: {
+    addSong() {
+      const t = this.newTitle.trim();
+      if (t &amp;&amp; !this.songs.includes(t)) this.songs.push(t); <span class="comment">// no duplicate keys</span>
+      this.newTitle = '';
+    },
+    countLike(title) {   <span class="comment">// receives the value sent by $emit</span>
+      this.likes++;
+      console.log('Liked: ' + title);
+    }
+  }
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <h3>What happens, step by step</h3>
+    <ol class="steps">
+      <li><strong>On load</strong> you see a text box, two song rows (<em>Blue Train</em>, <em>So What</em>) each with a Like button, the Mini / Full buttons, "Playing: nothing" and "Likes: 0".</li>
+      <li><strong>Type "Naima" and press Enter.</strong> Enter sends the form. Without <code>.prevent</code> the page would reload and lose everything. With it, <code>addSong</code> runs and a third row appears. Press <strong>Esc</strong> instead and the box empties.</li>
+      <li><strong>Click the text of a row.</strong> The row emits <code>play</code> with its title. The parent's <code>playing = $event</code> stores that title: the screen shows "Playing: So What".</li>
+      <li><strong>Click Like.</strong> The button emits <code>like</code>; <code>countLike</code> receives the title, "Likes: 1" appears and the console prints <code>Liked: So What</code>. Thanks to <code>.stop</code>, the click does not bubble to the row, so the song playing does not change. Remove <code>.stop</code> and one click would do both.</li>
+      <li><strong>Click Full.</strong> <code>player</code> becomes <code>'full-player'</code>, so <code>&lt;component :is&gt;</code> swaps the small line for a big "Now playing: …" title.</li>
+    </ol>
+    <aside class="callout tip">
+      <strong>✅ The same in Vue 3</strong>
+      <p>Load Vue 3 instead of Vue 2 (<code>https://unpkg.com/vue@3/dist/vue.global.js</code>). Use <code>const app = Vue.createApp({ data() { return { … } }, methods: { … } })</code>, then <code>app.component('song-row', { props: ['title'], emits: ['play', 'like'], template: … })</code> and <code>app.mount('#app')</code>. <code>@click</code>, modifiers, <code>$emit</code> and <code>&lt;component :is&gt;</code> work the same. New in Vue 3: list a component's events in <code>emits</code> (in a <code>.vue</code> file with <code>&lt;script setup&gt;</code>, use <code>defineEmits</code>). Removed in Vue 3: the <code>.native</code> modifier and number key codes like <code>@keyup.13</code>.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Listeners sit right on the element in the template: easy to see what a button does.</li>
+        <li>Modifiers replace boring code like <code>event.preventDefault()</code> and <code>event.stopPropagation()</code>.</li>
+        <li><code>$emit</code> keeps components independent: the child just announces, the parent decides.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Events only go up one level. Passing news through many levels gets tedious; a store (Pinia, Vuex) helps then.</li>
+        <li>Long expressions inside <code>@click</code> make templates hard to read: move them into a method.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Plain JavaScript:</strong> <code>button.addEventListener('click', f)</code> and <code>event.preventDefault()</code> by hand; works, but you also update the page by hand.</div>
+      <div><strong>A shared store (Pinia, Vuex):</strong> components read and change one central data place instead of emitting events up the tree.</div>
+      <div><strong>v-model on a component:</strong> a ready-made pair of a prop and an emitted event, for form-like components.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In Vue, <code>@click</code> is a shorthand for <code>_____:click</code>.</p>
+        <details><summary>Answer</summary><p><strong>v-on.</strong> <code>@</code> is the short form of <code>v-on:</code>, the directive that listens to DOM events.</p></details></li>
+      <li><p class="q">With <code>&lt;button @click="save"&gt;</code> (no parentheses), what does the <code>save</code> method receive?</p>
+        <ol class="options"><li>Nothing at all</li><li>The native event object</li><li>The text of the button</li><li>The component's data object</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> When you give only a method name, Vue calls it with the event object, so you can read <code>event.target</code> and so on. A is tempting, but that only happens if you write <code>save()</code> with empty parentheses.</p></details></li>
+      <li><p class="q">Is it true that <code>&lt;button @click="likes++"&gt;</code> is invalid because <code>v-on</code> only accepts method names?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> <code>v-on</code> also accepts a short JavaScript expression. Each click adds 1 to <code>likes</code>.</p></details></li>
+      <li><p class="q">To pass your own argument and the DOM event to a method, write <code>@click="save('draft', _____)"</code>.</p>
+        <details><summary>Answer</summary><p><strong>$event.</strong> In a template, <code>$event</code> is the special variable that holds the event object.</p></details></li>
+      <li><p class="q">Clicking the button in <code>&lt;div @click="log('div')"&gt;&lt;button @click="log('btn')"&gt;Go&lt;/button&gt;&lt;/div&gt;</code> logs what?</p>
+        <ol class="options"><li>Only "btn"</li><li>Only "div"</li><li>"btn" then "div"</li><li>"div" then "btn"</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The event bubbles: the button's listener runs first, then the click rises to the div. D would be the order only with the <code>.capture</code> modifier on the div.</p></details></li>
+      <li><p class="q">A button inside a clickable div triggers both listeners. Which change makes only the button react?</p>
+        <ol class="options"><li><code>@click.prevent</code> on the button</li><li><code>@click.once</code> on the div</li><li><code>@click.self</code> on the button</li><li><code>@click.stop</code> on the button</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>.stop</code> stops bubbling, so the click never reaches the div. A is the classic mix-up: <code>.prevent</code> cancels the browser's default action but lets the event bubble.</p></details></li>
+      <li><p class="q">Is it true that <code>.stop</code> and <code>.prevent</code> do the same thing?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> <code>.stop</code> stops the event from reaching parent elements. <code>.prevent</code> cancels the browser's default action, such as reloading the page when a form is sent.</p></details></li>
+      <li><p class="q">Why does a page reload when a form is submitted, and what does <code>.prevent</code> change?</p>
+        <details><summary>Answer</summary><p>Sending a form is the browser's default action: it sends the data and loads a new page, which wipes the app's state. <code>.prevent</code> calls <code>preventDefault()</code> for you, so only your Vue method runs and the page stays.</p></details></li>
+      <li><p class="q">Complete it so the page does not reload: <code>&lt;form @submit._____="save"&gt;</code>.</p>
+        <details><summary>Answer</summary><p><strong>prevent.</strong> <code>@submit.prevent</code> cancels the default submit, so <code>save</code> runs without a reload.</p></details></li>
+      <li><p class="q">With <code>&lt;div @click.self="close"&gt;&lt;p&gt;Hi&lt;/p&gt;&lt;/div&gt;</code>, what happens when you click the text "Hi"?</p>
+        <ol class="options"><li><code>close</code> does not run</li><li><code>close</code> runs</li><li>Vue shows an error</li><li><code>close</code> runs twice</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>.self</code> runs the handler only if the click target is the div itself. The click started on the <code>&lt;p&gt;</code> child, so it is ignored. Clicking the empty space of the div would run it.</p></details></li>
+      <li><p class="q">Is it true that a button with <code>@click.once="buy"</code> calls <code>buy</code> only on the first click?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> <code>.once</code> removes the listener after it has run once; later clicks do nothing.</p></details></li>
+      <li><p class="q">With <code>&lt;input @keyup.enter="search"&gt;</code>, when does <code>search</code> run?</p>
+        <ol class="options"><li>On every key released</li><li>When the input loses focus</li><li>On every key pressed down</li><li>Only when the Enter key is released</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>.enter</code> is a key modifier: the <code>keyup</code> listener ignores every key except Enter. A is what happens without the modifier.</p></details></li>
+      <li><p class="q">In Vue 2, how does a child component send the value 5 to its parent through a custom event named <code>rate</code>?</p>
+        <ol class="options"><li><code>this.$parent.rate = 5</code></li><li><code>this.props.rate = 5</code></li><li><code>this.$emit('rate', 5)</code></li><li><code>this.$on('rate', 5)</code></li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> <code>$emit</code> fires a custom event with an optional value; the parent listens with <code>@rate</code>. A works technically but breaks "props down, events up" by editing the parent directly.</p></details></li>
+      <li><p class="q">A child has <code>&lt;button @click="$emit('pick', 'Jazz')"&gt;</code>. The parent uses <code>&lt;genre-btn @pick="genre = $event"&gt;</code> and shows <code>{{ genre }}</code>, initially "none". What is shown after a click?</p>
+        <ol class="options"><li>none</li><li>Jazz</li><li>$event</li><li>pick</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> For a custom event, <code>$event</code> holds the value the child emitted, here "Jazz". D is the event's name, not its value.</p></details></li>
+      <li><p class="q">Why should a child component emit an event instead of changing its parent's data directly?</p>
+        <details><summary>Answer</summary><p>Because of "props down, events up": the parent owns the data, and props are read-only for the child. The child only announces what happened and the parent decides what to change, so every change to the data happens in one place and is easy to follow.</p></details></li>
+      <li><p class="q">Is it true that in Vue 3 a component should list its custom events in an <code>emits</code> option?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Vue 3 adds the <code>emits</code> option (or <code>defineEmits</code> in <code>&lt;script setup&gt;</code>). It documents the component and helps Vue tell custom events apart from native ones.</p></details></li>
+      <li><p class="q">The element <code>&lt;component :_____="currentView"&gt;</code> displays the component whose name is stored in <code>currentView</code>.</p>
+        <details><summary>Answer</summary><p><strong>is.</strong> <code>:is</code> binds the name of the component to show, which makes it a dynamic component.</p></details></li>
+      <li><p class="q">With <code>&lt;component :is="view"&gt;</code>, what happens on screen when <code>view</code> changes from one component name to another?</p>
+        <details><summary>Answer</summary><p>Vue removes the old component and displays the new one in the same place. By default the old one is destroyed, so its local data is lost (wrapping it in <code>&lt;keep-alive&gt;</code> keeps it).</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Pressing Enter in a text box already sends its form (when the form has a submit button or a single text field). So you rarely need <code>@keyup.enter</code> inside a form; <code>@submit.prevent</code> is enough.</li>
+      <li><code>:key="song"</code> uses the title as the key, so the example refuses duplicates. With real data, use a unique id.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><code>v-model</code> on your own components (a prop plus an emitted event)</li>
+      <li><code>&lt;keep-alive&gt;</code> around dynamic components</li>
+      <li>Node.js basics, the next step of this series</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="vue-events-modifiers-and-emit.quiz.json">vue-events-modifiers-and-emit.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

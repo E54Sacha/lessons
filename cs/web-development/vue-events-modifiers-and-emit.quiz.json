@@ -1,0 +1,146 @@
+{
+  "lesson": "cs/web-development/vue-events-modifiers-and-emit",
+  "title": "Vue events: v-on, modifiers and $emit",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In Vue, `@click` is a shorthand for `_____:click`.",
+      "answer": "v-on",
+      "accept": ["v-on:", "von"],
+      "explanation": "`@` is the short form of `v-on:`, the directive that listens to DOM events."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "With `<button @click=\"save\">` (no parentheses), what does the `save` method receive?",
+      "options": ["Nothing at all", "The native event object", "The text of the button", "The component's data object"],
+      "answer": 1,
+      "explanation": "When you give only a method name, Vue calls it with the event object, so you can read `event.target` and so on. 'Nothing at all' is tempting, but that only happens if you write `save()` with empty parentheses."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that `<button @click=\"likes++\">` is invalid because `v-on` only accepts method names?",
+      "answer": false,
+      "explanation": "`v-on` also accepts a short JavaScript expression. Each click adds 1 to `likes`."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "To pass your own argument and the DOM event to a method, write `@click=\"save('draft', _____)\"`.",
+      "answer": "$event",
+      "explanation": "In a template, `$event` is the special variable that holds the event object."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Clicking the button in `<div @click=\"log('div')\"><button @click=\"log('btn')\">Go</button></div>` logs what?",
+      "options": ["Only \"btn\"", "Only \"div\"", "\"btn\" then \"div\"", "\"div\" then \"btn\""],
+      "answer": 2,
+      "explanation": "The event bubbles: the button's listener runs first, then the click rises to the div. \"div\" then \"btn\" would be the order only with the `.capture` modifier on the div."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A button inside a clickable div triggers both listeners. Which change makes only the button react?",
+      "options": ["`@click.prevent` on the button", "`@click.once` on the div", "`@click.self` on the button", "`@click.stop` on the button"],
+      "answer": 3,
+      "explanation": "`.stop` stops bubbling, so the click never reaches the div. `.prevent` is the classic mix-up: it cancels the browser's default action but lets the event bubble."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that `.stop` and `.prevent` do the same thing?",
+      "answer": false,
+      "explanation": "`.stop` stops the event from reaching parent elements. `.prevent` cancels the browser's default action, such as reloading the page when a form is sent."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Why does a page reload when a form is submitted, and what does `.prevent` change?",
+      "answer": "Sending a form is the browser's default action: it sends the data and loads a new page, which wipes the app's state. `.prevent` calls `preventDefault()` for you, so only your Vue method runs and the page stays.",
+      "explanation": "The reload is the browser's default behaviour for a submit; `.prevent` cancels that default so the Vue app keeps its state."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "Complete it so the page does not reload: `<form @submit._____=\"save\">`.",
+      "answer": "prevent",
+      "accept": [".prevent"],
+      "explanation": "`@submit.prevent` cancels the default submit, so `save` runs without a reload."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "With `<div @click.self=\"close\"><p>Hi</p></div>`, what happens when you click the text \"Hi\"?",
+      "options": ["`close` does not run", "`close` runs", "Vue shows an error", "`close` runs twice"],
+      "answer": 0,
+      "explanation": "`.self` runs the handler only if the click target is the div itself. The click started on the `<p>` child, so it is ignored. Clicking the empty space of the div would run it."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that a button with `@click.once=\"buy\"` calls `buy` only on the first click?",
+      "answer": true,
+      "explanation": "`.once` removes the listener after it has run once; later clicks do nothing."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "With `<input @keyup.enter=\"search\">`, when does `search` run?",
+      "options": ["On every key released", "When the input loses focus", "On every key pressed down", "Only when the Enter key is released"],
+      "answer": 3,
+      "explanation": "`.enter` is a key modifier: the `keyup` listener ignores every key except Enter. 'On every key released' is what happens without the modifier."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "In Vue 2, how does a child component send the value 5 to its parent through a custom event named `rate`?",
+      "options": ["`this.$parent.rate = 5`", "`this.props.rate = 5`", "`this.$emit('rate', 5)`", "`this.$on('rate', 5)`"],
+      "answer": 2,
+      "explanation": "`$emit` fires a custom event with an optional value; the parent listens with `@rate`. `this.$parent.rate = 5` works technically but breaks \"props down, events up\" by editing the parent directly."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "A child has `<button @click=\"$emit('pick', 'Jazz')\">`. The parent uses `<genre-btn @pick=\"genre = $event\">` and shows `{{ genre }}`, initially \"none\". What is shown after a click?",
+      "options": ["none", "Jazz", "$event", "pick"],
+      "answer": 1,
+      "explanation": "For a custom event, `$event` holds the value the child emitted, here \"Jazz\". \"pick\" is the event's name, not its value."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "Why should a child component emit an event instead of changing its parent's data directly?",
+      "answer": "Because of \"props down, events up\": the parent owns the data, and props are read-only for the child. The child only announces what happened and the parent decides what to change, so every change to the data happens in one place and is easy to follow.",
+      "explanation": "One-way data flow keeps the owner of the data in charge of changing it, which makes the app predictable and easier to debug."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that in Vue 3 a component should list its custom events in an `emits` option?",
+      "answer": true,
+      "explanation": "Vue 3 adds the `emits` option (or `defineEmits` in `<script setup>`). It documents the component and helps Vue tell custom events apart from native ones."
+    },
+    {
+      "id": "q17",
+      "type": "fill_blank",
+      "question": "The element `<component :_____=\"currentView\">` displays the component whose name is stored in `currentView`.",
+      "answer": "is",
+      "accept": [":is"],
+      "explanation": "`:is` binds the name of the component to show, which makes it a dynamic component."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "With `<component :is=\"view\">`, what happens on screen when `view` changes from one component name to another?",
+      "answer": "Vue removes the old component and displays the new one in the same place. By default the old one is destroyed, so its local data is lost (wrapping it in `<keep-alive>` keeps it).",
+      "explanation": "A dynamic component re-renders whenever the bound name changes, swapping one component for another."
+    }
+  ]
+}

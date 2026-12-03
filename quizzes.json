@@ -430,6 +430,16 @@
       "page": "cs/web-development/vue-directives.html"
     },
     {
+      "id": "cs/web-development/vue-events-modifiers-and-emit",
+      "title": "Vue events: v-on, modifiers and $emit",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/web-development/vue-events-modifiers-and-emit.quiz.json",
+      "page": "cs/web-development/vue-events-modifiers-and-emit.html"
+    },
+    {
       "id": "cs/web-development/vue-instance-and-reactivity",
       "title": "The Vue instance and reactivity",
       "subject": "cs",
