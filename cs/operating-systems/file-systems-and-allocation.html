@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>File systems and block allocation · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="file-systems-and-allocation.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">🗂️</span>File systems and block allocation</h1>
+    <p class="lede">How an operating system organises files, and how it chooses which disk blocks hold their data.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A disk is a long row of numbered blocks. A file is a named collection of data cut into blocks. The file system must remember <strong>which disk blocks belong to which file, and in what order</strong>. There are three main methods: contiguous, linked (with its FAT variant) and indexed.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Contiguous is a group sitting in neighbouring seats. Linked is a treasure hunt: each stop tells you the next one. Indexed is a book's table of contents: one page lists every location.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 520 290" role="img" aria-label="Three rows of ten disk blocks. Contiguous: the file uses blocks 3, 4, 5, 6. Linked: the file goes from block 1 to 6 to 3 to 8. Indexed: block 2 is the index and lists blocks 5, 9, 0, 7.">
+        <text x="10" y="24" class="svg-strong">Contiguous: start 3, length 4</text>
+        <g>
+          <rect x="10" y="34" width="46" height="36" class="svg-box"/><rect x="60" y="34" width="46" height="36" class="svg-box"/><rect x="110" y="34" width="46" height="36" class="svg-box"/><rect x="160" y="34" width="46" height="36" class="svg-accent"/><rect x="210" y="34" width="46" height="36" class="svg-accent"/><rect x="260" y="34" width="46" height="36" class="svg-accent"/><rect x="310" y="34" width="46" height="36" class="svg-accent"/><rect x="360" y="34" width="46" height="36" class="svg-box"/><rect x="410" y="34" width="46" height="36" class="svg-box"/><rect x="460" y="34" width="46" height="36" class="svg-box"/>
+          <text x="183" y="58" text-anchor="middle" class="svg-text">B0</text><text x="233" y="58" text-anchor="middle" class="svg-text">B1</text><text x="283" y="58" text-anchor="middle" class="svg-text">B2</text><text x="333" y="58" text-anchor="middle" class="svg-text">B3</text>
+        </g>
+        <text x="10" y="114" class="svg-strong">Linked: start 1, each block names the next</text>
+        <g>
+          <rect x="10" y="124" width="46" height="36" class="svg-box"/><rect x="60" y="124" width="46" height="36" class="svg-accent"/><rect x="110" y="124" width="46" height="36" class="svg-box"/><rect x="160" y="124" width="46" height="36" class="svg-accent"/><rect x="210" y="124" width="46" height="36" class="svg-box"/><rect x="260" y="124" width="46" height="36" class="svg-box"/><rect x="310" y="124" width="46" height="36" class="svg-accent"/><rect x="360" y="124" width="46" height="36" class="svg-box"/><rect x="410" y="124" width="46" height="36" class="svg-accent"/><rect x="460" y="124" width="46" height="36" class="svg-box"/>
+          <text x="83" y="148" text-anchor="middle" class="svg-text">B0→6</text><text x="333" y="148" text-anchor="middle" class="svg-text">B1→3</text><text x="183" y="148" text-anchor="middle" class="svg-text">B2→8</text><text x="433" y="148" text-anchor="middle" class="svg-text">B3</text>
+        </g>
+        <text x="10" y="204" class="svg-strong">Indexed: block 2 lists 5, 9, 0, 7</text>
+        <g>
+          <rect x="10" y="214" width="46" height="36" class="svg-accent"/><rect x="60" y="214" width="46" height="36" class="svg-box"/><rect x="110" y="214" width="46" height="36" class="svg-box"/><rect x="110" y="214" width="46" height="36" class="svg-hl"/><rect x="160" y="214" width="46" height="36" class="svg-box"/><rect x="210" y="214" width="46" height="36" class="svg-box"/><rect x="260" y="214" width="46" height="36" class="svg-accent"/><rect x="310" y="214" width="46" height="36" class="svg-box"/><rect x="360" y="214" width="46" height="36" class="svg-accent"/><rect x="410" y="214" width="46" height="36" class="svg-box"/><rect x="460" y="214" width="46" height="36" class="svg-accent"/>
+          <text x="33" y="238" text-anchor="middle" class="svg-text">B2</text><text x="133" y="238" text-anchor="middle" class="svg-text">index</text><text x="283" y="238" text-anchor="middle" class="svg-text">B0</text><text x="383" y="238" text-anchor="middle" class="svg-text">B3</text><text x="483" y="238" text-anchor="middle" class="svg-text">B1</text>
+        </g>
+        <g text-anchor="middle">
+          <text x="33" y="274" class="svg-label">0</text><text x="83" y="274" class="svg-label">1</text><text x="133" y="274" class="svg-label">2</text><text x="183" y="274" class="svg-label">3</text><text x="233" y="274" class="svg-label">4</text><text x="283" y="274" class="svg-label">5</text><text x="333" y="274" class="svg-label">6</text><text x="383" y="274" class="svg-label">7</text><text x="433" y="274" class="svg-label">8</text><text x="483" y="274" class="svg-label">9</text>
+        </g>
+      </svg>
+      <figcaption>The same 4-block file (B0 to B3) stored three ways. The bottom numbers are disk block numbers.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Attributes</dt><dd>Information about a file: name, type, size, location, dates, owner and access rights.</dd></div>
+      <div><dt>Directory</dt><dd>A list that links file names to the information needed to find the files.</dd></div>
+      <div><dt>Logical block</dt><dd>A block's position inside its file, counted from 0; the disk block is where it really sits.</dd></div>
+      <div><dt>Internal fragmentation</dt><dd>Space wasted inside an allocated block, usually the file's last one.</dd></div>
+      <div><dt>External fragmentation</dt><dd>Free space split into holes that are too small for a new contiguous file.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Operations.</strong> Programs create, open, read, write, seek, close and delete files. <em>Seek</em> moves the current position without transferring data.</li>
+      <li><strong>Access.</strong> <em>Sequential</em> access reads in order, like a song. <em>Direct</em> (random) access jumps straight to any block, like a database.</li>
+      <li><strong>Directories.</strong> They can have one level, two levels or a tree (see below).</li>
+      <li><strong>Allocation.</strong> The system stores the file's location: a start and length (contiguous), a start block (linked, FAT) or the address of an index block (indexed).</li>
+      <li><strong>Reaching a block.</strong> Count every disk block you must read, including pointers or indexes that are not already in memory.</li>
+    </ol>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-file-lines"></i><div><strong>Single-level</strong><span>One list for everybody: every name must be unique.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-user"></i><div><strong>Two-level</strong><span>One directory per user: names can repeat between users.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-folder-tree"></i><div><strong>Tree</strong><span>Directories inside directories: users can group files freely.</span></div></div>
+      </div>
+      <figcaption>Directory structures, from simplest to most flexible.</figcaption>
+    </figure>
+    <h3>The methods compared</h3>
+    <p>To reach logical block \(n\) (counted from 0), with the directory entry already in memory and no data block cached:</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-grip-lines"></i><div><strong>Contiguous: 1 read</strong><span>Compute start + n. But: external fragmentation, hard to grow.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-link"></i><div><strong>Linked: n + 1 reads</strong><span>Read blocks 0 to n. Easy to grow. But: slow direct access, fragile chain.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-table-cells"></i><div><strong>FAT in memory: 1 read</strong><span>Follow n pointers in memory, then read the data. But: the table uses memory.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-list"></i><div><strong>Indexed, one level: 2 reads</strong><span>Read the index, then the data (1 if the index is in memory). But: an extra index block.</span></div></div>
+      </div>
+      <figcaption>FAT (File Allocation Table) moves all the "next block" pointers out of the data blocks into one table.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Logical block 17 is the <strong>18th</strong> block, because counting starts at 0. Linked allocation therefore needs 18 reads, not 17.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A file has 50,000 bytes. Blocks are 2 KB (2,048 bytes) and pointers are 4 bytes. The directory entry is in memory. We want byte 35,000, counting from 0.</p>
+    <h3>Step 1: blocks and wasted space (contiguous or indexed)</h3>
+    <div class="math">$$\left\lceil \frac{50{,}000}{2{,}048} \right\rceil = 25 \text{ blocks}$$</div>
+    <div class="math">$$25 \times 2{,}048 - 50{,}000 = 1{,}200 \text{ bytes wasted}$$</div>
+    <p>These 1,200 bytes are internal fragmentation: they sit inside the last block, so no other file can use them.</p>
+    <h3>Step 2: find the logical block</h3>
+    <div class="math">$$\left\lfloor \frac{35{,}000}{2{,}048} \right\rfloor = 17 \qquad 35{,}000 - 17 \times 2{,}048 = 184$$</div>
+    <p>The byte is in logical block 17, at offset 184. In linked allocation, each block loses 4 bytes to its pointer and holds 2,044 data bytes. Here the byte is still in block 17, at offset \(35{,}000 - 17 \times 2{,}044 = 252\) in the data.</p>
+    <h3>Step 3: count the disk reads</h3>
+    <div class="stats">
+      <div class="stat c-blue"><div class="value">1</div><div class="label">contiguous</div></div>
+      <div class="stat c-orange"><div class="value">18</div><div class="label">linked</div></div>
+      <div class="stat c-purple"><div class="value">1</div><div class="label">FAT in memory</div></div>
+      <div class="stat c-green"><div class="value">2</div><div class="label">indexed, index on disk</div></div>
+    </div>
+    <p>If the contiguous file starts at disk block 300, we read block \(300 + 17 = 317\). With FAT, we follow 17 pointers in memory first.</p>
+    <h3>Step 4: maximum file size with one index block</h3>
+    <div class="math">$$\frac{2{,}048}{4} = 512 \text{ pointers}$$</div>
+    <div class="math">$$512 \times 2\ \text{KB} = 1{,}024\ \text{KB} = 1\ \text{MB}$$</div>
+    <p>Our 25-block file fits. With two index levels, the maximum becomes \(512 \times 512 \times 2\ \text{KB} = 512\ \text{MB}\), but one more index block must be read.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <p>No method is best for every file. Ask about its <strong>size</strong>, its <strong>growth</strong> and its <strong>access type</strong>.</p>
+    <figure class="illus">
+      <div class="flow vertical"><div class="node decision c-gray">Is the size known and stable?</div></div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-blue"><i class="fa-solid fa-grip-lines"></i><span class="tag">Contiguous</span>Fast for both access types</div></div>
+        <div class="branch"><span class="chip c-red">no</span><div class="node decision c-gray">Mostly direct access?</div>
+          <div class="branches" style="margin-top:14px">
+            <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-list"></i><span class="tag">Indexed</span>Grows, jumps anywhere</div></div>
+            <div class="branch"><span class="chip c-red">no</span><div class="node c-orange"><i class="fa-solid fa-link"></i><span class="tag">Linked</span>Grows, read in order</div></div>
+          </div>
+        </div>
+      </div>
+      <figcaption>A good first answer. Justify it with size, growth and access type.</figcaption>
+    </figure>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Larger blocks</h3><ul>
+        <li>Fewer blocks to track and a larger maximum file size.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Their cost</h3><ul>
+        <li>More internal fragmentation: on average, about half a block per file.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Extents:</strong> store a file as a few contiguous runs, each with a start and a length.</div>
+      <div><strong>Combined index (Unix inode):</strong> a few direct pointers for small files, plus multi-level indexes for large ones.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a file system, information about a file, such as its name, size and dates, is called its _____.</p>
+        <details><summary>Answer</summary><p><strong>Attributes.</strong> Attributes describe the file; they are kept separately from the data inside it.</p></details></li>
+      <li><p class="q">Which file operation moves the current position in an open file without reading or writing data?</p>
+        <ol class="options"><li>Open</li><li>Seek</li><li>Close</li><li>Create</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Seek only changes the position used by the next read or write. Open is tempting, but it prepares the file for use.</p></details></li>
+      <li><p class="q">Is it true that in a two-level directory structure, two users can each have a file with the same name?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Each user has a separate directory, so names only need to be unique within one user's directory.</p></details></li>
+      <li><p class="q">What can users do in a tree directory structure that they cannot do in a two-level one?</p>
+        <ol class="options"><li>Own more than one file</li><li>Reuse a file name that another user has</li><li>Give their files a name</li><li>Create their own subdirectories to group files</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> A tree allows directories inside directories. Reusing another user's file name is tempting, but a two-level structure already allows it.</p></details></li>
+      <li><p class="q">With contiguous allocation, a file starts at disk block 240. Its logical blocks are numbered from 0. Logical block 13 is in disk block _____.</p>
+        <details><summary>Answer</summary><p><strong>253.</strong> Contiguous blocks follow each other, so the address is start + logical block = 240 + 13 = 253.</p></details></li>
+      <li><p class="q">A 30-block file uses linked allocation, with pointers inside the data blocks. Only its directory entry (first block's address) is in memory. How many disk reads fetch logical block 9, counting from 0?</p>
+        <ol class="options"><li>10</li><li>1</li><li>9</li><li>2</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Blocks 0 to 9 must all be read, which makes 10 reads. 9 is tempting, but it forgets that numbering starts at 0.</p></details></li>
+      <li><p class="q">A file uses one single-level index block. Only its directory entry (index block's address) is in memory. How many disk reads fetch logical block 9?</p>
+        <ol class="options"><li>1</li><li>9</li><li>2</li><li>10</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> One read gets the index block and one gets the data block. 1 would be right only if the index were already in memory.</p></details></li>
+      <li><p class="q">The whole FAT and the file's directory entry are in memory, but no data block is. The number of disk reads needed to fetch logical block 40 is _____.</p>
+        <details><summary>Answer</summary><p><strong>1.</strong> The pointers are followed in memory, so only the wanted data block is read from the disk.</p></details></li>
+      <li><p class="q">A file starts at disk block 6. The FAT says: 6 → 11, 11 → 4, 4 → 9, 9 → end. Which disk block holds logical block 2, counting from 0?</p>
+        <div class="q-figure"><svg viewBox='0 0 320 110' role='img' aria-label='FAT entries: entry 4 contains 9, entry 6 contains 11, entry 9 contains end, entry 11 contains 4'><g font-family='system-ui,sans-serif' font-size='15' fill='currentColor' text-anchor='middle'><text x='38' y='36'>entry</text><text x='38' y='76'>next</text><text x='100' y='36'>4</text><text x='160' y='36'>6</text><text x='220' y='36'>9</text><text x='280' y='36'>11</text><text x='100' y='76'>9</text><text x='160' y='76'>11</text><text x='220' y='76'>end</text><text x='280' y='76'>4</text></g><g fill='none' stroke='#9b6be0' stroke-width='2'><rect x='70' y='52' width='60' height='38'/><rect x='130' y='52' width='60' height='38'/><rect x='190' y='52' width='60' height='38'/><rect x='250' y='52' width='60' height='38'/></g></svg></div>
+        <ol class="options"><li>11</li><li>4</li><li>9</li><li>6</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Logical block 0 is in 6, block 1 is in 11 and block 2 is in 4. 11 is tempting if you start counting at 1.</p></details></li>
+      <li><p class="q">Blocks are 1 KB (1,024 bytes) and block pointers are 4 bytes. With one single-level index block per file, the maximum file size is _____ KB.</p>
+        <details><summary>Answer</summary><p><strong>256.</strong> The index holds 1,024 / 4 = 256 pointers, and each points to a 1 KB block: 256 × 1 KB = 256 KB.</p></details></li>
+      <li><p class="q">Blocks are 1 KB (1,024 bytes) and pointers are 4 bytes. What is the maximum file size with a two-level index (one outer index block pointing to inner index blocks)?</p>
+        <ol class="options"><li>512 KB</li><li>256 KB</li><li>64 MB</li><li>16 MB</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Each index block holds 256 pointers, so 256 × 256 × 1 KB = 65,536 KB = 64 MB. 512 KB is tempting, but it adds the levels instead of multiplying them.</p></details></li>
+      <li><p class="q">A 10,000-byte file is stored in 4,096-byte blocks that contain only data. The space wasted in its last block is _____ bytes.</p>
+        <details><summary>Answer</summary><p><strong>2,288.</strong> The file needs 3 blocks, or 12,288 bytes, and 12,288 − 10,000 = 2,288. This is internal fragmentation.</p></details></li>
+      <li><p class="q">Is it true that linked allocation causes external fragmentation on the disk?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Any free block can be added to the chain, wherever it is, so no free hole is too small to use.</p></details></li>
+      <li><p class="q">Is it true that reading a linked file from start to end means restarting the chain from the first block for every new block?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The block just read contains the pointer to the next one. That is why linked allocation suits sequential access.</p></details></li>
+      <li><p class="q">Why can it be hard to make a file bigger with contiguous allocation?</p>
+        <details><summary>Answer</summary><p>The disk blocks right after the file may already belong to another file. The system must then move the whole file to a larger hole, because its blocks must stay next to each other.</p></details></li>
+      <li><p class="q">A read-only map file has a fixed, known size and is read at random positions. Which method gives direct access without any pointers or index?</p>
+        <ol class="options"><li>Linked allocation</li><li>FAT allocation</li><li>Indexed allocation</li><li>Contiguous allocation</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The address is simply start + block number, and the fixed size removes the growth problem. Indexed also gives direct access, but it needs an index block.</p></details></li>
+      <li><p class="q">A database file keeps growing and is read at random positions. Why is indexed allocation a better choice than contiguous or linked?</p>
+        <details><summary>Answer</summary><p>The index gives the address of any block directly, and new blocks can be anywhere on the disk. Contiguous files are hard to grow, and linked files (pointers in the blocks) must be followed from the start.</p></details></li>
+      <li><p class="q">In linked allocation with pointers inside the data blocks, what happens if the pointer in a middle block is damaged?</p>
+        <details><summary>Answer</summary><p>The system can no longer find the blocks after it, so the rest of the file is lost or wrong. Each block's address is stored only in the block before it.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Unix inodes and the maximum size of a file with a combined index</li>
+      <li>How the system tracks free blocks (bitmap or free list)</li>
+      <li>Journaling: how a file system survives a crash</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="file-systems-and-allocation.quiz.json">file-systems-and-allocation.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -280,6 +280,16 @@
       "page": "cs/operating-systems/cpu-scheduling.html"
     },
     {
+      "id": "cs/operating-systems/file-systems-and-allocation",
+      "title": "File systems and block allocation",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/file-systems-and-allocation.quiz.json",
+      "page": "cs/operating-systems/file-systems-and-allocation.html"
+    },
+    {
       "id": "cs/operating-systems/memory-allocation-and-paging",
       "title": "Memory allocation and paging",
       "subject": "cs",

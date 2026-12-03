@@ -1,0 +1,202 @@
+{
+  "lesson": "cs/operating-systems/file-systems-and-allocation",
+  "title": "File systems and block allocation",
+  "subject": "cs",
+  "topic": "operating-systems",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In a file system, information about a file, such as its name, size and dates, is called its _____.",
+      "answer": "attributes",
+      "accept": [
+        "attribute",
+        "file attributes",
+        "metadata"
+      ],
+      "explanation": "Attributes describe the file; they are kept separately from the data inside it."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which file operation moves the current position in an open file without reading or writing data?",
+      "options": [
+        "Open",
+        "Seek",
+        "Close",
+        "Create"
+      ],
+      "answer": 1,
+      "explanation": "Seek only changes the position used by the next read or write. Open is tempting, but it prepares the file for use."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that in a two-level directory structure, two users can each have a file with the same name?",
+      "answer": true,
+      "explanation": "Each user has a separate directory, so names only need to be unique within one user's directory."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "What can users do in a tree directory structure that they cannot do in a two-level one?",
+      "options": [
+        "Own more than one file",
+        "Reuse a file name that another user has",
+        "Give their files a name",
+        "Create their own subdirectories to group files"
+      ],
+      "answer": 3,
+      "explanation": "A tree allows directories inside directories. Reusing another user's file name is tempting, but a two-level structure already allows it."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "With contiguous allocation, a file starts at disk block 240. Its logical blocks are numbered from 0. Logical block 13 is in disk block _____.",
+      "answer": "253",
+      "accept": [
+        "block 253"
+      ],
+      "explanation": "Contiguous blocks follow each other, so the address is start + logical block = 240 + 13 = 253."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A 30-block file uses linked allocation, with pointers inside the data blocks. Only its directory entry (first block's address) is in memory. How many disk reads fetch logical block 9, counting from 0?",
+      "options": [
+        "10",
+        "1",
+        "9",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "Blocks 0 to 9 must all be read, which makes 10 reads. 9 is tempting, but it forgets that numbering starts at 0."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "A file uses one single-level index block. Only its directory entry (index block's address) is in memory. How many disk reads fetch logical block 9?",
+      "options": [
+        "1",
+        "9",
+        "2",
+        "10"
+      ],
+      "answer": 2,
+      "explanation": "One read gets the index block and one gets the data block. 1 would be right only if the index were already in memory."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "The whole FAT and the file's directory entry are in memory, but no data block is. The number of disk reads needed to fetch logical block 40 is _____.",
+      "answer": "1",
+      "accept": [
+        "one",
+        "1 read",
+        "one read"
+      ],
+      "explanation": "The pointers are followed in memory, so only the wanted data block is read from the disk."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "A file starts at disk block 6. The FAT says: 6 → 11, 11 → 4, 4 → 9, 9 → end. Which disk block holds logical block 2, counting from 0?",
+      "figure": "<svg viewBox='0 0 320 110' role='img' aria-label='FAT entries: entry 4 contains 9, entry 6 contains 11, entry 9 contains end, entry 11 contains 4'><g font-family='system-ui,sans-serif' font-size='15' fill='currentColor' text-anchor='middle'><text x='38' y='36'>entry</text><text x='38' y='76'>next</text><text x='100' y='36'>4</text><text x='160' y='36'>6</text><text x='220' y='36'>9</text><text x='280' y='36'>11</text><text x='100' y='76'>9</text><text x='160' y='76'>11</text><text x='220' y='76'>end</text><text x='280' y='76'>4</text></g><g fill='none' stroke='#9b6be0' stroke-width='2'><rect x='70' y='52' width='60' height='38'/><rect x='130' y='52' width='60' height='38'/><rect x='190' y='52' width='60' height='38'/><rect x='250' y='52' width='60' height='38'/></g></svg>",
+      "options": [
+        "11",
+        "4",
+        "9",
+        "6"
+      ],
+      "answer": 1,
+      "explanation": "Logical block 0 is in 6, block 1 is in 11 and block 2 is in 4. 11 is tempting if you start counting at 1."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "Blocks are 1 KB (1,024 bytes) and block pointers are 4 bytes. With one single-level index block per file, the maximum file size is _____ KB.",
+      "answer": "256",
+      "accept": [
+        "256 KB",
+        "256KB"
+      ],
+      "explanation": "The index holds 1,024 / 4 = 256 pointers, and each points to a 1 KB block: 256 × 1 KB = 256 KB."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Blocks are 1 KB (1,024 bytes) and pointers are 4 bytes. What is the maximum file size with a two-level index (one outer index block pointing to inner index blocks)?",
+      "options": [
+        "512 KB",
+        "256 KB",
+        "64 MB",
+        "16 MB"
+      ],
+      "answer": 2,
+      "explanation": "Each index block holds 256 pointers, so 256 × 256 × 1 KB = 65,536 KB = 64 MB. 512 KB is tempting, but it adds the levels instead of multiplying them."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "A 10,000-byte file is stored in 4,096-byte blocks that contain only data. The space wasted in its last block is _____ bytes.",
+      "answer": "2288",
+      "accept": [
+        "2,288",
+        "2 288",
+        "2288 bytes",
+        "2,288 bytes"
+      ],
+      "explanation": "The file needs 3 blocks, or 12,288 bytes, and 12,288 − 10,000 = 2,288. This is internal fragmentation."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that linked allocation causes external fragmentation on the disk?",
+      "answer": false,
+      "explanation": "Any free block can be added to the chain, wherever it is, so no free hole is too small to use."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that reading a linked file from start to end means restarting the chain from the first block for every new block?",
+      "answer": false,
+      "explanation": "The block just read contains the pointer to the next one. That is why linked allocation suits sequential access."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "Why can it be hard to make a file bigger with contiguous allocation?",
+      "answer": "The disk blocks right after the file may already belong to another file. The system must then move the whole file to a larger hole.",
+      "explanation": "The file's blocks must stay next to each other, so it cannot simply use a free block elsewhere."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "A read-only map file has a fixed, known size and is read at random positions. Which method gives direct access without any pointers or index?",
+      "options": [
+        "Linked allocation",
+        "FAT allocation",
+        "Indexed allocation",
+        "Contiguous allocation"
+      ],
+      "answer": 3,
+      "explanation": "The address is simply start + block number, and the fixed size removes the growth problem. Indexed also gives direct access, but it needs an index block."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "A database file keeps growing and is read at random positions. Why is indexed allocation a better choice than contiguous or linked?",
+      "answer": "The index gives the address of any block directly, and new blocks can be anywhere on the disk.",
+      "explanation": "Contiguous files are hard to grow, and linked files (pointers in the blocks) must be followed from the start."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "In linked allocation with pointers inside the data blocks, what happens if the pointer in a middle block is damaged?",
+      "answer": "The system can no longer find the blocks after it, so the rest of the file is lost or wrong.",
+      "explanation": "Each block's address is stored only in the block before it."
+    }
+  ]
+}
