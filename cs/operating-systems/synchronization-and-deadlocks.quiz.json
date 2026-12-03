@@ -1,0 +1,198 @@
+{
+  "lesson": "cs/operating-systems/synchronization-and-deadlocks",
+  "title": "Synchronization and deadlocks",
+  "subject": "cs",
+  "topic": "operating-systems",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "When the result depends on the order in which threads access shared data, the program has a _____ condition.",
+      "answer": "race",
+      "accept": [
+        "race condition",
+        "a race",
+        "data race"
+      ],
+      "explanation": "The threads \"race\" to the data, and the scheduler's timing decides the result."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "x = 20. T1 does x = x + 4 and T2 does x = x − 6, without a lock. Both read 20, then T1 writes, then T2 writes. What is x?",
+      "options": [
+        "18",
+        "24",
+        "14",
+        "20"
+      ],
+      "answer": 2,
+      "explanation": "T2 computed 20 − 6 = 14 from the old value and overwrites T1's 24. The value 18 is the correct result with a lock."
+    },
+    {
+      "id": "q3",
+      "type": "fill_blank",
+      "question": "A critical-section solution must guarantee mutual exclusion, progress and _____ waiting.",
+      "answer": "bounded",
+      "accept": [
+        "bounded waiting",
+        "limited"
+      ],
+      "explanation": "There must be a limit on how many times others enter before a waiting thread, so that nobody waits forever."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "The critical section is empty, but a thread that does not want to enter still blocks one that does. Which requirement is broken?",
+      "options": [
+        "Mutual exclusion",
+        "Progress",
+        "Hold and wait",
+        "Circular wait"
+      ],
+      "answer": 1,
+      "explanation": "Only threads that want to enter may take part in the decision. Mutual exclusion is not broken, because there are never two threads inside."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "On a multicore system, a lock is held for 1 µs by a running thread. Putting a waiter to sleep and waking it costs 10 µs. Which lock is better?",
+      "options": [
+        "A spinlock, because the wait is shorter than the switches",
+        "A spinlock, because it never uses the CPU while waiting",
+        "A sleeping mutex, because sleeping is always cheaper",
+        "A sleeping mutex, because the lock is held for a short time"
+      ],
+      "answer": 0,
+      "explanation": "Spinning for about 1 µs costs less than 10 µs of switching. Saying that a spinlock never uses the CPU while waiting is wrong: spinning does use the CPU."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "question": "A counting semaphore starts at 3. The calls are wait(), wait(), signal(), wait(), and no process blocks. The final value is _____.",
+      "answer": "1",
+      "accept": [
+        "one"
+      ],
+      "explanation": "Each wait() subtracts 1 and each signal() adds 1: 3 → 2 → 1 → 2 → 1."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that several threads can be active inside the same monitor at the same time?",
+      "answer": false,
+      "explanation": "A monitor guarantees mutual exclusion by itself. Other threads may wait, but only one is active inside."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "A thread acquires a mutex, then leaves the function early without releasing it. What happens to the other threads that need it?",
+      "answer": "They wait forever, because the mutex still looks taken.",
+      "explanation": "The lock must be released on every exit path, including early returns and errors."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "Five philosophers share five forks. Each takes the left fork first, keeps it, and waits for the right one. The largest number that can sit down with no risk of deadlock is _____.",
+      "answer": "4",
+      "accept": [
+        "four"
+      ],
+      "explanation": "With four philosophers and five forks, at least one can always get two forks, eat, and give them back. With five, each can hold one fork and wait."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "Which of these is NOT one of the four conditions for a deadlock?",
+      "options": [
+        "Hold and wait",
+        "Starvation",
+        "Circular wait",
+        "Mutual exclusion"
+      ],
+      "answer": 1,
+      "explanation": "The four are mutual exclusion, hold and wait, no preemption and circular wait. Starvation is a different problem: one thread is always passed over."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "All threads must take locks in the same fixed order. Which deadlock condition does this rule break?",
+      "options": [
+        "Circular wait",
+        "Mutual exclusion",
+        "No preemption",
+        "Hold and wait"
+      ],
+      "answer": 0,
+      "explanation": "A circle would need someone to ask for a lock that comes earlier in the order. Hold and wait is tempting, but threads may still hold one lock while waiting for the next."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Banker's algorithm, one resource type, 2 units free. P1 holds 4 and needs 3 more, P2 holds 1 and needs 2 more, P3 holds 3 and needs 6 more. Which sequence is safe?",
+      "options": [
+        "P1, P2, P3",
+        "P2, P3, P1",
+        "P3, P1, P2",
+        "P2, P1, P3"
+      ],
+      "answer": 3,
+      "explanation": "P2 finishes: 2 + 1 = 3 free. P1 finishes: 3 + 4 = 7 free. P3 then needs 6, which fits. The order P2, P3, P1 fails because P3 needs 6 when only 3 are free."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "Banker's algorithm, one resource type, 2 units free. P1 holds 2 and may need 3 more. P2 holds 3 and may need 4 more. What is this state?",
+      "options": [
+        "Safe, because two units are free",
+        "Deadlocked for certain",
+        "Unsafe, because neither need can be met",
+        "Safe, because P1 needs the least"
+      ],
+      "answer": 2,
+      "explanation": "Neither 3 nor 4 fits in 2, so no process is sure to finish. It is not a certain deadlock, because a process may ask for less than its maximum or release units early."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Each resource has one instance. P1 holds R1 and waits for R2. P2 holds R2 and waits for R1. Is it true that they are deadlocked?",
+      "figure": "<svg viewBox=\"0 0 300 160\" role=\"img\" aria-label=\"R1 is held by P1, P1 asks for R2, R2 is held by P2, P2 asks for R1\"><g stroke-width=\"2.5\" fill=\"none\"><path d=\"M132 39 L78.7 65.7 M168 121 L221.4 94.3\" stroke=\"#1f9d63\"/><path d=\"M67.9 88.9 L121.3 115.6 M232.1 71.1 L178.7 44.4\" stroke=\"#e8792b\"/></g><path d=\"M68 71 L81.4 71.1 L76 60.3 z M232 89 L224.1 99.7 L218.7 88.9 z\" fill=\"#1f9d63\"/><path d=\"M132 121 L118.6 121 L124 110.2 z M168 39 L176 49.8 L181.4 39 z\" fill=\"#e8792b\"/><g fill=\"#5b7fe0\" fill-opacity=\"0.18\" stroke=\"#5b7fe0\" stroke-width=\"2\"><circle cx=\"50\" cy=\"80\" r=\"20\"/><circle cx=\"250\" cy=\"80\" r=\"20\"/></g><g fill=\"#8a94a3\" fill-opacity=\"0.18\" stroke=\"#8a94a3\" stroke-width=\"2\"><rect x=\"132\" y=\"12\" width=\"36\" height=\"36\"/><rect x=\"132\" y=\"112\" width=\"36\" height=\"36\"/></g><g font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" fill=\"currentColor\"><text x=\"50\" y=\"85\">P1</text><text x=\"250\" y=\"85\">P2</text><text x=\"150\" y=\"35\">R1</text><text x=\"150\" y=\"135\">R2</text></g><g font-family=\"system-ui,sans-serif\" font-size=\"12\" text-anchor=\"middle\" fill=\"currentColor\"><text x=\"84\" y=\"42\">holds</text><text x=\"74\" y=\"124\">asks for</text><text x=\"220\" y=\"124\">holds</text><text x=\"226\" y=\"42\">asks for</text></g></svg>",
+      "answer": true,
+      "explanation": "The resource-allocation graph has a cycle. With one instance of each resource, a cycle always means deadlock."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that a cycle in a resource-allocation graph always means deadlock, even when resources have several instances?",
+      "answer": false,
+      "explanation": "A process outside the cycle may release another instance and free the others. With several instances, a cycle only means that deadlock is possible."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "After detecting a deadlock, how can the operating system recover?",
+      "answer": "It can end one or more of the deadlocked processes, or take resources away from some of them.",
+      "explanation": "Either action breaks the circle of waiting, so the others can continue."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Two threads keep releasing their locks and retrying at the same moment, so neither progresses. What is this called, and why is it not a deadlock?",
+      "answer": "It is a livelock. The threads are active and keep changing state, while deadlocked threads are blocked.",
+      "explanation": "Random delays before retrying usually fix it."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "question": "A thread never gets a lock because other threads always pass before it, while they keep making progress. This problem is called _____.",
+      "answer": "starvation",
+      "accept": [
+        "starving",
+        "thread starvation"
+      ],
+      "explanation": "The system as a whole advances, but one thread is always passed over. A fair first-come queue fixes it."
+    }
+  ]
+}

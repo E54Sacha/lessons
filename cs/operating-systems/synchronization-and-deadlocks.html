@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Synchronization and deadlocks · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="synchronization-and-deadlocks.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">🔒</span>Synchronization and deadlocks</h1>
+    <p class="lede">How threads share data safely with locks, and how to stop them from waiting for each other forever.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Threads can be interrupted at almost any moment. If two of them change the same data at once, the result can be wrong. <strong>Synchronization</strong> makes them take turns, usually with a lock. But locks bring a new danger: threads that wait for each other forever, a <strong>deadlock</strong>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A lock is the key to a single bathroom: one person at a time. A deadlock is two people who each hold one key and wait for the other's key.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-key"></i><span class="tag">Entry</span>Take the lock</div>
+        <div class="arrow"></div>
+        <div class="node c-orange"><i class="fa-solid fa-pen"></i><span class="tag">Critical section</span>Use shared data</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-lock-open"></i><span class="tag">Exit</span>Release the lock</div>
+      </div>
+      <figcaption>Every thread follows the same three steps around the shared data.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Race condition</dt><dd>The result depends on the order in which threads touch shared data.</dd></div>
+      <div><dt>Critical section</dt><dd>The code that uses the shared data.</dd></div>
+      <div><dt>Mutex</dt><dd>A lock with <code>acquire()</code> and <code>release()</code>. Only one thread holds it.</dd></div>
+      <div><dt>Semaphore</dt><dd>A counter with <code>wait()</code> and <code>signal()</code>, for n identical resources.</dd></div>
+      <div><dt>Deadlock</dt><dd>A group of threads where each waits for another one in the group, forever.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Three requirements.</strong> <em>Mutual exclusion</em>: one thread inside at a time. <em>Progress</em>: if nobody is inside, the threads that want to enter decide who goes next, without endless delay. <em>Bounded waiting</em>: there is a limit on how often others pass before you.</li>
+      <li><strong>Spin or sleep.</strong> A <em>spinlock</em> loops until the lock is free: good for very short holds on several cores. A <em>sleeping mutex</em> blocks the thread: good for long holds. Rule of thumb: spin if the hold is shorter than two context switches.</li>
+      <li><strong>Semaphore.</strong> <code>wait()</code> takes one unit, or blocks at 0. <code>signal()</code> gives one back, or wakes a waiter. Starting at 1, it can protect a critical section like a mutex.</li>
+      <li><strong>Monitor.</strong> A module that locks itself: only one thread is active inside. <em>Condition variables</em> let a thread wait inside; it frees the monitor while it waits.</li>
+      <li><strong>Release on every exit path.</strong> An early <code>return</code>, a <code>break</code> or an error must also release the lock. Otherwise the others wait forever.</li>
+    </ol>
+    <h3>The four deadlock conditions</h3>
+    <p>All four must hold at the same time. <strong>Prevention</strong> breaks one of them by design.</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-lock"></i><div><strong>Mutual exclusion</strong><span>Only one can use it. Break it: share what is read-only.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-hand"></i><div><strong>Hold and wait</strong><span>Keep one, ask for another. Break it: ask for all at once.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-ban"></i><div><strong>No preemption</strong><span>Nobody can take it away. Break it: give up what you hold if you must wait.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-rotate"></i><div><strong>Circular wait</strong><span>A circle of waiting. Break it: take locks in one fixed order.</span></div></div>
+      </div>
+      <figcaption>Remove any one layer and deadlock becomes impossible.</figcaption>
+    </figure>
+    <p><strong>Avoidance</strong> checks each request and refuses risky ones (the banker's algorithm). <strong>Detection</strong> lets deadlocks happen, finds them, then recovers: end a process or take a resource back.</p>
+    <h3>Resource-allocation graph</h3>
+    <figure class="illus">
+      <svg viewBox="0 0 300 160" style="width:100%;max-width:400px" role="img" aria-label="R1 is held by P1, P1 asks for R2, R2 is held by P2, P2 asks for R1"><g stroke-width="2.5" fill="none"><path d="M132 39 L78.7 65.7 M168 121 L221.4 94.3" stroke="#1f9d63"/><path d="M67.9 88.9 L121.3 115.6 M232.1 71.1 L178.7 44.4" stroke="#e8792b"/></g><path d="M68 71 L81.4 71.1 L76 60.3 z M232 89 L224.1 99.7 L218.7 88.9 z" fill="#1f9d63"/><path d="M132 121 L118.6 121 L124 110.2 z M168 39 L176 49.8 L181.4 39 z" fill="#e8792b"/><g fill="#5b7fe0" fill-opacity="0.18" stroke="#5b7fe0" stroke-width="2"><circle cx="50" cy="80" r="20"/><circle cx="250" cy="80" r="20"/></g><g fill="#8a94a3" fill-opacity="0.18" stroke="#8a94a3" stroke-width="2"><rect x="132" y="12" width="36" height="36"/><rect x="132" y="112" width="36" height="36"/></g><g font-family="system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor"><text x="50" y="85">P1</text><text x="250" y="85">P2</text><text x="150" y="35">R1</text><text x="150" y="135">R2</text></g><g font-family="system-ui,sans-serif" font-size="12" text-anchor="middle" fill="currentColor"><text x="84" y="42">holds</text><text x="74" y="124">asks for</text><text x="220" y="124">holds</text><text x="226" y="42">asks for</text></g></svg>
+      <figcaption>Resource → process: held. Process → resource: requested. No cycle: no deadlock. A cycle: deadlock if each resource has one instance, only <em>possible</em> deadlock if there are several.</figcaption>
+    </figure>
+    <h3>Dining philosophers</h3>
+    <p>Five philosophers share five forks, and each needs two to eat. If all take their left fork first, all wait for the right one: deadlock. Possible fixes: seat at most four, let one of them start with the other fork, or take both forks only if both are free.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 300 225" style="width:100%;max-width:340px" role="img" aria-label="Five philosophers around a table with one fork between each pair">
+        <circle class="svg-box" cx="150" cy="120" r="67"/>
+        <path d="M176.5 83.6 L188.2 67.4 M192.8 133.9 L211.8 140.1 M150 165 L150 185 M107.2 133.9 L88.2 140.1 M123.5 83.6 L111.8 67.4" stroke="#e8792b" stroke-width="5" stroke-linecap="round"/>
+        <g class="svg-accent"><circle cx="150" cy="30" r="18"/><circle cx="235.6" cy="92.2" r="18"/><circle cx="202.9" cy="192.8" r="18"/><circle cx="97.1" cy="192.8" r="18"/><circle cx="64.4" cy="92.2" r="18"/></g>
+        <g class="svg-text" text-anchor="middle"><text x="150" y="36">1</text><text x="235.6" y="98">2</text><text x="202.9" y="198">3</text><text x="97.1" y="198">4</text><text x="64.4" y="98">5</text><text x="150" y="126">5 forks</text></g>
+      </svg>
+      <figcaption>Each fork (orange) is shared by two neighbours.</figcaption>
+    </figure>
+    <h3>Three ways to be stuck</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-red"><i class="fa-solid fa-lock"></i><div><strong>Deadlock</strong><span>All blocked, waiting for each other.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-rotate"></i><div><strong>Livelock</strong><span>All active and reacting, but no progress. Fix: random delays.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-hourglass-half"></i><div><strong>Starvation</strong><span>Others progress, one is always passed over. Fix: fair queues or aging.</span></div></div>
+      </div>
+      <figcaption>Livelock: two people in a corridor keep stepping to the same side.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>1. A race condition</h3>
+    <p>A shop has <code>stock = 10</code>. T1 adds 5, T2 removes 3. The right answer is 12. But each update is really read, compute, write.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Step</th><th>T1</th><th>T2</th><th>stock</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>reads 10</td><td></td><td>10</td></tr>
+          <tr><td>2</td><td></td><td>reads 10</td><td>10</td></tr>
+          <tr><td>3</td><td>computes 15, writes</td><td></td><td>15</td></tr>
+          <tr><td>4</td><td></td><td>computes 7, writes</td><td><strong>7</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>T1's update is lost. If T1 wrote last, the result would be 15. A lock around the whole read-compute-write gives 12 every time.</p>
+
+    <h3>2. The lock, released on every path</h3>
+<pre><code>lock = threading.Lock()
+
+def sell_one():
+    global stock
+    lock.acquire()
+    if stock == 0:
+        lock.release()      <span class="comment"># early exit: release here too</span>
+        return False
+    stock = stock - 1
+    lock.release()          <span class="comment"># normal exit</span>
+    return True</code></pre>
+    <aside class="callout tip">
+      <strong>✅ Safer in Python</strong>
+      <p>Write <code>with lock:</code> around the critical section. It releases the lock on every exit, even after an error.</p>
+    </aside>
+
+    <h3>3. A semaphore trace</h3>
+    <p>Two printers, so S starts at 2. Here S never goes below 0, and blocked processes wait in a queue.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Call</th><th>S after</th><th>Effect</th></tr></thead>
+        <tbody>
+          <tr><td>P1 wait()</td><td>1</td><td>P1 prints</td></tr>
+          <tr><td>P2 wait()</td><td>0</td><td>P2 prints</td></tr>
+          <tr><td>P3 wait()</td><td>0</td><td>P3 blocks</td></tr>
+          <tr><td>P1 signal()</td><td>0</td><td>P3 wakes and takes the unit</td></tr>
+          <tr><td>P2 signal()</td><td>1</td><td>nobody is waiting</td></tr>
+          <tr><td>P3 signal()</td><td>2</td><td>both printers are free</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Some books let S go negative: −1 then means one process is waiting. Say which version you use.</p>
+
+    <h3>4. The banker's algorithm</h3>
+    <p>There are 10 units of X and 6 of Y. Each process declares its maximum. Need = Max − Allocation.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Process</th><th>Allocation (X, Y)</th><th>Max (X, Y)</th><th>Need (X, Y)</th></tr></thead>
+        <tbody>
+          <tr><td>P1</td><td>3, 1</td><td>7, 4</td><td><strong>4, 3</strong></td></tr>
+          <tr><td>P2</td><td>2, 1</td><td>4, 2</td><td><strong>2, 1</strong></td></tr>
+          <tr><td>P3</td><td>3, 2</td><td>8, 5</td><td><strong>5, 3</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Allocated in total: (8, 4). Available: (10, 6) − (8, 4) = <strong>(2, 2)</strong>. Now find a process whose need fits, let it finish, and take back its allocation.</p>
+    <ul>
+      <li>P2 needs (2, 1): it fits. Available = (2, 2) + (2, 1) = (4, 3).</li>
+      <li>P1 needs (4, 3): it fits. Available = (4, 3) + (3, 1) = (7, 4).</li>
+      <li>P3 needs (5, 3): it fits. Available = (7, 4) + (3, 2) = (10, 6).</li>
+    </ul>
+    <p>Everyone can finish, so the state is <strong>safe</strong>, with the sequence P2, P1, P3.</p>
+    <p><strong>Now P1 asks for (1, 0).</strong> Pretend to grant it: Available = (1, 2) and P1's need = (3, 3). P1 needs 3 X, P2 needs 2, P3 needs 5, but only 1 is free. Nobody is sure to finish: <strong>unsafe</strong>. So P1 must wait, even though a unit is free.</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Unsafe does not mean deadlocked. It means the OS can no longer <em>guarantee</em> that deadlock will be avoided.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Shared data stays correct, whatever the scheduler does.</li>
+        <li>Semaphores also control how many threads use a resource.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Waiting costs time, so keep critical sections short.</li>
+        <li>The banker's algorithm needs every maximum in advance, which is rare in practice.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Atomic operations:</strong> the processor does a small read-change-write as one step that cannot be split.</div>
+      <div><strong>Message passing:</strong> threads send data to each other instead of sharing it.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">When the result depends on the order in which threads access shared data, the program has a _____ condition.</p>
+        <details><summary>Answer</summary><p><strong>Race.</strong> The threads "race" to the data, and the scheduler's timing decides the result.</p></details></li>
+      <li><p class="q">x = 20. T1 does x = x + 4 and T2 does x = x − 6, without a lock. Both read 20, then T1 writes, then T2 writes. What is x?</p>
+        <ol class="options"><li>18</li><li>24</li><li>14</li><li>20</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> T2 computed 20 − 6 = 14 from the old value and overwrites T1's 24. The value 18 is the correct result with a lock.</p></details></li>
+      <li><p class="q">A critical-section solution must guarantee mutual exclusion, progress and _____ waiting.</p>
+        <details><summary>Answer</summary><p><strong>Bounded.</strong> There must be a limit on how many times others enter before a waiting thread, so that nobody waits forever.</p></details></li>
+      <li><p class="q">The critical section is empty, but a thread that does not want to enter still blocks one that does. Which requirement is broken?</p>
+        <ol class="options"><li>Mutual exclusion</li><li>Progress</li><li>Hold and wait</li><li>Circular wait</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Only threads that want to enter may take part in the decision. Mutual exclusion is not broken, because there are never two threads inside.</p></details></li>
+      <li><p class="q">On a multicore system, a lock is held for 1 µs by a running thread. Putting a waiter to sleep and waking it costs 10 µs. Which lock is better?</p>
+        <ol class="options"><li>A spinlock, because the wait is shorter than the switches</li><li>A spinlock, because it never uses the CPU while waiting</li><li>A sleeping mutex, because sleeping is always cheaper</li><li>A sleeping mutex, because the lock is held for a short time</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Spinning for about 1 µs costs less than 10 µs of switching. Saying that a spinlock never uses the CPU while waiting is wrong: spinning does use the CPU.</p></details></li>
+      <li><p class="q">A counting semaphore starts at 3. The calls are wait(), wait(), signal(), wait(), and no process blocks. The final value is _____.</p>
+        <details><summary>Answer</summary><p><strong>1.</strong> Each wait() subtracts 1 and each signal() adds 1: 3 → 2 → 1 → 2 → 1.</p></details></li>
+      <li><p class="q">Is it true that several threads can be active inside the same monitor at the same time?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A monitor guarantees mutual exclusion by itself. Other threads may wait, but only one is active inside.</p></details></li>
+      <li><p class="q">A thread acquires a mutex, then leaves the function early without releasing it. What happens to the other threads that need it?</p>
+        <details><summary>Answer</summary><p>They wait forever, because the mutex still looks taken. The lock must be released on every exit path, including early returns and errors.</p></details></li>
+      <li><p class="q">Five philosophers share five forks. Each takes the left fork first, keeps it, and waits for the right one. The largest number that can sit down with no risk of deadlock is _____.</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> With four philosophers and five forks, at least one can always get two forks, eat, and give them back. With five, each can hold one fork and wait.</p></details></li>
+      <li><p class="q">Which of these is NOT one of the four conditions for a deadlock?</p>
+        <ol class="options"><li>Hold and wait</li><li>Starvation</li><li>Circular wait</li><li>Mutual exclusion</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The four are mutual exclusion, hold and wait, no preemption and circular wait. Starvation is a different problem: one thread is always passed over.</p></details></li>
+      <li><p class="q">All threads must take locks in the same fixed order. Which deadlock condition does this rule break?</p>
+        <ol class="options"><li>Circular wait</li><li>Mutual exclusion</li><li>No preemption</li><li>Hold and wait</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> A circle would need someone to ask for a lock that comes earlier in the order. Hold and wait is tempting, but threads may still hold one lock while waiting for the next.</p></details></li>
+      <li><p class="q">Banker's algorithm, one resource type, 2 units free. P1 holds 4 and needs 3 more, P2 holds 1 and needs 2 more, P3 holds 3 and needs 6 more. Which sequence is safe?</p>
+        <ol class="options"><li>P1, P2, P3</li><li>P2, P3, P1</li><li>P3, P1, P2</li><li>P2, P1, P3</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> P2 finishes: 2 + 1 = 3 free. P1 finishes: 3 + 4 = 7 free. P3 then needs 6, which fits. The order P2, P3, P1 fails because P3 needs 6 when only 3 are free.</p></details></li>
+      <li><p class="q">Banker's algorithm, one resource type, 2 units free. P1 holds 2 and may need 3 more. P2 holds 3 and may need 4 more. What is this state?</p>
+        <ol class="options"><li>Safe, because two units are free</li><li>Deadlocked for certain</li><li>Unsafe, because neither need can be met</li><li>Safe, because P1 needs the least</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Neither 3 nor 4 fits in 2, so no process is sure to finish. It is not a certain deadlock, because a process may ask for less than its maximum or release units early.</p></details></li>
+      <li><p class="q">Each resource has one instance. P1 holds R1 and waits for R2. P2 holds R2 and waits for R1. Is it true that they are deadlocked?</p>
+        <div class="q-figure"><svg viewBox="0 0 300 160" role="img" aria-label="R1 is held by P1, P1 asks for R2, R2 is held by P2, P2 asks for R1"><g stroke-width="2.5" fill="none"><path d="M132 39 L78.7 65.7 M168 121 L221.4 94.3" stroke="#1f9d63"/><path d="M67.9 88.9 L121.3 115.6 M232.1 71.1 L178.7 44.4" stroke="#e8792b"/></g><path d="M68 71 L81.4 71.1 L76 60.3 z M232 89 L224.1 99.7 L218.7 88.9 z" fill="#1f9d63"/><path d="M132 121 L118.6 121 L124 110.2 z M168 39 L176 49.8 L181.4 39 z" fill="#e8792b"/><g fill="#5b7fe0" fill-opacity="0.18" stroke="#5b7fe0" stroke-width="2"><circle cx="50" cy="80" r="20"/><circle cx="250" cy="80" r="20"/></g><g fill="#8a94a3" fill-opacity="0.18" stroke="#8a94a3" stroke-width="2"><rect x="132" y="12" width="36" height="36"/><rect x="132" y="112" width="36" height="36"/></g><g font-family="system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor"><text x="50" y="85">P1</text><text x="250" y="85">P2</text><text x="150" y="35">R1</text><text x="150" y="135">R2</text></g><g font-family="system-ui,sans-serif" font-size="12" text-anchor="middle" fill="currentColor"><text x="84" y="42">holds</text><text x="74" y="124">asks for</text><text x="220" y="124">holds</text><text x="226" y="42">asks for</text></g></svg></div>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The resource-allocation graph has a cycle. With one instance of each resource, a cycle always means deadlock.</p></details></li>
+      <li><p class="q">Is it true that a cycle in a resource-allocation graph always means deadlock, even when resources have several instances?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A process outside the cycle may release another instance and free the others. With several instances, a cycle only means that deadlock is possible.</p></details></li>
+      <li><p class="q">After detecting a deadlock, how can the operating system recover?</p>
+        <details><summary>Answer</summary><p>It can end one or more of the deadlocked processes, or take resources away from some of them. Either action breaks the circle of waiting, so the others can continue.</p></details></li>
+      <li><p class="q">Two threads keep releasing their locks and retrying at the same moment, so neither progresses. What is this called, and why is it not a deadlock?</p>
+        <details><summary>Answer</summary><p>It is a livelock. The threads are active and keep changing state, while deadlocked threads are blocked. Random delays before retrying usually fix it.</p></details></li>
+      <li><p class="q">A thread never gets a lock because other threads always pass before it, while they keep making progress. This problem is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Starvation.</strong> The system as a whole advances, but one thread is always passed over. A fair first-come queue fixes it.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>The producer-consumer and readers-writers problems</li>
+      <li>Priority inversion, when a low-priority thread holds a lock a high-priority one needs</li>
+      <li>How hardware builds locks: test-and-set and compare-and-swap</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="synchronization-and-deadlocks.quiz.json">synchronization-and-deadlocks.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

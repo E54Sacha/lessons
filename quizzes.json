@@ -310,6 +310,16 @@
       "page": "cs/operating-systems/processes-fork-pipes-and-threads.html"
     },
     {
+      "id": "cs/operating-systems/synchronization-and-deadlocks",
+      "title": "Synchronization and deadlocks",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/synchronization-and-deadlocks.quiz.json",
+      "page": "cs/operating-systems/synchronization-and-deadlocks.html"
+    },
+    {
       "id": "cs/security/password-hashing-and-session-tokens",
       "title": "Password hashing and session tokens",
       "subject": "cs",
