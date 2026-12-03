@@ -1,0 +1,149 @@
+{
+  "lesson": "cs/computer-architecture/binary-twos-complement-and-endianness",
+  "title": "Binary, two's complement, flags and endianness",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "question": "What is the binary number 1011 0110 in hexadecimal?",
+      "options": ["0x6B", "0xB6", "0xD6", "0xA6"],
+      "answer": 1,
+      "explanation": "Convert each group of 4 bits: 1011 = 11 = B and 0110 = 6. A is the mistake of swapping the two groups."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "One hexadecimal digit stands for exactly _____ bits.",
+      "answer": "4",
+      "accept": ["four", "4 bits"],
+      "explanation": "4 bits give 2⁴ = 16 combinations, one for each digit from 0 to F."
+    },
+    {
+      "id": "q3",
+      "type": "fill_blank",
+      "question": "The unsigned hexadecimal number 0x2F is _____ in decimal.",
+      "answer": "47",
+      "accept": ["forty-seven", "forty seven"],
+      "explanation": "The digit 2 is worth 2 × 16 = 32 and F is worth 15, so 32 + 15 = 47."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "How is −20 written in 8-bit two's complement?",
+      "options": ["1001 0100", "1110 1011", "1110 1100", "0001 0100"],
+      "answer": 2,
+      "explanation": "20 is 0001 0100. Inverting gives 1110 1011, and adding 1 gives 1110 1100. B is the mistake of forgetting to add 1."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "Read as 8-bit two's complement, 1111 0011 is _____ in decimal.",
+      "answer": "−13",
+      "accept": ["-13", "- 13", "minus 13", "minus thirteen"],
+      "explanation": "Invert to get 0000 1100, then add 1 to get 0000 1101 = 13. The leftmost bit is 1, so the number is −13."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "Which numbers can a 6-bit two's complement integer hold?",
+      "options": ["−31 to 31", "−32 to 32", "0 to 63", "−32 to 31"],
+      "answer": 3,
+      "explanation": "The range is −2⁵ to 2⁵ − 1. B is tempting, but zero uses one of the 64 patterns, so the positive side stops at 31."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that the same 8 bits can mean 200 when unsigned and −56 in two's complement?",
+      "answer": true,
+      "explanation": "On 8 bits, when the leftmost bit is 1, the signed value is the unsigned value minus 256. Here 200 − 256 = −56."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Why do computers use two's complement instead of just a sign bit followed by the magnitude?",
+      "answer": "The same adder circuit works for signed and unsigned numbers, and there is only one zero.",
+      "explanation": "With sign and magnitude, +0 and −0 both exist and additions need special cases."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "In ASCII, 'A' has code 65 in decimal. What is the decimal code of 'F'?",
+      "options": ["70", "71", "102", "69"],
+      "answer": 0,
+      "explanation": "F is 5 letters after A, so 65 + 5 = 70. B comes from adding 6, the position of F in the alphabet. C is the code of lowercase 'f'."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that the ASCII character '7' is stored as the number 7?",
+      "answer": false,
+      "explanation": "Digit characters start at '0' = 48, so '7' is stored as 48 + 7 = 55. Programs subtract 48 to get the numeric value."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "On a 32-bit ARM processor, ADDS computes 0x70000000 + 0x20000000. What are the flags N, Z, C, V, in that order?",
+      "options": ["1, 0, 0, 0", "1, 0, 0, 1", "0, 0, 1, 1", "1, 0, 1, 0"],
+      "answer": 1,
+      "explanation": "The result is 0x90000000. Its top bit is 1, so N = 1. No carry leaves bit 31, so C = 0. Two positives gave a negative, so V = 1. A forgets this signed overflow."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "On a 32-bit ARM processor, SUBS computes 15 − 6. The C flag becomes _____ (0 or 1).",
+      "answer": "1",
+      "accept": ["one", "C = 1", "C=1"],
+      "explanation": "On ARM, C = 1 after a subtraction means no borrow. 15 is bigger than 6, so no borrow is needed."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "On a 32-bit ARM processor, SUBS computes 5 − 12. What are the flags N, Z, C and V, and why?",
+      "answer": "N = 1, Z = 0, C = 0, V = 0. The result is −7 (0xFFFFFFF9): it is negative and not zero.",
+      "explanation": "A borrow was needed, so C = 0 on ARM. −7 fits in 32 signed bits, so V = 0."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "On ARM, is it true that V is the flag that shows an unsigned addition did not fit?",
+      "answer": false,
+      "explanation": "The carry flag C shows that for unsigned numbers. V reports an overflow for signed numbers."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "On a 32-bit ARM processor, ADDS computes 0x80000000 + 0x80000000. What are the flags N, Z, C, V, in that order?",
+      "options": ["0, 1, 0, 0", "0, 1, 1, 0", "0, 1, 1, 1", "1, 0, 1, 1"],
+      "answer": 2,
+      "explanation": "The 32-bit result is 0, so N = 0 and Z = 1. A carry leaves bit 31, so C = 1. Two negatives gave a non-negative result, so V = 1. B forgets the signed overflow."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "A little-endian machine stores the 32-bit value 0x1D2C3B4A at address 0x400. Which byte is at address 0x401?",
+      "figure": "<svg viewBox=\"0 0 320 100\" role=\"img\" aria-label=\"Four memory cells at addresses 0x400 to 0x403, with a question mark in the cell 0x401\"><g fill=\"#5b7fe0\" fill-opacity=\"0.15\" stroke=\"#5b7fe0\" stroke-width=\"2\"><rect x=\"10\" y=\"15\" width=\"75\" height=\"45\"/><rect x=\"85\" y=\"15\" width=\"75\" height=\"45\"/><rect x=\"160\" y=\"15\" width=\"75\" height=\"45\"/><rect x=\"235\" y=\"15\" width=\"75\" height=\"45\"/></g><text x=\"122\" y=\"45\" font-family=\"system-ui,sans-serif\" font-size=\"22\" font-weight=\"700\" text-anchor=\"middle\" fill=\"#e8792b\">?</text><g font-family=\"system-ui,sans-serif\" font-size=\"13\" text-anchor=\"middle\" fill=\"currentColor\"><text x=\"47\" y=\"82\">0x400</text><text x=\"122\" y=\"82\">0x401</text><text x=\"197\" y=\"82\">0x402</text><text x=\"272\" y=\"82\">0x403</text></g></svg>",
+      "options": ["0x2C", "0x1D", "0x4A", "0x3B"],
+      "answer": 3,
+      "explanation": "Little endian starts with the least significant byte, so memory holds 4A, 3B, 2C, 1D. A is the big-endian answer."
+    },
+    {
+      "id": "q17",
+      "type": "fill_blank",
+      "question": "A big-endian machine stores the 32-bit value 0x8B1F60E4 at address 0x500. The byte at address 0x502 is 0x_____.",
+      "answer": "60",
+      "accept": ["0x60", "60h"],
+      "explanation": "Big endian keeps the written order: 8B at 0x500, 1F at 0x501, 60 at 0x502 and E4 at 0x503."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Four bytes in memory, from the lowest address, are 05, 01, 00, 00 (hex). Which 32-bit hex value does a little-endian machine read, and which does a big-endian machine read?",
+      "answer": "Little endian reads 0x00000105 (261 in decimal). Big endian reads 0x05010000.",
+      "explanation": "Little endian treats the first byte as the least significant, and big endian treats it as the most significant. This is why machines must agree on a byte order."
+    }
+  ]
+}

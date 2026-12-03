@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Binary, two's complement, flags and endianness · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="binary-twos-complement-and-endianness.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">🔢</span>Binary, two's complement, flags and endianness</h1>
+    <p class="lede">How a computer writes numbers and letters as bits, checks its sums, and orders bytes in memory.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Memory holds only bits (0 or 1). Their meaning comes from the <strong>rule</strong> we use to read them. The same byte can be a positive number, a negative number or a letter. After a calculation, the CPU can also set small warning bits called <strong>flags</strong>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>The word "pain" means suffering in English and bread in French. The letters are the same, but the reading rule changes the meaning.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-microchip"></i><span class="tag">Same 8 bits</span>1101 1010</div>
+        <div class="arrow"></div>
+      </div>
+      <div class="stats">
+        <div class="stat c-purple"><div class="value">0xDA</div><div class="label">in hexadecimal</div></div>
+        <div class="stat c-green"><div class="value">218</div><div class="label">if unsigned</div></div>
+        <div class="stat c-orange"><div class="value">−38</div><div class="label">if two's complement</div></div>
+      </div>
+      <figcaption>One pattern, several readings.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Hexadecimal</dt><dd>Base 16: digits 0 to 9, then A = 10 to F = 15; "0x" marks a hex number.</dd></div>
+      <div><dt>Two's complement</dt><dd>The usual way to store signed integers (positive or negative).</dd></div>
+      <div><dt>ASCII</dt><dd>A table that gives each basic character a number from 0 to 127.</dd></div>
+      <div><dt>NZCV flags</dt><dd>Four status bits in an ARM processor: negative, zero, carry, overflow.</dd></div>
+      <div><dt>Endianness</dt><dd>The order in which the bytes of one value are stored in memory.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Binary and hex.</strong> Binary columns are worth 1, 2, 4, 8, 16... One hex digit is exactly 4 bits. So 0xDA is 1101 1010.</li>
+      <li><strong>Negative numbers.</strong> Write the positive number on n bits, invert every bit, then add 1. The leftmost bit is 1 for a negative number.</li>
+      <li><strong>Range.</strong> On n bits, signed numbers go from \( -2^{n-1} \) to \( 2^{n-1}-1 \). On 8 bits: −128 to 127. Unsigned: 0 to 255.</li>
+      <li><strong>ASCII.</strong> Codes 0 to 31 and 127 are control codes. '0' = 48, 'A' = 65, 'a' = 97. Letters follow in order, so 'C' = 67.</li>
+      <li><strong>Flags.</strong> On ARM, ADDS and SUBS calculate and update NZCV. Plain ADD and SUB do not.</li>
+      <li><strong>Endianness.</strong> A 32-bit value takes 4 addresses. Choose which byte goes first.</li>
+    </ol>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-minus"></i><div><strong>N · Negative</strong><span>The leftmost bit of the result is 1.</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-circle"></i><div><strong>Z · Zero</strong><span>All the bits of the result are 0.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-arrow-up"></i><div><strong>C · Carry</strong><span>Add: a carry leaves the top bit. Subtract: 1 means NO borrow.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>V · Overflow</strong><span>The true signed result does not fit.</span></div></div>
+      </div>
+      <figcaption>The four ARM flags. C is about unsigned numbers, V about signed numbers.</figcaption>
+    </figure>
+    <p><strong>V on an addition:</strong> two numbers of the same sign give a result of the other sign. <strong>V on a − b:</strong> a and b have different signs, and the result's sign differs from a's.</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>After an ARM subtraction, C = 1 means <strong>no borrow</strong> (a ≥ b, unsigned). ARM computes a + NOT b + 1 and keeps the carry. On x86, it is the opposite: the carry flag is 1 when there <em>is</em> a borrow.</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">big endian</span><p>The <strong>most</strong> significant byte is at the lowest address. Used by network protocols.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-orange"><span class="chip c-orange">little endian</span><p>The <strong>least</strong> significant byte is at the lowest address. Used by x86.</p></div>
+      </div>
+      <figcaption>The "most significant" byte is the leftmost one when we write the number.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+
+    <h3>Step 1: write −38 on 8 bits</h3>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Action</th><th>Bits</th></tr></thead>
+        <tbody>
+          <tr><td>38 = 32 + 4 + 2</td><td>0010 0110</td></tr>
+          <tr><td>Invert every bit</td><td>1101 1001</td></tr>
+          <tr><td>Add 1</td><td><strong>1101 1010</strong> = 0xDA</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>To check, give the leftmost column a negative weight:</p>
+    <div class="math">$$-128 + 64 + 16 + 8 + 2 = -38$$</div>
+
+    <h3>Step 2: find the flags (ARM, 32 bits)</h3>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Operation</th><th>32-bit result</th><th>N</th><th>Z</th><th>C</th><th>V</th></tr></thead>
+        <tbody>
+          <tr><td>ADDS: −6 + 10</td><td>0x00000004</td><td>0</td><td>0</td><td><strong>1</strong></td><td>0</td></tr>
+          <tr><td>ADDS: 0x7FFFFFF0 + 0x20</td><td>0x80000010</td><td><strong>1</strong></td><td>0</td><td>0</td><td><strong>1</strong></td></tr>
+          <tr><td>SUBS: 9 − 4</td><td>0x00000005</td><td>0</td><td>0</td><td><strong>1</strong></td><td>0</td></tr>
+          <tr><td>SUBS: 4 − 9</td><td>0xFFFFFFFB</td><td><strong>1</strong></td><td>0</td><td>0</td><td>0</td></tr>
+          <tr><td>SUBS: 7 − 7</td><td>0x00000000</td><td>0</td><td><strong>1</strong></td><td><strong>1</strong></td><td>0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>−6 + 10:</strong> 0xFFFFFFFA + 0x0000000A = 0x1 00000004. The extra 1 does not fit, so C = 1. But 4 is the correct signed answer, so V = 0.</li>
+      <li><strong>0x7FFFFFF0 + 0x20:</strong> two positives give a "negative" result, so V = 1. No carry leaves bit 31, so C = 0.</li>
+      <li><strong>9 − 4:</strong> 9 ≥ 4, so there is no borrow and C = 1.</li>
+      <li><strong>4 − 9:</strong> a borrow is needed, so C = 0. The result −5 is negative and fits: N = 1, V = 0.</li>
+      <li><strong>7 − 7:</strong> the result is zero, so Z = 1. No borrow, so C = 1.</li>
+    </ul>
+
+    <h3>Step 3: store 0x3C91E07B at address 0x2000</h3>
+    <p>Split it into bytes, most significant first: 3C, 91, E0, 7B.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Address</th><th>Big endian</th><th>Little endian</th></tr></thead>
+        <tbody>
+          <tr><td>0x2000</td><td><strong>3C</strong></td><td><strong>7B</strong></td></tr>
+          <tr><td>0x2001</td><td>91</td><td>E0</td></tr>
+          <tr><td>0x2002</td><td>E0</td><td>91</td></tr>
+          <tr><td>0x2003</td><td>7B</td><td>3C</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Only the order of the <strong>bytes</strong> changes. The two hex digits inside a byte never swap: 7B does not become B7.</p>
+    <aside class="callout tip">
+      <strong>✅ What about text?</strong>
+      <p>An ASCII character is one byte, so endianness does not reorder a string. "Hi!" is 48, 69, 21 (hex) on both kinds of machine.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>With two's complement, the same adder circuit works for signed and unsigned numbers, and there is only one zero.</li>
+        <li>Flags let a program compare numbers and branch, or detect a wrong result.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>The range is fixed: a result that is too big wraps around.</li>
+        <li>Machines with different byte orders must convert the data they exchange.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Sign and magnitude:</strong> one bit for the sign, the rest for the size; it has two zeros (+0 and −0).</div>
+      <div><strong>One's complement:</strong> only invert the bits; it also has two zeros.</div>
+      <div><strong>Unicode (UTF-8):</strong> covers the world's writing systems and keeps the ASCII codes for the first 128 characters.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">What is the binary number 1011 0110 in hexadecimal?</p>
+        <ol class="options"><li>0x6B</li><li>0xB6</li><li>0xD6</li><li>0xA6</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Convert each group of 4 bits: 1011 = 11 = B and 0110 = 6. A is the mistake of swapping the two groups.</p></details></li>
+      <li><p class="q">One hexadecimal digit stands for exactly _____ bits.</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> 4 bits give 2⁴ = 16 combinations, one for each digit from 0 to F.</p></details></li>
+      <li><p class="q">The unsigned hexadecimal number 0x2F is _____ in decimal.</p>
+        <details><summary>Answer</summary><p><strong>47.</strong> The digit 2 is worth 2 × 16 = 32 and F is worth 15, so 32 + 15 = 47.</p></details></li>
+      <li><p class="q">How is −20 written in 8-bit two's complement?</p>
+        <ol class="options"><li>1001 0100</li><li>1110 1011</li><li>1110 1100</li><li>0001 0100</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 20 is 0001 0100. Inverting gives 1110 1011, and adding 1 gives 1110 1100. B is the mistake of forgetting to add 1.</p></details></li>
+      <li><p class="q">Read as 8-bit two's complement, 1111 0011 is _____ in decimal.</p>
+        <details><summary>Answer</summary><p><strong>−13.</strong> Invert to get 0000 1100, then add 1 to get 0000 1101 = 13. The leftmost bit is 1, so the number is −13.</p></details></li>
+      <li><p class="q">Which numbers can a 6-bit two's complement integer hold?</p>
+        <ol class="options"><li>−31 to 31</li><li>−32 to 32</li><li>0 to 63</li><li>−32 to 31</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The range is −2⁵ to 2⁵ − 1. B is tempting, but zero uses one of the 64 patterns, so the positive side stops at 31.</p></details></li>
+      <li><p class="q">Is it true that the same 8 bits can mean 200 when unsigned and −56 in two's complement?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> On 8 bits, when the leftmost bit is 1, the signed value is the unsigned value minus 256. Here 200 − 256 = −56.</p></details></li>
+      <li><p class="q">Why do computers use two's complement instead of just a sign bit followed by the magnitude?</p>
+        <details><summary>Answer</summary><p>The same adder circuit works for signed and unsigned numbers, and there is only one zero. With sign and magnitude, +0 and −0 both exist and additions need special cases.</p></details></li>
+      <li><p class="q">In ASCII, 'A' has code 65 in decimal. What is the decimal code of 'F'?</p>
+        <ol class="options"><li>70</li><li>71</li><li>102</li><li>69</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> F is 5 letters after A, so 65 + 5 = 70. B comes from adding 6, the position of F in the alphabet. C is the code of lowercase 'f'.</p></details></li>
+      <li><p class="q">Is it true that the ASCII character '7' is stored as the number 7?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Digit characters start at '0' = 48, so '7' is stored as 48 + 7 = 55. Programs subtract 48 to get the numeric value.</p></details></li>
+      <li><p class="q">On a 32-bit ARM processor, ADDS computes 0x70000000 + 0x20000000. What are the flags N, Z, C, V, in that order?</p>
+        <ol class="options"><li>1, 0, 0, 0</li><li>1, 0, 0, 1</li><li>0, 0, 1, 1</li><li>1, 0, 1, 0</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The result is 0x90000000. Its top bit is 1, so N = 1. No carry leaves bit 31, so C = 0. Two positives gave a negative, so V = 1. A forgets this signed overflow.</p></details></li>
+      <li><p class="q">On a 32-bit ARM processor, SUBS computes 15 − 6. The C flag becomes _____ (0 or 1).</p>
+        <details><summary>Answer</summary><p><strong>1.</strong> On ARM, C = 1 after a subtraction means no borrow. 15 is bigger than 6, so no borrow is needed.</p></details></li>
+      <li><p class="q">On a 32-bit ARM processor, SUBS computes 5 − 12. What are the flags N, Z, C and V, and why?</p>
+        <details><summary>Answer</summary><p>N = 1, Z = 0, C = 0, V = 0. The result is −7 (0xFFFFFFF9): it is negative and not zero. A borrow was needed, so C = 0 on ARM. −7 fits in 32 signed bits, so V = 0.</p></details></li>
+      <li><p class="q">On ARM, is it true that V is the flag that shows an unsigned addition did not fit?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The carry flag C shows that for unsigned numbers. V reports an overflow for signed numbers.</p></details></li>
+      <li><p class="q">On a 32-bit ARM processor, ADDS computes 0x80000000 + 0x80000000. What are the flags N, Z, C, V, in that order?</p>
+        <ol class="options"><li>0, 1, 0, 0</li><li>0, 1, 1, 0</li><li>0, 1, 1, 1</li><li>1, 0, 1, 1</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The 32-bit result is 0, so N = 0 and Z = 1. A carry leaves bit 31, so C = 1. Two negatives gave a non-negative result, so V = 1. B forgets the signed overflow.</p></details></li>
+      <li><p class="q">A little-endian machine stores the 32-bit value 0x1D2C3B4A at address 0x400. Which byte is at address 0x401?</p>
+        <div class="q-figure"><svg viewBox="0 0 320 100" role="img" aria-label="Four memory cells at addresses 0x400 to 0x403, with a question mark in the cell 0x401"><g fill="#5b7fe0" fill-opacity="0.15" stroke="#5b7fe0" stroke-width="2"><rect x="10" y="15" width="75" height="45"/><rect x="85" y="15" width="75" height="45"/><rect x="160" y="15" width="75" height="45"/><rect x="235" y="15" width="75" height="45"/></g><text x="122" y="45" font-family="system-ui,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#e8792b">?</text><g font-family="system-ui,sans-serif" font-size="13" text-anchor="middle" fill="currentColor"><text x="47" y="82">0x400</text><text x="122" y="82">0x401</text><text x="197" y="82">0x402</text><text x="272" y="82">0x403</text></g></svg></div>
+        <ol class="options"><li>0x2C</li><li>0x1D</li><li>0x4A</li><li>0x3B</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Little endian starts with the least significant byte, so memory holds 4A, 3B, 2C, 1D. A is the big-endian answer.</p></details></li>
+      <li><p class="q">A big-endian machine stores the 32-bit value 0x8B1F60E4 at address 0x500. The byte at address 0x502 is 0x_____.</p>
+        <details><summary>Answer</summary><p><strong>60.</strong> Big endian keeps the written order: 8B at 0x500, 1F at 0x501, 60 at 0x502 and E4 at 0x503.</p></details></li>
+      <li><p class="q">Four bytes in memory, from the lowest address, are 05, 01, 00, 00 (hex). Which 32-bit hex value does a little-endian machine read, and which does a big-endian machine read?</p>
+        <details><summary>Answer</summary><p>Little endian reads 0x00000105 (261 in decimal). Big endian reads 0x05010000. Little endian treats the first byte as the least significant, and big endian treats it as the most significant. This is why machines must agree on a byte order.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Conditional branches: how ARM uses NZCV to decide "greater than" or "equal"</li>
+      <li>Floating-point numbers: how computers store 3.14</li>
+      <li>Bitwise operations: AND, OR, XOR and shifts</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="binary-twos-complement-and-endianness.quiz.json">binary-twos-complement-and-endianness.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
