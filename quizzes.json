@@ -280,6 +280,16 @@
       "page": "cs/operating-systems/operating-systems-basics.html"
     },
     {
+      "id": "cs/operating-systems/os-structure-and-system-calls",
+      "title": "OS structure and system calls",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/os-structure-and-system-calls.quiz.json",
+      "page": "cs/operating-systems/os-structure-and-system-calls.html"
+    },
+    {
       "id": "cs/security/password-hashing-and-session-tokens",
       "title": "Password hashing and session tokens",
       "subject": "cs",

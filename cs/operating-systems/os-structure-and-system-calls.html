@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OS structure and system calls · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="os-structure-and-system-calls.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">🏛️</span>OS structure and system calls</h1>
+    <p class="lede">How an operating system starts, how programs ask it for services, and how its kernel can be organised.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An operating system (OS) shares one machine between many programs. Programs run in <strong>user mode</strong>, with limited rights. The <strong>kernel</strong>, the core of the OS, runs in <strong>kernel mode</strong>, with full rights. A <strong>system call</strong> is the controlled door between the two.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>At a bank you never walk into the vault. You fill in a numbered form, the clerk checks it, does the job, and hands you the result.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-blue"><i class="fa-solid fa-user"></i><span class="tag">User mode</span>Program</div>
+        <div class="arrow both c-purple">system call</div>
+        <div class="node c-purple"><i class="fa-solid fa-lock"></i><span class="tag">Kernel mode</span>Kernel</div>
+      </div>
+      <figcaption>The request goes in, the result comes back. The program does not control the devices itself.</figcaption>
+    </figure>
+    <h3>Three ways to share the CPU</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-hourglass-half"></i><div><strong>Multiprogramming</strong><span>Several jobs in memory. Switch when one waits for I/O. Goal: keep the CPU busy.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-arrows-rotate"></i><div><strong>Multitasking</strong><span>Also switch on a timer, very often. Goal: quick response for users.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-stopwatch"></i><div><strong>Real-time OS (RTOS)</strong><span>Usually priorities with preemption. Goal: meet deadlines.</span></div></div>
+      </div>
+      <figcaption>I/O (input/output) means slow work such as reading a disk.</figcaption>
+    </figure>
+    <p>In <strong>hard</strong> real time, a missed deadline is a failure (an airbag). In <strong>soft</strong> real time, it only lowers quality (a video).</p>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Firmware</dt><dd>Small program stored in non-volatile memory (BIOS or UEFI on a PC) that runs first at power-on.</dd></div>
+      <div><dt>Bootloader</dt><dd>Program that loads the kernel into memory and starts it.</dd></div>
+      <div><dt>Trap</dt><dd>A software interrupt, caused by an instruction, that enters kernel mode.</dd></div>
+      <div><dt>System call table</dt><dd>The kernel's list of routines, indexed by system call number.</dd></div>
+      <div><dt>Preemption</dt><dd>Taking the CPU away from a running task.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <h3>Boot sequence</h3>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-power-off"></i>Power on</div>
+        <div class="stop c-orange"><i class="fa-solid fa-microchip"></i>Firmware tests hardware</div>
+        <div class="stop c-orange"><i class="fa-solid fa-download"></i>Bootloader loads kernel</div>
+        <div class="stop c-purple active"><i class="fa-solid fa-gears"></i>Kernel initialises</div>
+        <div class="stop c-blue"><i class="fa-solid fa-user"></i>First user process</div>
+      </div>
+      <figcaption>RAM holds no usable program at power-on, so the first code must come from non-volatile memory.</figcaption>
+    </figure>
+    <h3>A system call, step by step</h3>
+    <ol class="steps">
+      <li>The program calls a library function, such as <code>write()</code>.</li>
+      <li>The library puts the <strong>system call number</strong> and the parameters where the kernel expects them.</li>
+      <li>A special instruction causes a <strong>trap</strong>. The CPU switches to kernel mode and the return point is saved.</li>
+      <li>The kernel uses the number as an index in the <strong>system call table</strong>.</li>
+      <li>The routine <strong>checks the parameters</strong> and does the work.</li>
+      <li>The result is stored, the CPU returns to user mode, and the program continues.</li>
+    </ol>
+    <h3>The 6 categories</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-gears"></i><div><strong>Process control</strong><span>create, end, wait for a process</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-file-lines"></i><div><strong>File management</strong><span>open, read, write, close, delete</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-print"></i><div><strong>Device management</strong><span>request, use and release a device</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-circle-info"></i><div><strong>Information maintenance</strong><span>get the time, get a process ID</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-comments"></i><div><strong>Communications</strong><span>create a pipe, send a message</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-shield-halved"></i><div><strong>Protection</strong><span>get or set access permissions</span></div></div>
+      </div>
+      <figcaption>Learn one example for each category.</figcaption>
+    </figure>
+    <h3>The 3 ways to pass parameters</h3>
+    <ul>
+      <li><strong>Registers:</strong> fastest, but there are few of them.</li>
+      <li><strong>Block (table) in memory:</strong> only the block's address goes in a register.</li>
+      <li><strong>Stack:</strong> the program pushes the parameters and the OS reads them from there.</li>
+    </ul>
+    <p>The last two do not limit the number or length of parameters.</p>
+    <h3>How a kernel is organised</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-cube"></i><div><strong>Monolithic</strong><span>All services in one kernel program. Fast, but one bug can crash everything.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-layer-group"></i><div><strong>Layered</strong><span>Layer 0 is the hardware, the top is the user interface. Each layer uses only lower layers.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-minimize"></i><div><strong>Microkernel</strong><span>Tiny kernel. Drivers and file systems run in user mode and exchange messages.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-puzzle-piece"></i><div><strong>Modules</strong><span>Parts loaded into the kernel when needed. They run in kernel mode and call each other directly.</span></div></div>
+      </div>
+      <figcaption>Real systems often mix these: Linux is monolithic with loadable modules.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A program copies a 10,000-byte file with a 4,096-byte buffer. How many system calls does the copy use? Assume every call succeeds and transfers as much as possible.</p>
+<pre><code>int in  = open("a.dat", O_RDONLY);
+int out = open("b.dat", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+char buf[4096];
+ssize_t n;
+while ((n = read(in, buf, sizeof buf)) &gt; 0)  <span class="comment">/* 0 = end of file */</span>
+    write(out, buf, n);
+close(in);
+close(out);</code></pre>
+    <h3>Step 1: follow the loop</h3>
+    <ul>
+      <li>Read 1 returns 4,096, then write 4,096. Remaining: 5,904.</li>
+      <li>Read 2 returns 4,096, then write 4,096. Remaining: 1,808.</li>
+      <li>Read 3 returns 1,808, then write 1,808. Remaining: 0.</li>
+      <li>Read 4 returns 0: end of file. No write.</li>
+    </ul>
+    <h3>Step 2: add everything</h3>
+    <div class="math">$$2\ \text{open} + 4\ \text{read} + 3\ \text{write} + 2\ \text{close} = 11\ \text{system calls}$$</div>
+    <h3>Step 3: look inside the first write</h3>
+    <p>On 64-bit x86 Linux, suppose <code>out</code> is 4:</p>
+    <ul>
+      <li>Register <code>rax</code> = 1 (the number of <code>write</code>).</li>
+      <li><code>rdi</code> = 4 (file), <code>rsi</code> = address of <code>buf</code>, <code>rdx</code> = 4,096 (length).</li>
+      <li>The <code>syscall</code> instruction enters the kernel. Entry 1 of the table leads to the write routine.</li>
+      <li>The kernel checks the file, the rights and the buffer address, then writes.</li>
+      <li>It puts 4,096 in <code>rax</code> and returns to user mode.</li>
+    </ul>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Do not forget the last <code>read</code>. It returns 0, but it is still a system call.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <p>The layered approach is a classic exam question:</p>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages of layers</h3><ul>
+        <li>Simple to build and debug: test from the bottom up. If the lower layers are correct, a new bug is in the current layer.</li>
+        <li>Each layer hides its details, so it can change without breaking the others.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Drawbacks of layers</h3><ul>
+        <li>Hard to define: some services need each other, so which goes below?</li>
+        <li>Slower: a request crosses several layers, and each adds work.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Monolithic:</strong> choose it for speed, because services call each other directly.</div>
+      <div><strong>Microkernel:</strong> choose it for reliability, because a crashed driver need not crash the kernel; messages cost time.</div>
+      <div><strong>Modules:</strong> choose them for flexibility, because you can add a driver without rebuilding the kernel.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Keeping several jobs in memory so the CPU can switch when one waits for I/O is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Multiprogramming.</strong> Its goal is to keep the CPU busy: while one job waits, another one computes.</p></details></li>
+      <li><p class="q">What does multitasking add to multiprogramming?</p>
+        <ol class="options"><li>Only one job is kept in memory</li><li>Each job gets its own physical CPU</li><li>The CPU also switches very often, so users get quick responses</li><li>Jobs no longer need to wait for I/O</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Frequent timer-driven switches make all programs feel responsive. B is tempting, but multitasking works even with one CPU.</p></details></li>
+      <li><p class="q">One CPU. Job A needs 3 ms CPU, 5 ms I/O, then 2 ms CPU. Job B needs 5 ms CPU. A starts first, and B runs during A's I/O. Switches are free. When are both finished?</p>
+        <ol class="options"><li>At 10 ms</li><li>At 15 ms</li><li>At 8 ms</li><li>At 5 ms</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> A runs 0-3, B runs 3-8 during A's I/O, and A finishes 8-10. 15 ms is the time without multiprogramming, when the CPU sits idle during the I/O.</p></details></li>
+      <li><p class="q">Is it true that a real-time OS is defined by its high average speed?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It is defined by meeting deadlines in a predictable way. A fast system that is sometimes late is not suitable for hard real time.</p></details></li>
+      <li><p class="q">A hard real-time task must answer within 10 ms. Its average response time is 4 ms and its worst case is 12 ms. Is the system acceptable?</p>
+        <ol class="options"><li>Yes, because the average is below 10 ms</li><li>Yes, because (4 + 12) / 2 is below 10 ms</li><li>Yes, if the worst case is rare</li><li>No, because the worst case exceeds the deadline</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> In hard real time every deadline must be met, so the worst case decides. C describes soft real time, where a rare miss is tolerated.</p></details></li>
+      <li><p class="q">In which order do these run when a typical computer starts?</p>
+        <ol class="options"><li>Bootloader, firmware, kernel, first user process</li><li>Firmware, bootloader, kernel, first user process</li><li>Kernel, firmware, bootloader, first user process</li><li>Firmware, kernel, bootloader, first user process</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The firmware starts the bootloader, which loads the kernel, which starts the first user process. D fails because something must load the kernel before it can run.</p></details></li>
+      <li><p class="q">Why must the first code a computer runs be stored in non-volatile memory?</p>
+        <details><summary>Answer</summary><p>RAM loses its content without power, so it holds no usable program at power-on. Non-volatile memory keeps the firmware, so the CPU has something to execute and can then load the rest.</p></details></li>
+      <li><p class="q">A software interrupt that a program triggers to enter kernel mode is called a _____ (4 letters).</p>
+        <details><summary>Answer</summary><p><strong>Trap.</strong> It switches the CPU to kernel mode and jumps to a fixed kernel entry point, so programs cannot choose where they enter.</p></details></li>
+      <li><p class="q">After entering the kernel, how does it find the routine for the requested system call?</p>
+        <ol class="options"><li>It searches for the function name in the program's file</li><li>The program gives it the address of the kernel routine</li><li>It tries each routine until one works</li><li>It uses the system call number as an index in a table</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The number selects an entry in the system call table. B would be unsafe, because a program could make the kernel jump anywhere.</p></details></li>
+      <li><p class="q">Is it true that the kernel must check system call parameters even when a standard library prepared them?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The library runs in user mode, and a program can bypass it. Without checks, a bad address could damage the kernel or reveal private data.</p></details></li>
+      <li><p class="q">Which category of system call does asking for the current time belong to?</p>
+        <ol class="options"><li>Process control</li><li>Information maintenance</li><li>Communications</li><li>Device management</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Information maintenance transfers information between the OS and the program, such as the time or a process ID. D is tempting because a clock is hardware, but the program only asks the OS for a value.</p></details></li>
+      <li><p class="q">What are the six categories of system calls?</p>
+        <details><summary>Answer</summary><p>Process control, file management, device management, information maintenance, communications, and protection. Together they cover running programs, storing data, using hardware, getting system data, exchanging data, and controlling access.</p></details></li>
+      <li><p class="q">An OS has 6 registers for system call parameters. A call needs 8 separate one-register values. Which solution works?</p>
+        <ol class="options"><li>Put the values in a memory block and its address in a register</li><li>Put all 8 values in the 6 registers</li><li>Drop the last 2 values</li><li>Put the values in the system call table</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Only one register is needed, for the block's address. D is wrong because that table holds the kernel's routines, not a program's parameters.</p></details></li>
+      <li><p class="q">A program reads a 2,500-byte file until read() returns 0. Each call returns up to 1,000 bytes, as many as remain. It makes _____ read() calls in total.</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> The calls return 1,000, 1,000, 500 and 0. The last one counts too: it tells the program that the file has ended.</p></details></li>
+      <li><p class="q">Why is a layered operating system easier to debug?</p>
+        <details><summary>Answer</summary><p>You test one layer at a time, from the bottom up. Each layer uses only lower layers that are already tested, so a new bug is most likely in the layer being tested.</p></details></li>
+      <li><p class="q">In a layered OS, a request crosses 6 layers that each add 3 µs. A monolithic OS adds 5 µs in total. The layered OS adds _____ µs more.</p>
+        <details><summary>Answer</summary><p><strong>13.</strong> The layers add 6 × 3 = 18 µs, and 18 − 5 = 13 µs. This is why poor performance is a drawback of layers.</p></details></li>
+      <li><p class="q">In a microkernel, an application asks a file server, which asks a disk driver once. Each request gets one reply. How many messages are exchanged in total?</p>
+        <ol class="options"><li>1</li><li>2</li><li>4</li><li>8</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> There are 2 requests and 2 replies, so 4 messages. 2 forgets the replies. These messages explain why microkernels can be slower.</p></details></li>
+      <li><p class="q">Is it true that a loadable kernel module, as in Linux, runs in user mode?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It is loaded into the kernel and runs in kernel mode. That makes it fast, but a bug in it can crash the whole system.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Processes, fork, pipes and threads</li>
+      <li>CPU scheduling algorithms</li>
+      <li>Hardware interrupts and exceptions</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="os-structure-and-system-calls.quiz.json">os-structure-and-system-calls.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
