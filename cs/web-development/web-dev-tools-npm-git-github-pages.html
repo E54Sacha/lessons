@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web developer tools: npm, Git and GitHub Pages · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="web-dev-tools-npm-git-github-pages.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › CS › Web development</nav>
+    <h1><span class="icon">🧰</span>Web developer tools: npm, Git and GitHub Pages</h1>
+    <p class="lede">The toolbox you need before writing Vue: the three browser languages, Node and npm to run projects, Git and GitHub to save and share code, and GitHub Pages to put a site online.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A browser understands three languages. <strong>HTML</strong> gives the structure (titles, buttons, fields). <strong>CSS</strong> gives the look (colours, sizes, layout). <strong>JavaScript</strong> gives the behaviour (reacting to clicks, changing the page). Around them, a web developer uses a few tools: an editor to write code, <strong>Node.js and npm</strong> to install and run projects, <strong>Git and GitHub</strong> to save the history and work as a team, and <strong>GitHub Pages</strong> to publish a site for free.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Building a house: HTML is the walls, CSS is the paint and furniture, JavaScript is the electricity. npm is the hardware store, Git is a photo album of every stage of the building, and GitHub Pages is the street address where visitors can come in.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-code"></i><div><strong>HTML · structure</strong><span>What is on the page: a title, a paragraph, a button.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-palette"></i><div><strong>CSS · look</strong><span>How it looks: colours, fonts, spacing.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-bolt"></i><div><strong>JavaScript · behaviour</strong><span>What it does: reacts to clicks and changes the DOM.</span></div></div>
+      </div>
+      <figcaption>Each browser language has one job. Vue, which comes later, is a JavaScript tool.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-laptop-code"></i><span class="tag">VS Code</span>Write the code</div>
+        <div class="arrow">run</div>
+        <div class="node c-orange"><i class="fa-solid fa-box-open"></i><span class="tag">Node + npm</span>Install and test<small>npm run dev</small></div>
+        <div class="arrow">save</div>
+        <div class="node c-gray"><i class="fa-solid fa-code-commit"></i><span class="tag">Git</span>Commit history</div>
+        <div class="arrow">push</div>
+        <div class="node c-purple"><i class="fa-brands fa-github"></i><span class="tag">GitHub</span>Online copy</div>
+        <div class="arrow">publish</div>
+        <div class="node c-green"><i class="fa-solid fa-globe"></i><span class="tag">GitHub Pages</span>Live website</div>
+      </div>
+      <figcaption>The path of your code, from your editor to a public website.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>DOM</dt><dd>The Document Object Model: the page as a tree of objects in the browser's memory, which JavaScript can read and change.</dd></div>
+      <div><dt>Node.js</dt><dd>A program that runs JavaScript outside the browser, on your computer or a server.</dd></div>
+      <div><dt>npm</dt><dd>The Node Package Manager: it downloads libraries ("packages") listed in <code>package.json</code> into the <code>node_modules</code> folder.</dd></div>
+      <div><dt>Repository (repo)</dt><dd>A project folder whose whole history is tracked by Git, on your machine or on GitHub.</dd></div>
+      <div><dt>Commit</dt><dd>A saved snapshot of your files, with a message that explains the change.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Set up the editor.</strong> Install VS Code and the <strong>Vue - Official</strong> extension, so the editor understands <code>.vue</code> files (colours, errors, autocompletion).</li>
+      <li><strong>Create a Vue 3 project with npm.</strong> <code>npm create vue@latest</code> asks a few questions (name, options) and creates the folder. Then <code>cd</code> into it and run <code>npm install</code>: npm reads <code>package.json</code> and fills <code>node_modules</code>.</li>
+      <li><strong>Run and build.</strong> <code>npm run dev</code> starts the Vite development server, usually at <code>http://localhost:5173</code>, and reloads the page each time you save. <code>npm run build</code> creates a <code>dist</code> folder of small, optimised files ready to publish.</li>
+      <li><strong>Save with Git.</strong> <code>git status</code> shows what changed. <code>git add .</code> chooses the changes to save (the "staging area"). <code>git commit -m "message"</code> saves a snapshot on your machine. <code>git push</code> sends your commits to GitHub; <code>git pull</code> brings back your teammates' commits.</li>
+      <li><strong>Work as a team on GitHub.</strong> The owner invites <strong>collaborators</strong>. Each person creates a <strong>branch</strong> (a parallel line of work) with <code>git checkout -b new-branch</code>, pushes it (the first time: <code>git push -u origin new-branch</code>), then opens a <strong>pull request</strong>: a request to merge the branch into <code>main</code> after the team has reviewed it. A <strong>README</strong> file explains the project and how to run it.</li>
+      <li><strong>Publish with GitHub Pages.</strong> Create a public repo named <code>username.github.io</code>, upload your HTML, CSS and JS files, then go to Settings → Pages, choose the <code>main</code> branch and Save. The site appears at <code>https://username.github.io/</code> and updates after each push.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-folder-open"></i><span class="tag">Working folder</span>You edit files</div>
+        <div class="arrow">git add</div>
+        <div class="node c-gray"><i class="fa-solid fa-list-check"></i><span class="tag">Staging area</span>Changes chosen</div>
+        <div class="arrow">git commit</div>
+        <div class="node c-gray"><i class="fa-solid fa-code-commit"></i><span class="tag">Local repo</span>Snapshot saved</div>
+        <div class="arrow">git push</div>
+        <div class="node c-purple"><i class="fa-brands fa-github"></i><span class="tag">GitHub</span>Team can see it</div>
+      </div>
+      <figcaption>A commit stays on your computer. Only <code>git push</code> sends it to GitHub.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-green"><span class="chip c-green">today: Vite</span><p><code>npm create vue@latest</code><br><code>npm run dev</code> → port 5173<br>Vue 3, fast, recommended</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-gray"><span class="chip c-gray">older: Vue CLI</span><p><code>npm install -g @vue/cli</code><br><code>vue create my-app</code><br><code>npm run serve</code> → port 8080<br>plugins with <code>vue add</code></p></div>
+      </div>
+      <figcaption>Two ways to create a Vue project. Same idea, different commands to start the server.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Never commit <code>node_modules</code>: it is huge and can be rebuilt at any time with <code>npm install</code>. Projects list it in a <code>.gitignore</code> file so Git skips it.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A one-file weather card that uses all three languages. Save it as <code>index.html</code> and open it in a browser.</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;style&gt; .card { font-family: sans-serif; padding: 1em; background: #e0f0ff; } &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="card"&gt;            <span class="comment">&lt;!-- HTML: the structure --&gt;</span>
+    &lt;h1&gt;Lisbon&lt;/h1&gt;
+    &lt;p id="temp"&gt;20 °C&lt;/p&gt;
+    &lt;button id="unit"&gt;Show °F&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;script&gt;                       <span class="comment">// JavaScript: the behaviour</span>
+    document.querySelector('#unit').addEventListener('click', () =&gt; {
+      document.querySelector('#temp').textContent = '68 °F';
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <ol class="steps">
+      <li>The <strong>HTML</strong> builds a card with a city name, a temperature and a button.</li>
+      <li>The <strong>CSS</strong> in <code>&lt;style&gt;</code> gives the card a light blue background and some padding.</li>
+      <li>The <strong>JavaScript</strong> finds the button in the DOM and waits for a click. On screen you see "Lisbon", "20 °C" and the button. Click it: the paragraph now shows <strong>68 °F</strong>, without reloading the page. The file on disk did not change; only the DOM did.</li>
+      <li>To publish it, put the file in a repo named <code>username.github.io</code> and run <code>git add .</code>, <code>git commit -m "Add weather card"</code>, <code>git push</code>. After Settings → Pages → <code>main</code> → Save, the card is live at <code>https://username.github.io/</code>.</li>
+    </ol>
+    <p>For a Vue project made with npm, <code>npm run dev</code> prints something like <code>VITE ready in 300 ms ➜ Local: http://localhost:5173/</code>. Open that address to see the app.</p>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p>Commit often, with clear messages like "Add weather card" rather than "update". Your history then reads like a diary of the project.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>npm installs the libraries listed in <code>package.json</code>, at the exact versions recorded in <code>package-lock.json</code>, so every teammate gets the same setup with one command.</li>
+        <li>Git lets you go back to any earlier version and see who changed what.</li>
+        <li>Branches and pull requests let several people work at once without breaking <code>main</code>.</li>
+        <li>GitHub Pages hosts a site for free, with no server to manage.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Lots of new commands to learn at the start.</li>
+        <li>GitHub Pages only serves static files: no Node server, no database.</li>
+        <li>Two people editing the same lines create a merge conflict to fix by hand.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>yarn or pnpm:</strong> other package managers that also read <code>package.json</code>.</div>
+      <div><strong>GitLab or Bitbucket:</strong> other websites that host Git repositories.</div>
+      <div><strong>Netlify, Vercel, Cloudflare Pages:</strong> other free hosts for static sites, which can also run <code>npm run build</code> for you. See also <a href="static-sites-and-i18n-routing.html">static sites</a>.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a web page, _____ describes the structure, such as headings, buttons and input fields.</p>
+        <details><summary>Answer</summary><p><strong>HTML.</strong> HTML says what is on the page; CSS says how it looks and JavaScript says what it does.</p></details></li>
+      <li><p class="q">Which language controls the colours, fonts and layout of a web page?</p>
+        <ol class="options"><li>HTML</li><li>JavaScript</li><li>CSS</li><li>JSON</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> CSS handles the look. JavaScript can change styles too, but its main job is behaviour, not describing the design.</p></details></li>
+      <li><p class="q">Is it true that the DOM is the HTML file saved on your disk?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The DOM is a tree of objects that the browser builds in memory from the HTML. JavaScript changes the DOM, not the file, so a reload brings back the original page.</p></details></li>
+      <li><p class="q">A page has `&lt;p id="t"&gt;20 °C&lt;/p&gt;`, then a script runs `document.querySelector('#t').textContent = '68 °F'`. What does the paragraph show?</p>
+        <ol class="options"><li>20 °C</li><li>20 °C 68 °F</li><li>Nothing: the script throws an error</li><li>68 °F</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Setting <code>textContent</code> replaces all the text of the element in the DOM. It does not add to the old text, so B is wrong.</p></details></li>
+      <li><p class="q">What does Node.js let you do that a browser alone does not?</p>
+        <details><summary>Answer</summary><p>It runs JavaScript outside the browser, on your computer or a server. That is why tools like npm and the Vite dev server can run in a terminal.</p></details></li>
+      <li><p class="q">npm records the list of a project's dependencies in a file called _____.</p>
+        <details><summary>Answer</summary><p><strong>package.json.</strong> It lists the packages and the scripts (like <code>dev</code> and <code>build</code>). The downloaded packages themselves go into <code>node_modules</code>.</p></details></li>
+      <li><p class="q">Is it true that you should commit the node_modules folder to Git?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It is very large and can be rebuilt from <code>package.json</code> with <code>npm install</code>, so it is listed in <code>.gitignore</code>.</p></details></li>
+      <li><p class="q">You clone a Vue project from GitHub and it has no node_modules folder. Which command should you run first?</p>
+        <ol class="options"><li>npm install</li><li>npm run build</li><li>git pull</li><li>npm create vue@latest</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>npm install</code> reads <code>package.json</code> and downloads the dependencies. D would create a brand new project instead of setting up the one you cloned.</p></details></li>
+      <li><p class="q">In a Vue 3 project created with `npm create vue@latest`, which command starts the development server?</p>
+        <ol class="options"><li>npm run serve</li><li>npm run dev</li><li>npm start build</li><li>vue serve</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> These projects use Vite, whose script is <code>dev</code>. A, <code>npm run serve</code>, is the command for older Vue CLI projects.</p></details></li>
+      <li><p class="q">What does `npm run build` produce in a Vite project?</p>
+        <ol class="options"><li>A running server at localhost:5173</li><li>A new package.json file</li><li>A Git commit with your changes</li><li>A dist folder of optimised files ready to publish</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Build prepares the production version in <code>dist</code>. A is what <code>npm run dev</code> does.</p></details></li>
+      <li><p class="q">Which VS Code extension helps the editor understand .vue files?</p>
+        <ol class="options"><li>Vue - Official</li><li>Live Server</li><li>Prettier</li><li>GitLens</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Vue - Official adds colours, error checks and autocompletion for <code>.vue</code> files. Live Server only reloads plain HTML pages; it does not understand Vue files.</p></details></li>
+      <li><p class="q">In Git, a saved snapshot of your files with a message is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Commit.</strong> Each commit is one step in the project history that you can come back to.</p></details></li>
+      <li><p class="q">You edit a file, then run `git commit -m "Fix title"` without running `git add` first. What happens?</p>
+        <ol class="options"><li>The change is committed anyway</li><li>Nothing is committed, because the change was not staged</li><li>Git deletes your change</li><li>The change is sent straight to GitHub</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> <code>git commit</code> only saves what is in the staging area, and <code>git add</code> puts changes there. Git says "no changes added to commit" and your file stays as you edited it.</p></details></li>
+      <li><p class="q">Is it true that after `git commit`, your teammates cannot see the change until you run `git push`?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A commit is saved only in your local repository. <code>git push</code> sends it to GitHub, where teammates can get it with <code>git pull</code>.</p></details></li>
+      <li><p class="q">To create a new branch and switch to it, you run `git checkout _____ new-branch`.</p>
+        <details><summary>Answer</summary><p><strong>-b.</strong> The <code>-b</code> option creates the branch before switching to it. Newer Git also offers <code>git switch -c new-branch</code>.</p></details></li>
+      <li><p class="q">What is a pull request, and why do teams use one?</p>
+        <details><summary>Answer</summary><p>It is a request on GitHub to merge one branch into another, usually into <code>main</code>. Teammates can read and comment on the changes before they are merged, so mistakes are caught early.</p></details></li>
+      <li><p class="q">Is it true that a GitHub Pages user site lives in a repository named username.github.io?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A repo with exactly that name becomes the site at <code>https://username.github.io/</code>. Other repos can also be published, but at <code>username.github.io/repo-name/</code>.</p></details></li>
+      <li><p class="q">Your site is live on GitHub Pages. What happens when you push a new commit to the published branch?</p>
+        <details><summary>Answer</summary><p>GitHub publishes the site again automatically, and the new version is online after a few minutes (up to about 10). You do not need to redo the Settings step.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>GitHub Pages serves files as they are. For a Vite project, you publish the <code>dist</code> folder made by <code>npm run build</code>, not the source code. For a site at <code>username.github.io/repo-name/</code>, Vite also needs the <code>base</code> option set to <code>/repo-name/</code>.</li>
+      <li>On a free GitHub account, Pages only works with public repositories.</li>
+      <li>Current versions of <code>create-vue</code> and Vite need a recent Node.js, and the minimum goes up with each release. Install the current LTS version from nodejs.org and check yours with <code>node -v</code>.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>The Vue instance and reactivity (next lesson in this series)</li>
+      <li>Merge conflicts and how to fix them</li>
+      <li>Deploying a Vite build to GitHub Pages automatically with GitHub Actions</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="web-dev-tools-npm-git-github-pages.quiz.json">web-dev-tools-npm-git-github-pages.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

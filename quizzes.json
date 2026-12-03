@@ -400,6 +400,16 @@
       "page": "cs/web-development/static-sites-and-i18n-routing.html"
     },
     {
+      "id": "cs/web-development/web-dev-tools-npm-git-github-pages",
+      "title": "Web developer tools: npm, Git and GitHub Pages",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/web-development/web-dev-tools-npm-git-github-pages.quiz.json",
+      "page": "cs/web-development/web-dev-tools-npm-git-github-pages.html"
+    },
+    {
       "id": "maths/linear-algebra/matrices",
       "title": "Matrices",
       "subject": "maths",

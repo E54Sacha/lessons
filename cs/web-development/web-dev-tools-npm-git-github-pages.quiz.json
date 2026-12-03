@@ -1,0 +1,193 @@
+{
+  "lesson": "cs/web-development/web-dev-tools-npm-git-github-pages",
+  "title": "Web developer tools: npm, Git and GitHub Pages",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In a web page, _____ describes the structure, such as headings, buttons and input fields.",
+      "answer": "HTML",
+      "accept": [
+        "html"
+      ],
+      "explanation": "HTML says what is on the page; CSS says how it looks and JavaScript says what it does."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which language controls the colours, fonts and layout of a web page?",
+      "options": [
+        "HTML",
+        "JavaScript",
+        "CSS",
+        "JSON"
+      ],
+      "answer": 2,
+      "explanation": "CSS handles the look. JavaScript can change styles too, but its main job is behaviour, not describing the design."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that the DOM is the HTML file saved on your disk?",
+      "answer": false,
+      "explanation": "The DOM is a tree of objects that the browser builds in memory from the HTML. JavaScript changes the DOM, not the file, so a reload brings back the original page."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "A page has `<p id=\"t\">20 °C</p>`, then a script runs `document.querySelector('#t').textContent = '68 °F'`. What does the paragraph show?",
+      "options": [
+        "20 °C",
+        "20 °C 68 °F",
+        "Nothing: the script throws an error",
+        "68 °F"
+      ],
+      "answer": 3,
+      "explanation": "Setting textContent replaces all the text of the element in the DOM. It does not add to the old text, so \"20 °C 68 °F\" is wrong."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "What does Node.js let you do that a browser alone does not?",
+      "answer": "It runs JavaScript outside the browser, on your computer or a server.",
+      "explanation": "That is why tools like npm and the Vite dev server can run in a terminal."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "question": "npm records the list of a project's dependencies in a file called _____.",
+      "answer": "package.json",
+      "accept": [
+        "package.json",
+        "package json",
+        "`package.json`"
+      ],
+      "explanation": "It lists the packages and the scripts (like dev and build). The downloaded packages themselves go into node_modules."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that you should commit the node_modules folder to Git?",
+      "answer": false,
+      "explanation": "It is very large and can be rebuilt from package.json with npm install, so it is listed in .gitignore."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "You clone a Vue project from GitHub and it has no node_modules folder. Which command should you run first?",
+      "options": [
+        "npm install",
+        "npm run build",
+        "git pull",
+        "npm create vue@latest"
+      ],
+      "answer": 0,
+      "explanation": "npm install reads package.json and downloads the dependencies. npm create vue@latest would create a brand new project instead of setting up the one you cloned."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "In a Vue 3 project created with `npm create vue@latest`, which command starts the development server?",
+      "options": [
+        "npm run serve",
+        "npm run dev",
+        "npm start build",
+        "vue serve"
+      ],
+      "answer": 1,
+      "explanation": "These projects use Vite, whose script is dev. npm run serve is the command for older Vue CLI projects."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "What does `npm run build` produce in a Vite project?",
+      "options": [
+        "A running server at localhost:5173",
+        "A new package.json file",
+        "A Git commit with your changes",
+        "A dist folder of optimised files ready to publish"
+      ],
+      "answer": 3,
+      "explanation": "Build prepares the production version in dist. A running server at localhost:5173 is what npm run dev gives you."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Which VS Code extension helps the editor understand .vue files?",
+      "options": [
+        "Vue - Official",
+        "Live Server",
+        "Prettier",
+        "GitLens"
+      ],
+      "answer": 0,
+      "explanation": "Vue - Official adds colours, error checks and autocompletion for .vue files. Live Server only reloads plain HTML pages; it does not understand Vue files."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "In Git, a saved snapshot of your files with a message is called a _____.",
+      "answer": "commit",
+      "accept": [
+        "Commit"
+      ],
+      "explanation": "Each commit is one step in the project history that you can come back to."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "You edit a file, then run `git commit -m \"Fix title\"` without running `git add` first. What happens?",
+      "options": [
+        "The change is committed anyway",
+        "Nothing is committed, because the change was not staged",
+        "Git deletes your change",
+        "The change is sent straight to GitHub"
+      ],
+      "answer": 1,
+      "explanation": "git commit only saves what is in the staging area, and git add puts changes there. Git says \"no changes added to commit\" and your file stays as you edited it."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that after `git commit`, your teammates cannot see the change until you run `git push`?",
+      "answer": true,
+      "explanation": "A commit is saved only in your local repository. git push sends it to GitHub, where teammates can get it with git pull."
+    },
+    {
+      "id": "q15",
+      "type": "fill_blank",
+      "question": "To create a new branch and switch to it, you run `git checkout _____ new-branch`.",
+      "answer": "-b",
+      "accept": [
+        "`-b`",
+        "- b"
+      ],
+      "explanation": "The -b option creates the branch before switching to it. Newer Git also offers git switch -c new-branch."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "What is a pull request, and why do teams use one?",
+      "answer": "It is a request on GitHub to merge one branch into another, usually into main, so teammates can review the changes first.",
+      "explanation": "Teammates can read and comment on the changes before they are merged, so mistakes are caught early."
+    },
+    {
+      "id": "q17",
+      "type": "true_false",
+      "question": "Is it true that a GitHub Pages user site lives in a repository named username.github.io?",
+      "answer": true,
+      "explanation": "A repo with exactly that name becomes the site at https://username.github.io/. Other repos can also be published, but at username.github.io/repo-name/."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Your site is live on GitHub Pages. What happens when you push a new commit to the published branch?",
+      "answer": "GitHub publishes the site again automatically, and the new version is online after a few minutes (up to about 10).",
+      "explanation": "You do not need to redo the Settings step: every push to the published branch triggers a new deployment."
+    }
+  ]
+}
