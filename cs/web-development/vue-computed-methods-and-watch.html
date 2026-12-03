@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue computed properties, methods and watchers · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="vue-computed-methods-and-watch.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › CS › Web development</nav>
+    <h1><span class="icon">🧮</span>Vue computed properties, methods and watchers</h1>
+    <p class="lede">Three ways to put logic in a Vue app: computed for values you derive, methods for actions, watch for reacting to a change.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A Vue instance keeps its data in <code>data</code>. Very often you need more than the raw data: a total, a filtered list, a message to save. Vue gives you three places for that logic. A <strong>computed property</strong> is a value worked out from other data, and Vue remembers it. A <strong>method</strong> is a function you call, usually when the user does something. A <strong>watcher</strong> is code that runs by itself when one piece of data changes.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A computed property is a spreadsheet cell with a formula: it updates by itself and only recalculates when its inputs change. A method is a button on a remote: nothing happens until you press it. A watcher is a motion sensor: it sits quietly and fires when something moves.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-calculator"></i><div><strong>computed · a value</strong><span><code>{{ total }}</code>, no parentheses, cached</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-hand-pointer"></i><div><strong>methods · an action</strong><span><code>@click="addSong"</code> or <code>{{ format(x) }}</code>, runs each time it is called</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-bell"></i><div><strong>watch · a reaction</strong><span>never called by you, runs when the watched data changes</span></div></div>
+      </div>
+      <figcaption>Same goal (logic outside the template), three different jobs.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Computed property</dt><dd>A value derived from other data, written as a function but used like a normal data field.</dd></div>
+      <div><dt>Cache</dt><dd>A saved result that Vue reuses until one of its inputs (its <em>dependencies</em>) changes.</dd></div>
+      <div><dt>Method</dt><dd>A function in <code>methods</code>, run every time it is called, often from an event like a click.</dd></div>
+      <div><dt>Watcher</dt><dd>A function in <code>watch</code>, named after a data field, that runs when that field changes and receives the new and old value.</dd></div>
+      <div><dt>Side effect</dt><dd>Something done outside the returned value: saving, logging, calling a server, starting a timer.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Computed:</strong> write a function that <em>returns</em> a value from <code>this.something</code>. Vue notes which data it read. Use it in the template without parentheses: <code>{{ totalMin }}</code>.</li>
+      <li><strong>Caching:</strong> when the page re-renders, Vue reuses the saved result unless one of those dependencies changed. A method in the template, <code>{{ totalMin() }}</code>, would re-run on every render.</li>
+      <li><strong>Methods:</strong> use them for actions (<code>@click="addSong"</code>) and for logic that needs an argument. Inside, <code>this</code> gives access to data.</li>
+      <li><strong>Watch:</strong> name a function after a data field. Vue calls it with <code>(newVal, oldVal)</code> after that field changes. It returns nothing; it does a side effect, often slow or asynchronous (a timer, an API call).</li>
+      <li><strong>Vue 2 change detection:</strong> Vue 2 only sees changes it can intercept. It sees <code>push</code>, <code>pop</code>, <code>shift</code>, <code>unshift</code>, <code>splice</code>, <code>sort</code>, <code>reverse</code>, and replacing a whole array. It does <strong>not</strong> see <code>arr[i] = x</code>, <code>arr.length = 0</code>, or a brand-new property added to an object.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-gray">What do you need?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-gray">a value to show</span><div class="node c-blue"><i class="fa-solid fa-calculator"></i><span class="tag">computed</span>Total, filtered list, label</div></div>
+        <div class="branch"><span class="chip c-gray">react to the user</span><div class="node c-purple"><i class="fa-solid fa-hand-pointer"></i><span class="tag">method</span>Add, delete, submit</div></div>
+        <div class="branch"><span class="chip c-gray">react to a change</span><div class="node c-orange"><i class="fa-solid fa-bell"></i><span class="tag">watch</span>Save, fetch, log</div></div>
+      </div>
+      <figcaption>Pick the tool by the question you are answering.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">Vue 2: not seen</span><p><code>this.songs[0] = x</code><br><code>this.book.author = 'A'</code> (new key)</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">Vue 2: seen</span><p><code>this.songs.splice(0, 1, x)</code><br><code>this.$set(this.book, 'author', 'A')</code></p></div>
+      </div>
+      <figcaption>The data changes in both cases, but on the left Vue 2 is not told, so the screen stays old.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p><code>filter</code>, <code>map</code> and <code>concat</code> do not change the array: they return a new one. Write <code>this.songs = this.songs.filter(...)</code>, or nothing happens. Vue 3 tracks data with JavaScript Proxies, so it also sees <code>arr[i] = x</code> and new keys.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A small playlist. Save this as <code>playlist.html</code> and open it in a browser.</p>
+<pre><code>&lt;div id="app"&gt;
+  &lt;input v-model="name"&gt; &lt;small&gt;{{ status }}&lt;/small&gt;
+  &lt;ul&gt;&lt;li v-for="s in songs" :key="s.title"&gt;{{ s.title }} ({{ s.min }} min)&lt;/li&gt;&lt;/ul&gt;
+  &lt;button @click="addSong"&gt;Add a song&lt;/button&gt;
+  &lt;p&gt;{{ songs.length }} songs, {{ totalMin }} min&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new Vue({
+  el: '#app',
+  data: {
+    name: 'Road trip', status: '',
+    songs: [{ title: 'Sunrise', min: 3 }, { title: 'Highway', min: 5 }]
+  },
+  computed: {
+    totalMin() {   <span class="comment">// derived value, cached</span>
+      return this.songs.reduce((sum, s) =&gt; sum + s.min, 0);
+    }
+  },
+  methods: {
+    addSong() {    <span class="comment">// action, runs on each click</span>
+      this.songs.push({ title: 'Song ' + (this.songs.length + 1), min: 4 });
+    }
+  },
+  watch: {
+    name(newVal, oldVal) {   <span class="comment">// reaction, runs when name changes</span>
+      console.log(oldVal + ' -&gt; ' + newVal);
+      this.status = 'Saving...';
+      setTimeout(() =&gt; { this.status = 'Saved "' + newVal + '"'; }, 1000);
+    }
+  }
+});
+&lt;/script&gt;</code></pre>
+    <ol class="steps">
+      <li><strong>On load</strong> the page shows the input "Road trip", the list "Sunrise (3 min)", "Highway (5 min)", and <strong>2 songs, 8 min</strong>. <code>totalMin</code> ran once: 3 + 5 = 8.</li>
+      <li><strong>Click "Add a song":</strong> the method <code>push</code>es "Song 3 (4 min)". Vue 2 sees <code>push</code>, so <code>songs</code> changed, the cache is thrown away, and the page shows <strong>3 songs, 12 min</strong>.</li>
+      <li><strong>Type an "s"</strong> at the end of the name: the watcher fires. The browser console (F12) prints <code>Road trip -&gt; Road trips</code>, the page shows "Saving...", then one second later <strong>Saved "Road trips"</strong>.</li>
+      <li>Typing does <strong>not</strong> re-run <code>totalMin</code>: <code>name</code> is not one of its dependencies, so Vue reuses the cached 12.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-play"></i>Load: 8 min</div>
+        <div class="stop c-purple"><i class="fa-solid fa-hand-pointer"></i>Click: push</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-calculator"></i>Recompute: 12 min</div>
+        <div class="stop c-orange"><i class="fa-solid fa-bell"></i>Type: watcher saves</div>
+      </div>
+      <figcaption>Each tool runs at its own moment.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Vue 3 equivalent</strong>
+      <p>Same options, different start: <code>Vue.createApp({ data() { return { ... } }, computed: {...}, methods: {...}, watch: {...} }).mount('#app')</code>, with Vue 3 loaded from <code>https://unpkg.com/vue@3</code>. With the Composition API you write <code>const totalMin = computed(() =&gt; ...)</code> and <code>watch(name, (newVal, oldVal) =&gt; ...)</code>. Careful: in Vue 3, a <code>watch</code> option (or a watch on a ref) on an array fires on <code>push</code> only with <code>deep: true</code>; Vue 2 watchers fire on <code>push</code> without it. Vue 2 reached end of life on 31 December 2023.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Templates stay short: <code>{{ totalMin }}</code> instead of a long expression.</li>
+        <li>Computed caching avoids repeating heavy work on every render.</li>
+        <li>Watchers keep side effects (saving, fetching) in one clear place.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>A computed property must return a value right away: no API calls inside.</li>
+        <li>Too many watchers make an app hard to follow; a computed is often simpler.</li>
+        <li>In Vue 2, changes made the "wrong" way are silently ignored.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Expression in the template:</strong> <code>{{ a + b }}</code> works for tiny things, but gets unreadable fast.</div>
+      <div><strong>Method in the template:</strong> fine when you need an argument, like <code>{{ format(price) }}</code>, but not cached.</div>
+      <div><strong>Lifecycle hooks:</strong> <code>created</code> or <code>mounted</code> run code once at start-up instead of on each change (see the components lesson).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a Vue template, a computed property is used without _____, unlike a method call.</p>
+        <details><summary>Answer</summary><p><strong>Parentheses.</strong> You write <code>{{ total }}</code> for a computed property, as if it were data, and <code>{{ total() }}</code> to call a method.</p></details></li>
+      <li><p class="q">What does it mean that a Vue computed property is cached?</p>
+        <ol class="options"><li>It is recalculated on every render</li><li>Its value is stored on the server</li><li>Vue reuses its last result until one of its dependencies changes</li><li>It is calculated once and never again</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Vue remembers the result and recalculates only when data it read changes. D is tempting, but it does recalculate when a dependency changes.</p></details></li>
+      <li><p class="q">Is it true that a method used in a template, like `{{ total() }}`, is cached like a computed property?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A method has no cache: it runs again every time the component re-renders, even if its data did not change.</p></details></li>
+      <li><p class="q">Vue 2: `data: { price: 10, qty: 3 }`, `computed: { total() { return this.price * this.qty } }`. What does `{{ total }}` show after `vm.qty = 5`?</p>
+        <ol class="options"><li>30</li><li>50</li><li>The word "total"</li><li>An error, because total was not called</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> qty is a dependency of total, so the cache is dropped and it recalculates 10 × 5 = 50. A would mean the cache was never updated.</p></details></li>
+      <li><p class="q">Why is a computed property better than a method for a total that depends on a large list?</p>
+        <details><summary>Answer</summary><p>Because it is cached: the total is recalculated only when the list changes. A method would loop over the whole list again on every re-render, even when something unrelated changed.</p></details></li>
+      <li><p class="q">When should you use a method rather than a computed property?</p>
+        <details><summary>Answer</summary><p>For actions triggered by the user (a click, a form submit) and for logic that needs an argument. A computed property takes no argument and only returns a value from existing data.</p></details></li>
+      <li><p class="q">In Vue 2, a component defines `computed: { fullName() {...} }` and the template uses `{{ fullName() }}`. What happens?</p>
+        <ol class="options"><li>The full name is shown normally</li><li>The function's source code is shown</li><li>Nothing is shown and there is no error</li><li>An error: fullName is not a function</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Vue turns a computed property into a plain value, here a string. Adding () tries to call a string, so the render fails with "fullName is not a function". A is the common belief, but parentheses are for methods.</p></details></li>
+      <li><p class="q">To react to a data change with a side effect, like saving or calling an API, you use the _____ option.</p>
+        <details><summary>Answer</summary><p><strong>watch.</strong> A watcher runs by itself when the watched data changes, which is the right place for side effects and asynchronous work.</p></details></li>
+      <li><p class="q">Is it true that you must call a watcher yourself, for example from a button click?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> You never call a watcher. Vue runs it automatically after the data it watches changes.</p></details></li>
+      <li><p class="q">A watcher is `city(newVal, oldVal) { console.log(oldVal + ' -&gt; ' + newVal) }`. What is logged when city changes from 'Paris' to 'Rome'?</p>
+        <ol class="options"><li>Paris -&gt; Rome</li><li>Rome -&gt; Paris</li><li>Nothing, until city() is called</li><li>undefined -&gt; Rome</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Vue passes the new value first and the old value second, so oldVal is 'Paris' and newVal is 'Rome'. B mixes up the order of the two arguments.</p></details></li>
+      <li><p class="q">Which job is the best fit for a Vue watcher?</p>
+        <ol class="options"><li>Showing the sum of two numbers</li><li>Filtering a list before displaying it</li><li>Fetching the weather from an API when the city changes</li><li>Running code when a button is clicked</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Fetching is an asynchronous side effect triggered by a data change. A and B are derived values (computed), and D is an action (method).</p></details></li>
+      <li><p class="q">Why should a computed property not call an API?</p>
+        <details><summary>Answer</summary><p>A computed property must return its value right away. An API call is asynchronous, so it would return a Promise instead of the data, and side effects do not belong there. Use a watcher or a method instead.</p></details></li>
+      <li><p class="q">In Vue 2, a method runs `this.songs[0] = 'New song'`. What happens on screen?</p>
+        <ol class="options"><li>The first song is replaced at once</li><li>Nothing changes, because Vue 2 cannot detect setting an array item by index</li><li>Vue throws an error</li><li>The first song is deleted</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The array really changes in memory, but Vue 2 is not notified, so the page is not updated. Use splice or this.$set instead.</p></details></li>
+      <li><p class="q">In Vue 2, to replace item i reactively you can write `this.songs._____(i, 1, newItem)`.</p>
+        <details><summary>Answer</summary><p><strong>splice.</strong> splice(i, 1, newItem) removes one item at position i and inserts the new one, and Vue 2 detects it. this.$set(this.songs, i, newItem) also works.</p></details></li>
+      <li><p class="q">Is it true that in Vue 2, `this.songs.push(newSong)` updates the screen?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Vue 2 wraps the array methods that change the array (push, pop, shift, unshift, splice, sort, reverse), so it is told about the change.</p></details></li>
+      <li><p class="q">Is it true that in Vue 2, calling `this.songs.filter(s =&gt; s.min &gt; 3)` without assigning the result removes songs from the screen?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> filter does not change the array; it returns a new one. You must write this.songs = this.songs.filter(...), and replacing the array is detected.</p></details></li>
+      <li><p class="q">In Vue 2, data is `book: { title: 'Dune' }`. A method runs `this.book.author = 'Herbert'` and the template shows `{{ book.author }}`. What happens?</p>
+        <ol class="options"><li>"Herbert" appears at once</li><li>Vue throws an error</li><li>The page shows the word "undefined"</li><li>Nothing changes on screen, because Vue 2 does not track properties added later</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Vue 2 makes properties reactive when the instance is created. A new key added later is not tracked. Declare author: '' in data, or use this.$set(this.book, 'author', 'Herbert').</p></details></li>
+      <li><p class="q">Is it true that in Vue 3, `this.songs[0] = 'New song'` updates the screen?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Vue 3 tracks data with JavaScript Proxies, which see index assignments and new properties. The caveat only applies to Vue 2.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>In the example, the watcher runs on <em>every</em> keystroke and starts a new timer each time. Real apps often wait until the user stops typing ("debouncing") before saving.</li>
+      <li>Changing a property that already exists, like <code>this.songs[0].min++</code>, is detected in Vue 2: the caveat is only about array indexes, length and new keys.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Watcher options: <code>deep</code> and <code>immediate</code></li>
+      <li>Computed setters (<code>get</code> and <code>set</code>)</li>
+      <li>Components, props and lifecycle hooks (next lesson in the series)</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="vue-computed-methods-and-watch.quiz.json">vue-computed-methods-and-watch.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

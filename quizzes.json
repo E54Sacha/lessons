@@ -400,6 +400,16 @@
       "page": "cs/web-development/static-sites-and-i18n-routing.html"
     },
     {
+      "id": "cs/web-development/vue-computed-methods-and-watch",
+      "title": "Vue computed properties, methods and watchers",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/web-development/vue-computed-methods-and-watch.quiz.json",
+      "page": "cs/web-development/vue-computed-methods-and-watch.html"
+    },
+    {
       "id": "cs/web-development/vue-directives",
       "title": "Vue directives: v-bind, v-model, v-if, v-show, v-for",
       "subject": "cs",
