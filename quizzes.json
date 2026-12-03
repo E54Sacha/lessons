@@ -310,6 +310,16 @@
       "page": "cs/operating-systems/os-structure-and-system-calls.html"
     },
     {
+      "id": "cs/operating-systems/page-faults-and-page-replacement",
+      "title": "Page faults and page replacement",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/page-faults-and-page-replacement.quiz.json",
+      "page": "cs/operating-systems/page-faults-and-page-replacement.html"
+    },
+    {
       "id": "cs/operating-systems/processes-fork-pipes-and-threads",
       "title": "Processes, fork, pipes and threads",
       "subject": "cs",

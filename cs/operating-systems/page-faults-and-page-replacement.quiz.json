@@ -1,0 +1,201 @@
+{
+  "lesson": "cs/operating-systems/page-faults-and-page-replacement",
+  "title": "Page faults and page replacement",
+  "subject": "cs",
+  "topic": "operating-systems",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "true_false",
+      "question": "Is it true that pure demand paging loads all the pages of a process before it starts?",
+      "answer": false,
+      "explanation": "A page is loaded only when it is first used. At the start, none of them is in RAM."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "In a page table entry, the _____ bit says whether the page is legal and currently in RAM.",
+      "answer": "valid",
+      "accept": [
+        "valid-invalid",
+        "valid–invalid",
+        "valid/invalid",
+        "validity",
+        "present"
+      ],
+      "explanation": "The MMU checks this bit during translation. If it is set to invalid, the access causes a trap to the OS."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "A process accesses a page marked invalid in its page table. What happens first?",
+      "options": [
+        "The page is read from the disk",
+        "A victim page is removed",
+        "The hardware traps to the OS",
+        "The instruction is restarted"
+      ],
+      "answer": 2,
+      "explanation": "The OS must take control before anything else can happen. Reading the disk comes later, after the OS has checked that the access is legal and found a frame."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "During a page fault, the OS finds that the access is legal and that a frame is free. What does it do next?",
+      "options": [
+        "It reads the page from disk into the frame",
+        "It sets the page's bit to valid",
+        "It restarts the instruction",
+        "It chooses a victim page"
+      ],
+      "answer": 0,
+      "explanation": "The page must be in the frame before the table says it is valid. No victim is needed, because a frame is free."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "Why must the OS restart the instruction that caused a page fault?",
+      "answer": "The instruction could not finish, because its page was not in RAM.",
+      "explanation": "Once the page is loaded, running the instruction again lets the access succeed, as if the page had always been there."
+    },
+    {
+      "id": "q6",
+      "type": "true_false",
+      "question": "Is it true that every page fault makes the OS terminate the process?",
+      "answer": false,
+      "explanation": "If the access is legal, the OS loads the page and the process continues. The OS normally stops the process only if the access is illegal."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "Use EAT = (1 − p) × m + p × s, with memory access m = 80 ns, page fault service time s = 3,000,000 ns and fault rate p = 0.001. What is the EAT?",
+      "options": [
+        "About 83 ns",
+        "About 3,080 ns",
+        "About 380 ns",
+        "About 3,000,080 ns"
+      ],
+      "answer": 1,
+      "explanation": "0.999 × 80 + 0.001 × 3,000,000 = 79.92 + 3,000 = 3,079.92 ns. 3,000,080 ns forgets to multiply the service time by the fault rate."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "Three frames start empty. The references are 5, 2, 8, 5, 1. When page 1 is loaded, FIFO removes page _____.",
+      "answer": "5",
+      "accept": [
+        "five",
+        "page 5"
+      ],
+      "explanation": "Page 5 was loaded first. Its second use is a hit, and a hit does not change the FIFO order."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "Three frames start empty. The references are 5, 2, 8, 5, 1. When page 1 is loaded, LRU removes page _____.",
+      "answer": "2",
+      "accept": [
+        "two",
+        "page 2"
+      ],
+      "explanation": "Page 5 was just used again and page 8 was used after page 2. So page 2 is the least recently used."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "Pages 3, 6 and 9 fill all the frames. The next references are 1, 6, 3, 9, 6. Which page does the optimal algorithm remove to load page 1?",
+      "options": [
+        "Page 3",
+        "Page 6",
+        "Page 1",
+        "Page 9"
+      ],
+      "answer": 3,
+      "explanation": "Optimal removes the page whose next use is furthest away. After page 1, the next uses come in the order 6, 3, 9. Page 6 is used again soonest."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "Two frames start empty and first loads count as faults. With FIFO, the references 1, 2, 1, 3, 1, 2 cause _____ page faults.",
+      "answer": "5",
+      "accept": [
+        "five"
+      ],
+      "explanation": "1 and 2 fault, then 1 is a hit. 3 removes 1, then 1 removes 2, then 2 removes 3. That makes 2 + 3 = 5 faults."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Three frames start empty and first loads count as faults. How many page faults does LRU cause with the references 2, 5, 7, 2, 9, 2, 5?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "answer": 1,
+      "explanation": "2, 5 and 7 fault, 2 is a hit, 9 removes 5, 2 is a hit, and 5 removes 7: 5 faults. FIFO would give 6, because it would remove page 2 when 9 arrives."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that giving FIFO more frames can sometimes cause more page faults?",
+      "answer": true,
+      "explanation": "This is Belady's anomaly. FIFO ignores how pages are used, so with some reference strings a larger memory keeps worse pages."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "Which two page replacement algorithms never show Belady's anomaly?",
+      "options": [
+        "LRU and optimal",
+        "FIFO and LRU",
+        "FIFO and optimal",
+        "None, every algorithm can show it"
+      ],
+      "answer": 0,
+      "explanation": "With LRU and optimal, the pages kept with n frames are also kept with n + 1 frames, so faults cannot increase. FIFO does not have this property."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "Why can't a normal OS use the optimal page replacement algorithm, and what is it useful for?",
+      "answer": "It needs to know the future references, which the OS does not know. It is used as a reference point.",
+      "explanation": "No algorithm can cause fewer faults, so others are compared with it."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "The victim page has a dirty bit of 0 and a valid copy exists on disk. What does the OS do with its content?",
+      "options": [
+        "It writes it to disk",
+        "It copies it to another frame",
+        "It drops it without writing it",
+        "It stops the process that owns it"
+      ],
+      "answer": 2,
+      "explanation": "Dirty bit 0 means the page was not modified, so the disk copy is still correct. Writing it would waste a disk transfer."
+    },
+    {
+      "id": "q17",
+      "type": "fill_blank",
+      "question": "Reading or writing one page on disk takes 6 ms. No frame is free and the victim is dirty. The page transfers for this fault take _____ ms in total, one after the other.",
+      "answer": "12",
+      "accept": [
+        "12 ms",
+        "12ms",
+        "twelve"
+      ],
+      "explanation": "The old page must be written (6 ms), then the new page is read (6 ms). A clean victim would need only the read."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "A system is thrashing and its CPU use is low. Why does starting more processes make things worse?",
+      "answer": "Each process gets even fewer frames, so there are even more page faults. The processes mostly wait for the disk, so CPU use drops further.",
+      "explanation": "The cure is to run fewer processes or add RAM."
+    }
+  ]
+}

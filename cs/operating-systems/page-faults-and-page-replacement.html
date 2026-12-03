@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page faults and page replacement · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="page-faults-and-page-replacement.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">📄</span>Page faults and page replacement</h1>
+    <p class="lede">What the OS does when a page is not in RAM, and how it chooses which page to remove.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A program rarely needs all its pages at once. With <strong>demand paging</strong>, the OS loads a page only when the program uses it. If the page is not in RAM, the access causes a <strong>page fault</strong>, and the OS brings the page from the disk. If RAM is full, another page must leave: this is <strong>page replacement</strong>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Your desk is the RAM and the library is the disk. You fetch a book only when you need it. When the desk is full, you must return one book first.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">Is the page's valid bit set?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">valid</span><div class="node c-green"><i class="fa-solid fa-memory"></i>Page in RAM<small>normal access</small></div></div>
+        <div class="branch"><span class="chip c-orange">invalid, legal</span><div class="node c-orange"><i class="fa-solid fa-hard-drive"></i>Load the page<small>then retry</small></div></div>
+        <div class="branch"><span class="chip c-red">invalid, illegal</span><div class="node c-red"><i class="fa-solid fa-xmark"></i>Stop the process</div></div>
+      </div>
+      <figcaption>An invalid bit causes a trap. The OS then decides between the last two cases.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Valid bit</dt><dd>A bit in the page table entry: valid means the page is legal and in RAM.</dd></div>
+      <div><dt>Page fault</dt><dd>A trap (a jump into the OS) caused by an access to a page marked invalid.</dd></div>
+      <div><dt>Victim</dt><dd>The page chosen to leave RAM.</dd></div>
+      <div><dt>Dirty bit</dt><dd>A bit that says the page was modified since it was loaded.</dd></div>
+      <div><dt>Thrashing</dt><dd>The system spends more time moving pages than running programs.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <p>The page fault steps, in order:</p>
+    <ol class="steps">
+      <li><strong>Trap.</strong> The MMU sees the invalid bit. The hardware traps to the OS, and the process state is saved.</li>
+      <li><strong>Check.</strong> The OS checks whether the access is legal. If not, it stops the process.</li>
+      <li><strong>Find a frame.</strong> Use a free frame. If there is none, choose a victim and mark it invalid. If it is dirty, write it to disk first.</li>
+      <li><strong>Read the page</strong> from disk into the frame. The process waits, and the CPU can run another one.</li>
+      <li><strong>Update the page table:</strong> store the frame number and set the bit to valid.</li>
+      <li><strong>Restart the instruction</strong> that caused the fault.</li>
+    </ol>
+    <p>Three ways to choose the victim:</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-orange"><i class="fa-solid fa-hourglass-half"></i><div><strong>FIFO</strong><span>Remove the page loaded the longest time ago.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-clock-rotate-left"></i><div><strong>LRU (least recently used)</strong><span>Remove the page not used for the longest time.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-star"></i><div><strong>Optimal</strong><span>Remove the page whose next use is furthest away, or never.</span></div></div>
+      </div>
+      <figcaption>FIFO looks at loading time, LRU at the past, optimal at the future.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>A hit changes the LRU order, but <strong>not</strong> the FIFO order. In FIFO, only the loading time counts.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>A. One reference string, three algorithms</h3>
+    <p>Three frames, empty at the start. First loads count as faults. F marks a fault.</p>
+<pre><code>Reference  4  1  7  4  2  4  1  3  4  7  2  4
+
+FIFO       4  4  4  4  2  2  2  3  3  3  3  4
+           -  1  1  1  1  4  4  4  4  7  7  7
+           -  -  7  7  7  7  1  1  1  1  2  2
+           F  F  F  .  F  F  F  F  .  F  F  F   <span class="comment"># 10 faults</span>
+
+LRU        4  4  4  4  4  4  4  4  4  4  4  4
+           -  1  1  1  2  2  2  3  3  3  2  2
+           -  -  7  7  7  7  1  1  1  7  7  7
+           F  F  F  .  F  .  F  F  .  F  F  .   <span class="comment"># 8 faults</span>
+
+Optimal    4  4  4  4  4  4  4  4  4  4  4  4
+           -  1  1  1  1  1  1  3  3  7  7  7
+           -  -  7  7  2  2  2  2  2  2  2  2
+           F  F  F  .  F  .  .  F  .  F  .  .   <span class="comment"># 6 faults</span></code></pre>
+    <p>Look at the fifth reference (page 2), when RAM holds 4, 1 and 7:</p>
+    <ul>
+      <li><strong>FIFO</strong> removes 4, the first one loaded. But 4 is needed at once: a new fault.</li>
+      <li><strong>LRU</strong> removes 1. Page 4 was just used, and 7 was used after 1.</li>
+      <li><strong>Optimal</strong> removes 7. The next uses are 4 (6th), 1 (7th) and 7 (10th).</li>
+    </ul>
+    <p>The later victims, in order:</p>
+    <ul>
+      <li><strong>FIFO:</strong> 1, 7, 2, 4, 1, 3.</li>
+      <li><strong>LRU:</strong> 7, 2, 1, 3.</li>
+      <li><strong>Optimal:</strong> 1 (never used again), then 3 (never used again).</li>
+    </ul>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-orange"><div class="value">10</div><div class="label">FIFO faults</div></div>
+        <div class="stat c-blue"><div class="value">8</div><div class="label">LRU faults</div></div>
+        <div class="stat c-green"><div class="value">6</div><div class="label">optimal faults</div></div>
+      </div>
+      <figcaption>12 references, 3 frames. Optimal is always the minimum; LRU usually, but not always, beats FIFO.</figcaption>
+    </figure>
+
+    <h3>B. Belady's anomaly</h3>
+    <p>More frames should mean fewer faults. With FIFO, this can fail. The classic string A B C D A B E A B C D E gives <strong>9 faults with 3 frames</strong>, but <strong>10 faults with 4 frames</strong>. LRU and optimal never have this anomaly.</p>
+
+    <h3>C. Effective access time with faults</h3>
+    <p>Memory access \(m = 100\) ns. Page fault service time \(s = 5\) ms = 5,000,000 ns (the total time of an access that faults). Fault rate \(p = 0.001\), one access in 1,000.</p>
+    <div class="math">$$EAT = (1 - p)\,m + p\,s$$</div>
+    <div class="math">$$EAT = 0.999 \times 100 + 0.001 \times 5000000 = 99.9 + 5000 = 5099.9\ \text{ns}$$</div>
+    <p>About 51 times slower than 100 ns, with only one fault in 1,000 accesses. The fault rate must stay tiny.</p>
+
+    <h3>D. The cost of a dirty victim</h3>
+    <p>Suppose one page transfer takes 5 ms. A clean victim needs one transfer (read the new page): 5 ms. A dirty victim needs two (write the old page, read the new one): 10 ms.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Programs can be larger than RAM.</li>
+        <li>Programs start faster, and more of them fit in RAM.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>A page fault is very slow compared with a memory access.</li>
+        <li><strong>Thrashing:</strong> with too few frames per process, faults never stop and CPU use drops. Cure: run fewer processes at once, or add RAM.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Second chance (clock):</strong> FIFO that spares a page used recently; a cheap approximation of LRU.</div>
+      <div><strong>Prepaging:</strong> load several pages before they are requested, hoping they will be used.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Is it true that pure demand paging loads all the pages of a process before it starts?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A page is loaded only when it is first used. At the start, none of them is in RAM.</p></details></li>
+      <li><p class="q">In a page table entry, the _____ bit says whether the page is legal and currently in RAM.</p>
+        <details><summary>Answer</summary><p><strong>Valid.</strong> The MMU checks this bit during translation. If it is set to invalid, the access causes a trap to the OS.</p></details></li>
+      <li><p class="q">A process accesses a page marked invalid in its page table. What happens first?</p>
+        <ol class="options"><li>The page is read from the disk</li><li>A victim page is removed</li><li>The hardware traps to the OS</li><li>The instruction is restarted</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The OS must take control before anything else can happen. Reading the disk comes later, after the OS has checked that the access is legal and found a frame.</p></details></li>
+      <li><p class="q">During a page fault, the OS finds that the access is legal and that a frame is free. What does it do next?</p>
+        <ol class="options"><li>It reads the page from disk into the frame</li><li>It sets the page's bit to valid</li><li>It restarts the instruction</li><li>It chooses a victim page</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The page must be in the frame before the table says it is valid. No victim is needed, because a frame is free.</p></details></li>
+      <li><p class="q">Why must the OS restart the instruction that caused a page fault?</p>
+        <details><summary>Answer</summary><p>The instruction could not finish, because its page was not in RAM. Once the page is loaded, running the instruction again lets the access succeed, as if the page had always been there.</p></details></li>
+      <li><p class="q">Is it true that every page fault makes the OS terminate the process?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> If the access is legal, the OS loads the page and the process continues. The OS normally stops the process only if the access is illegal.</p></details></li>
+      <li><p class="q">Use EAT = (1 − p) × m + p × s, with memory access m = 80 ns, page fault service time s = 3,000,000 ns and fault rate p = 0.001. What is the EAT?</p>
+        <ol class="options"><li>About 83 ns</li><li>About 3,080 ns</li><li>About 380 ns</li><li>About 3,000,080 ns</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 0.999 × 80 + 0.001 × 3,000,000 = 79.92 + 3,000 = 3,079.92 ns. 3,000,080 ns forgets to multiply the service time by the fault rate.</p></details></li>
+      <li><p class="q">Three frames start empty. The references are 5, 2, 8, 5, 1. When page 1 is loaded, FIFO removes page _____.</p>
+        <details><summary>Answer</summary><p><strong>5.</strong> Page 5 was loaded first. Its second use is a hit, and a hit does not change the FIFO order.</p></details></li>
+      <li><p class="q">Three frames start empty. The references are 5, 2, 8, 5, 1. When page 1 is loaded, LRU removes page _____.</p>
+        <details><summary>Answer</summary><p><strong>2.</strong> Page 5 was just used again and page 8 was used after page 2. So page 2 is the least recently used.</p></details></li>
+      <li><p class="q">Pages 3, 6 and 9 fill all the frames. The next references are 1, 6, 3, 9, 6. Which page does the optimal algorithm remove to load page 1?</p>
+        <ol class="options"><li>Page 3</li><li>Page 6</li><li>Page 1</li><li>Page 9</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Optimal removes the page whose next use is furthest away. After page 1, the next uses come in the order 6, 3, 9. Page 6 is used again soonest.</p></details></li>
+      <li><p class="q">Two frames start empty and first loads count as faults. With FIFO, the references 1, 2, 1, 3, 1, 2 cause _____ page faults.</p>
+        <details><summary>Answer</summary><p><strong>5.</strong> 1 and 2 fault, then 1 is a hit. 3 removes 1, then 1 removes 2, then 2 removes 3. That makes 2 + 3 = 5 faults.</p></details></li>
+      <li><p class="q">Three frames start empty and first loads count as faults. How many page faults does LRU cause with the references 2, 5, 7, 2, 9, 2, 5?</p>
+        <ol class="options"><li>4</li><li>5</li><li>6</li><li>7</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 2, 5 and 7 fault, 2 is a hit, 9 removes 5, 2 is a hit, and 5 removes 7: 5 faults. FIFO would give 6, because it would remove page 2 when 9 arrives.</p></details></li>
+      <li><p class="q">Is it true that giving FIFO more frames can sometimes cause more page faults?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> This is Belady's anomaly. FIFO ignores how pages are used, so with some reference strings a larger memory keeps worse pages.</p></details></li>
+      <li><p class="q">Which two page replacement algorithms never show Belady's anomaly?</p>
+        <ol class="options"><li>LRU and optimal</li><li>FIFO and LRU</li><li>FIFO and optimal</li><li>None, every algorithm can show it</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> With LRU and optimal, the pages kept with n frames are also kept with n + 1 frames, so faults cannot increase. FIFO does not have this property.</p></details></li>
+      <li><p class="q">Why can't a normal OS use the optimal page replacement algorithm, and what is it useful for?</p>
+        <details><summary>Answer</summary><p>It needs to know the future references, which the OS does not know. It is used as a reference point: no algorithm can cause fewer faults, so others are compared with it.</p></details></li>
+      <li><p class="q">The victim page has a dirty bit of 0 and a valid copy exists on disk. What does the OS do with its content?</p>
+        <ol class="options"><li>It writes it to disk</li><li>It copies it to another frame</li><li>It drops it without writing it</li><li>It stops the process that owns it</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Dirty bit 0 means the page was not modified, so the disk copy is still correct. Writing it would waste a disk transfer.</p></details></li>
+      <li><p class="q">Reading or writing one page on disk takes 6 ms. No frame is free and the victim is dirty. The page transfers for this fault take _____ ms in total, one after the other.</p>
+        <details><summary>Answer</summary><p><strong>12.</strong> The old page must be written (6 ms), then the new page is read (6 ms). A clean victim would need only the read.</p></details></li>
+      <li><p class="q">A system is thrashing and its CPU use is low. Why does starting more processes make things worse?</p>
+        <details><summary>Answer</summary><p>Each process gets even fewer frames, so there are even more page faults. The processes mostly wait for the disk, so CPU use drops further. The cure is to run fewer processes or add RAM.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>The working-set model, which estimates how many frames a process needs</li>
+      <li>The second chance (clock) algorithm, step by step</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="page-faults-and-page-replacement.quiz.json">page-faults-and-page-replacement.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
