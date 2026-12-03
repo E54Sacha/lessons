@@ -1,0 +1,201 @@
+{
+  "lesson": "cs/computer-architecture/embedded-system-design",
+  "title": "Embedded system design: from requirements to state machines",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "A computer built into a device to do a specific job is called an _____ system.",
+      "answer": "embedded",
+      "accept": [
+        "embedded system",
+        "an embedded"
+      ],
+      "explanation": "The computer is hidden inside a product, such as a microwave, instead of being a general-purpose machine."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which of these is a functional requirement for a garden sprinkler?",
+      "options": [
+        "It must cost less than 45 €",
+        "It must run for a year on one battery",
+        "It must weigh less than 300 g",
+        "It must open the valve when the soil is dry"
+      ],
+      "answer": 3,
+      "explanation": "Opening the valve is something the system does. B is tempting because it says \"run\", but battery life is a quality, so it is non-functional."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that \"respond within 10 ms\" is usually classed as a non-functional requirement?",
+      "answer": true,
+      "explanation": "It says how fast the system must work, not which action it performs. Performance, cost and power are non-functional."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "A device draws 2 mA on average from an ideal 600 mAh battery. It runs for _____ hours.",
+      "answer": "300",
+      "accept": [
+        "300 h",
+        "300 hours",
+        "three hundred"
+      ],
+      "explanation": "Battery life is capacity divided by average current: 600 / 2 = 300 hours, or 12.5 days. Power is a key constraint of embedded systems."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "In top-down embedded design, what is the usual order of the levels?",
+      "options": [
+        "Specification, requirements, architecture, components, integration",
+        "Requirements, architecture, specification, components, integration",
+        "Requirements, specification, architecture, components, integration",
+        "Requirements, specification, components, architecture, integration"
+      ],
+      "answer": 2,
+      "explanation": "We first say what is wanted, then define it exactly, then decide how to build it. B is tempting, but you need the precise \"what\" before choosing the \"how\"."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "Why should a specification normally not say which memory chip the device will use?",
+      "answer": "The specification describes what the system does, not how it is built.",
+      "explanation": "The choice of parts belongs to later levels, so designers stay free to find the best solution."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "A team draws a block diagram and decides which functions go in hardware and which in software. Which design level is this?",
+      "options": [
+        "Architecture",
+        "Requirements",
+        "Component design",
+        "Integration"
+      ],
+      "answer": 0,
+      "explanation": "Architecture defines the big blocks and how they connect. Component design is tempting, but it comes next and details the inside of each block."
+    },
+    {
+      "id": "q8",
+      "type": "true_false",
+      "question": "Is it true that the best integration method is to connect all the components at once, then test?",
+      "answer": false,
+      "explanation": "Adding a few components at a time is safer. When a test fails, the bug is probably linked to what was just added."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "A team starts from tested modules it already owns and combines them into a product. Which design approach is this?",
+      "options": [
+        "Top-down",
+        "Bottom-up",
+        "Requirements analysis",
+        "Sequence modelling"
+      ],
+      "answer": 1,
+      "explanation": "Bottom-up design starts from concrete components and builds upward. Top-down is the opposite: it starts from the whole system and splits it."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "What is the main risk of a purely top-down design when the team has never built a similar product?",
+      "answer": "The early choices rest on guesses about the components. If a part turns out to be too slow, too big or too expensive, the problem appears late and the high-level design must be redone.",
+      "explanation": "Testing the critical parts early reduces this risk."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "Adding detail to a design little by little, from one level to the next, is called stepwise _____.",
+      "answer": "refinement",
+      "accept": [
+        "refinements",
+        "stepwise refinement"
+      ],
+      "explanation": "Each step makes the previous description more precise, and you check that it still meets the requirements."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "A UML class named Pump contains these four items. Which one is an operation?",
+      "options": [
+        "flowRate: int",
+        "isRunning: bool",
+        "start()",
+        "maxPressure: int"
+      ],
+      "answer": 2,
+      "explanation": "Operations are actions and become methods in code. The other three are attributes: they hold data and become variables. \"isRunning\" sounds like an action, but it only stores a value."
+    },
+    {
+      "id": "q13",
+      "type": "fill_blank",
+      "question": "In a UML sequence diagram, the dashed vertical line under an object is called its _____.",
+      "answer": "lifeline",
+      "accept": [
+        "life line",
+        "life-line",
+        "lifelines"
+      ],
+      "explanation": "It shows that the object exists during that time. Time passes from top to bottom."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "In a UML sequence diagram, what does a narrow rectangle on an object's dashed line show?",
+      "figure": "<svg viewBox=\"0 0 300 160\" role=\"img\" aria-label=\"Two objects with dashed vertical lines, a message between them and a narrow rectangle on the second line\"><rect x=\"20\" y=\"8\" width=\"90\" height=\"30\" rx=\"5\" fill=\"#8a94a3\" fill-opacity=\"0.18\" stroke=\"#8a94a3\" stroke-width=\"2\"/><rect x=\"190\" y=\"8\" width=\"90\" height=\"30\" rx=\"5\" fill=\"#8a94a3\" fill-opacity=\"0.18\" stroke=\"#8a94a3\" stroke-width=\"2\"/><g font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" text-anchor=\"middle\" fill=\"currentColor\"><text x=\"65\" y=\"28\">Button</text><text x=\"235\" y=\"28\">Motor</text><text x=\"148\" y=\"64\">start()</text></g><path d=\"M65 38 V152 M235 38 V152\" stroke=\"#8a94a3\" stroke-width=\"2\" stroke-dasharray=\"6 5\" fill=\"none\"/><rect x=\"227\" y=\"70\" width=\"16\" height=\"56\" fill=\"#e8792b\"/><path d=\"M65 74 H224 M216 69 L224 74 L216 79\" stroke=\"#5b7fe0\" stroke-width=\"2.5\" fill=\"none\"/></svg>",
+      "options": [
+        "The object is deleted",
+        "The object stores an attribute",
+        "The object waits for its creation",
+        "The object is active (focus of control)"
+      ],
+      "answer": 3,
+      "explanation": "The rectangle is the focus of control: the object is doing work during that time. The dashed line alone only says that the object exists."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that a Moore machine's output can depend directly on the current input, without a state change?",
+      "answer": false,
+      "explanation": "Moore outputs depend only on the current state. An output that depends on the state and the input describes a Mealy machine."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "A state machine repeats A (12 s), B (5 s), C (8 s), then A again. It enters A at t = 0. Which state is it in at t = 40 s?",
+      "options": [
+        "A",
+        "B",
+        "C",
+        "It has stopped"
+      ],
+      "answer": 1,
+      "explanation": "One cycle lasts 12 + 5 + 8 = 25 s. At t = 40 s, we are 15 s into the second cycle. A covers 0 to 12 s and B covers 12 to 17 s, so the state is B."
+    },
+    {
+      "id": "q17",
+      "type": "fill_blank",
+      "question": "A timer interrupt updates a state machine every 50 ms. A state that lasts 4 s needs _____ timer ticks.",
+      "answer": "80",
+      "accept": [
+        "80 ticks",
+        "eighty"
+      ],
+      "explanation": "4 s is 4,000 ms, and 4,000 / 50 = 80. The code counts ticks, so each duration must be converted."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "An oven's HEAT state lasts 20 s. At 14 s the door opens and it goes to IDLE. Every state change resets the timer. After a restart, how long does HEAT last, and why?",
+      "answer": "It lasts a full 20 s. Leaving HEAT reset the timer to 0, so the first 14 s are forgotten.",
+      "explanation": "To heat only the missing 6 s, the machine would have to save the elapsed time."
+    }
+  ]
+}

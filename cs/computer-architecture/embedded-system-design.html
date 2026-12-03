@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embedded system design: from requirements to state machines · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="embedded-system-design.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">📟</span>Embedded system design: from requirements to state machines</h1>
+    <p class="lede">How to go from "I want a device that..." to a precise design that can be built and tested.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An <strong>embedded system</strong> is a computer built into a device to do a specific job. Think of a microwave, a thermostat or a car's brakes. It has tight <strong>constraints</strong>: deadlines, cost, power, size and safety. So we design it in levels, from what the customer wants to parts that work together.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Building a house: the family's wishes, the signed contract, the floor plan, the details of each room, then the final assembly and inspection.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-comments"></i><div><strong>1 · Requirements</strong><span>What the customer wants, in plain language.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-file-lines"></i><div><strong>2 · Specification</strong><span>Exactly what the system does: the contract.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-sitemap"></i><div><strong>3 · Architecture</strong><span>The big hardware and software blocks. The CPU type is chosen here.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-microchip"></i><div><strong>4 · Component design</strong><span>Each block in detail: circuits and code.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-puzzle-piece"></i><div><strong>5 · Integration</strong><span>Put the blocks together step by step, and test.</span></div></div>
+      </div>
+      <figcaption>The five design levels. Blue says what, purple says how, green makes it work.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Functional requirement</dt><dd>Something the system does, such as "show the temperature".</dd></div>
+      <div><dt>Non-functional requirement</dt><dd>A quality or limit, such as price, battery life, weight or response time.</dd></div>
+      <div><dt>UML</dt><dd>A standard set of diagrams for drawing the structure and behaviour of a system.</dd></div>
+      <div><dt>Finite state machine (FSM)</dt><dd>A model with a fixed number of states and rules for moving between them.</dd></div>
+      <div><dt>Moore machine</dt><dd>An FSM whose outputs depend only on the current state.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Collect the requirements.</strong> Separate functional from non-functional ones. Give numbers when you can.</li>
+      <li><strong>Write the specification.</strong> It says <em>what</em> the system does, not how it is built.</li>
+      <li><strong>Choose the architecture.</strong> It says <em>how</em>: draw a block diagram and decide what is hardware and what is software.</li>
+      <li><strong>Design the components.</strong> Buy ready-made parts or create your own.</li>
+      <li><strong>Integrate gradually.</strong> Add a few blocks at a time, so a new bug is easy to locate.</li>
+    </ol>
+
+    <h3>Three directions</h3>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">top-down</span><p>Start from the whole system and split it. Clear overall view, but real component problems appear late.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-purple"><span class="chip c-purple">bottom-up</span><p>Start from components and combine them. Concrete and reusable, but the result may miss the customer's need.</p></div>
+      </div>
+      <figcaption>Real projects mix both: lower levels send useful facts back up.</figcaption>
+    </figure>
+    <p><strong>Stepwise refinement</strong> means adding detail little by little. At each level, you check that the design still meets the requirements.</p>
+
+    <h3>Two UML diagrams</h3>
+    <p>A <strong>class diagram</strong> shows structure. <strong>Attributes</strong> are data and become variables. <strong>Operations</strong> are actions and become methods (functions of the class).</p>
+    <figure class="illus">
+      <svg viewBox="0 0 460 160" role="img" aria-label="Class Controller with attributes state and timer and operations pressStart and tick, linked to class UvLamp with attribute isOn and operations on and off">
+        <rect class="svg-accent" x="10" y="10" width="190" height="140" rx="6"/>
+        <path class="svg-line" d="M10 42 H200 M10 94 H200 M200 80 H280"/>
+        <rect class="svg-box" x="280" y="10" width="170" height="140" rx="6"/>
+        <path class="svg-line" d="M280 42 H450 M280 94 H450"/>
+        <g class="svg-strong" text-anchor="middle"><text x="105" y="32">Controller</text><text x="365" y="32">UvLamp</text></g>
+        <g class="svg-text"><text x="22" y="63">state: State</text><text x="22" y="85">timer: int</text><text x="22" y="117">pressStart()</text><text x="22" y="139">tick()</text><text x="292" y="63">isOn: bool</text><text x="292" y="117">on()</text><text x="292" y="139">off()</text></g>
+      </svg>
+      <figcaption>A class box has three parts: name, attributes, operations.</figcaption>
+    </figure>
+    <p>A <strong>sequence diagram</strong> shows messages over time, from top to bottom. The <strong>lifeline</strong> is the dashed vertical line under an object. The <strong>focus of control</strong> is the narrow rectangle on it: the object is active.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 480 270" role="img" aria-label="Sequence diagram: the user sends pressStart to the controller, the controller sends on to the lamp, and 40 seconds later sends off">
+        <rect class="svg-box" x="20" y="10" width="100" height="34" rx="6"/><rect class="svg-accent" x="180" y="10" width="120" height="34" rx="6"/><rect class="svg-box" x="360" y="10" width="100" height="34" rx="6"/>
+        <g class="svg-text" text-anchor="middle"><text x="70" y="33">User</text><text x="240" y="33">Controller</text><text x="410" y="33">UvLamp</text></g>
+        <path class="svg-line" stroke-dasharray="6 5" d="M70 44 V260 M240 44 V260 M410 44 V260"/>
+        <rect class="svg-accent" x="233" y="76" width="14" height="48"/><rect class="svg-accent" x="403" y="104" width="14" height="20"/>
+        <rect class="svg-accent" x="233" y="194" width="14" height="44"/><rect class="svg-accent" x="403" y="212" width="14" height="20"/>
+        <path class="svg-arrow" d="M70 82 H231 M223 77 L231 82 L223 87 M247 110 H401 M393 105 L401 110 L393 115 M247 218 H401 M393 213 L401 218 L393 223"/>
+        <g class="svg-label" text-anchor="middle"><text x="150" y="73">pressStart()</text><text x="325" y="101">on()</text><text x="325" y="209">off()</text><text x="150" y="164">40 s pass</text></g>
+      </svg>
+      <figcaption>Dashed lines are lifelines. Narrow rectangles are the focus of control.</figcaption>
+    </figure>
+
+    <h3>State machines</h3>
+    <p>In each state, ask: which outputs are on, what can happen, and where do we go next? If no condition is true, stay. Reset the timer at each state change.</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>In a Moore machine, write outputs <strong>inside the states</strong>, not on the arrows. An input changes the output only by changing the state. In a <em>Mealy</em> machine, outputs depend on the state and the inputs.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Our invented device is a cup steriliser. Press start with the lid closed: a UV lamp runs for 40 s, then a buzzer sounds for 3 s. Opening the lid while the lamp is on must stop it.</p>
+
+    <h3>Step 1: sort the requirements</h3>
+    <ul>
+      <li><strong>Functional:</strong> run the lamp, sound the buzzer, stop if the lid opens.</li>
+      <li><strong>Non-functional:</strong> price under 35 €, weight under 400 g, lamp off within 0.2 s.</li>
+    </ul>
+
+    <h3>Step 2: list states and outputs</h3>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-gray"><i class="fa-solid fa-pause"></i><span class="tag">IDLE</span>Lamp 0, buzzer 0<small>state after reset</small></div>
+        <div class="arrow">start, lid closed</div>
+        <div class="node c-purple"><i class="fa-solid fa-lightbulb"></i><span class="tag">CLEAN</span>Lamp 1, buzzer 0</div>
+        <div class="arrow">timer ≥ 40 s</div>
+        <div class="node c-green"><i class="fa-solid fa-bell"></i><span class="tag">BEEP</span>Lamp 0, buzzer 1</div>
+      </div>
+      <figcaption>Two more arrows return to IDLE: from CLEAN if the lid opens, and from BEEP after 3 s.</figcaption>
+    </figure>
+
+    <h3>Step 3: fill the state table</h3>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Current state</th><th>Lamp</th><th>Buzzer</th><th>Condition</th><th>Next state</th></tr></thead>
+        <tbody>
+          <tr><td>IDLE</td><td>0</td><td>0</td><td>start pressed and lid closed</td><td><strong>CLEAN</strong></td></tr>
+          <tr><td>IDLE</td><td>0</td><td>0</td><td>otherwise</td><td>IDLE</td></tr>
+          <tr><td>CLEAN</td><td>1</td><td>0</td><td>lid open (checked first)</td><td><strong>IDLE</strong></td></tr>
+          <tr><td>CLEAN</td><td>1</td><td>0</td><td>lid closed and timer ≥ 40 s</td><td><strong>BEEP</strong></td></tr>
+          <tr><td>CLEAN</td><td>1</td><td>0</td><td>otherwise</td><td>CLEAN</td></tr>
+          <tr><td>BEEP</td><td>0</td><td>1</td><td>timer ≥ 3 s</td><td><strong>IDLE</strong></td></tr>
+          <tr><td>BEEP</td><td>0</td><td>1</td><td>otherwise</td><td>BEEP</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The timer returns to 0 at every change of state.</p>
+
+    <h3>Step 4: check with a trace</h3>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Time</th><th>Event</th><th>New state</th></tr></thead>
+        <tbody>
+          <tr><td>0 s</td><td>start, lid closed</td><td>CLEAN</td></tr>
+          <tr><td>15 s</td><td>lid opens</td><td>IDLE (lamp off)</td></tr>
+          <tr><td>20 s</td><td>lid closed again, start</td><td>CLEAN (timer = 0)</td></tr>
+          <tr><td>60 s</td><td>timer reaches 40 s</td><td>BEEP</td></tr>
+          <tr><td>63 s</td><td>timer reaches 3 s</td><td>IDLE</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The second run lasts a full 40 s, because the timer was reset.</p>
+
+    <h3>Step 5: turn CLEAN into code</h3>
+    <p>A timer calls this code every 100 ms, so 40 s is 40 / 0.1 = 400 ticks.</p>
+<pre><code>case CLEAN:                    <span class="comment">/* lamp on in this state */</span>
+    timer++;                   <span class="comment">/* one tick = 100 ms */</span>
+    if (lid_open) {            <span class="comment">/* safety first */</span>
+        state = IDLE;
+        timer = 0;
+    } else if (timer &gt;= 400) { <span class="comment">/* 40 s */</span>
+        state = BEEP;
+        timer = 0;
+    }
+    break;</code></pre>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Mistakes found early, on paper, are cheaper to fix.</li>
+        <li>A state table makes you think about every case, and each row is a test.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Levels are never perfectly separate: you often go back and revise.</li>
+        <li>Large systems can need too many states for one flat diagram.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Mealy machine:</strong> outputs also depend on inputs, which often needs fewer states.</div>
+      <div><strong>Prototyping:</strong> build a quick rough version first, to discover what the customer really wants.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">A computer built into a device to do a specific job is called an _____ system.</p>
+        <details><summary>Answer</summary><p><strong>Embedded.</strong> The computer is hidden inside a product, such as a microwave, instead of being a general-purpose machine.</p></details></li>
+      <li><p class="q">Which of these is a functional requirement for a garden sprinkler?</p>
+        <ol class="options"><li>It must cost less than 45 €</li><li>It must run for a year on one battery</li><li>It must weigh less than 300 g</li><li>It must open the valve when the soil is dry</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Opening the valve is something the system does. B is tempting because it says "run", but battery life is a quality, so it is non-functional.</p></details></li>
+      <li><p class="q">Is it true that "respond within 10 ms" is usually classed as a non-functional requirement?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> It says how fast the system must work, not which action it performs. Performance, cost and power are non-functional.</p></details></li>
+      <li><p class="q">A device draws 2 mA on average from an ideal 600 mAh battery. It runs for _____ hours.</p>
+        <details><summary>Answer</summary><p><strong>300.</strong> Battery life is capacity divided by average current: 600 / 2 = 300 hours, or 12.5 days. Power is a key constraint of embedded systems.</p></details></li>
+      <li><p class="q">In top-down embedded design, what is the usual order of the levels?</p>
+        <ol class="options"><li>Specification, requirements, architecture, components, integration</li><li>Requirements, architecture, specification, components, integration</li><li>Requirements, specification, architecture, components, integration</li><li>Requirements, specification, components, architecture, integration</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> We first say what is wanted, then define it exactly, then decide how to build it. B is tempting, but you need the precise "what" before choosing the "how".</p></details></li>
+      <li><p class="q">Why should a specification normally not say which memory chip the device will use?</p>
+        <details><summary>Answer</summary><p>The specification describes what the system does, not how it is built. The choice of parts belongs to later levels, so designers stay free to find the best solution.</p></details></li>
+      <li><p class="q">A team draws a block diagram and decides which functions go in hardware and which in software. Which design level is this?</p>
+        <ol class="options"><li>Architecture</li><li>Requirements</li><li>Component design</li><li>Integration</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Architecture defines the big blocks and how they connect. Component design is tempting, but it comes next and details the inside of each block.</p></details></li>
+      <li><p class="q">Is it true that the best integration method is to connect all the components at once, then test?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Adding a few components at a time is safer. When a test fails, the bug is probably linked to what was just added.</p></details></li>
+      <li><p class="q">A team starts from tested modules it already owns and combines them into a product. Which design approach is this?</p>
+        <ol class="options"><li>Top-down</li><li>Bottom-up</li><li>Requirements analysis</li><li>Sequence modelling</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Bottom-up design starts from concrete components and builds upward. Top-down is the opposite: it starts from the whole system and splits it.</p></details></li>
+      <li><p class="q">What is the main risk of a purely top-down design when the team has never built a similar product?</p>
+        <details><summary>Answer</summary><p>The early choices rest on guesses about the components. If a part turns out to be too slow, too big or too expensive, the problem appears late and the high-level design must be redone. Testing the critical parts early reduces this risk.</p></details></li>
+      <li><p class="q">Adding detail to a design little by little, from one level to the next, is called stepwise _____.</p>
+        <details><summary>Answer</summary><p><strong>Refinement.</strong> Each step makes the previous description more precise, and you check that it still meets the requirements.</p></details></li>
+      <li><p class="q">A UML class named Pump contains these four items. Which one is an operation?</p>
+        <ol class="options"><li>flowRate: int</li><li>isRunning: bool</li><li>start()</li><li>maxPressure: int</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Operations are actions and become methods in code. The other three are attributes: they hold data and become variables. "isRunning" sounds like an action, but it only stores a value.</p></details></li>
+      <li><p class="q">In a UML sequence diagram, the dashed vertical line under an object is called its _____.</p>
+        <details><summary>Answer</summary><p><strong>Lifeline.</strong> It shows that the object exists during that time. Time passes from top to bottom.</p></details></li>
+      <li><p class="q">In a UML sequence diagram, what does a narrow rectangle on an object's dashed line show?</p>
+        <div class="q-figure"><svg viewBox="0 0 300 160" role="img" aria-label="Two objects with dashed vertical lines, a message between them and a narrow rectangle on the second line"><rect x="20" y="8" width="90" height="30" rx="5" fill="#8a94a3" fill-opacity="0.18" stroke="#8a94a3" stroke-width="2"/><rect x="190" y="8" width="90" height="30" rx="5" fill="#8a94a3" fill-opacity="0.18" stroke="#8a94a3" stroke-width="2"/><g font-family="system-ui,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="currentColor"><text x="65" y="28">Button</text><text x="235" y="28">Motor</text><text x="148" y="64">start()</text></g><path d="M65 38 V152 M235 38 V152" stroke="#8a94a3" stroke-width="2" stroke-dasharray="6 5" fill="none"/><rect x="227" y="70" width="16" height="56" fill="#e8792b"/><path d="M65 74 H224 M216 69 L224 74 L216 79" stroke="#5b7fe0" stroke-width="2.5" fill="none"/></svg></div>
+        <ol class="options"><li>The object is deleted</li><li>The object stores an attribute</li><li>The object waits for its creation</li><li>The object is active (focus of control)</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The rectangle is the focus of control: the object is doing work during that time. The dashed line alone only says that the object exists.</p></details></li>
+      <li><p class="q">Is it true that a Moore machine's output can depend directly on the current input, without a state change?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Moore outputs depend only on the current state. An output that depends on the state and the input describes a Mealy machine.</p></details></li>
+      <li><p class="q">A state machine repeats A (12 s), B (5 s), C (8 s), then A again. It enters A at t = 0. Which state is it in at t = 40 s?</p>
+        <ol class="options"><li>A</li><li>B</li><li>C</li><li>It has stopped</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> One cycle lasts 12 + 5 + 8 = 25 s. At t = 40 s, we are 15 s into the second cycle. A covers 0 to 12 s and B covers 12 to 17 s, so the state is B.</p></details></li>
+      <li><p class="q">A timer interrupt updates a state machine every 50 ms. A state that lasts 4 s needs _____ timer ticks.</p>
+        <details><summary>Answer</summary><p><strong>80.</strong> 4 s is 4,000 ms, and 4,000 / 50 = 80. The code counts ticks, so each duration must be converted.</p></details></li>
+      <li><p class="q">An oven's HEAT state lasts 20 s. At 14 s the door opens and it goes to IDLE. Every state change resets the timer. After a restart, how long does HEAT last, and why?</p>
+        <details><summary>Answer</summary><p>It lasts a full 20 s. Leaving HEAT reset the timer to 0, so the first 14 s are forgotten. To heat only the missing 6 s, the machine would have to save the elapsed time.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Mealy machines, and how to convert one into a Moore machine</li>
+      <li>Polling and interrupts: how the device notices that a button was pressed</li>
+      <li>UML relations: inheritance and composition</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="embedded-system-design.quiz.json">embedded-system-design.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
