@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Vue instance and reactivity · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="vue-instance-and-reactivity.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Web development</nav>
+    <h1><span class="icon">🟢</span>The Vue instance and reactivity</h1>
+    <p class="lede">Vue links your data to the page: change a variable, and the page updates by itself.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p><strong>Vue.js</strong> is a JavaScript <strong>framework</strong> (a ready-made toolbox that gives your code a structure) for building user interfaces. It was created by <strong>Evan You</strong> and first released in <strong>2014</strong>. Vue focuses on the <strong>view layer</strong>: what the user sees. It is called <strong>progressive</strong> because you can add it to one small part of a page, then use more of it as the project grows.</p>
+    <p>Everything starts with a <strong>Vue instance</strong>: a JavaScript object that controls one HTML element. You give it your data. Vue shows that data in the page and keeps the page in sync when the data changes. This is <strong>reactivity</strong>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A departure board at a station. Staff only change the schedule in the computer. The board updates by itself. Nobody climbs a ladder to change the letters by hand.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-database"></i><span class="tag">data</span>temperature: 18</div>
+        <div class="arrow c-purple">Vue watches</div>
+        <div class="node c-purple"><i class="fa-solid fa-gears"></i><span class="tag">Vue instance</span>re-renders</div>
+        <div class="arrow c-purple">updates</div>
+        <div class="node c-green"><i class="fa-solid fa-display"></i><span class="tag">Page</span>"18 °C"</div>
+      </div>
+      <figcaption>You change the data (blue). Vue (purple) updates the page (green) for you.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Vue instance</dt><dd>The object created with <code>new Vue({...})</code> (Vue 2) that controls one part of the page.</dd></div>
+      <div><dt>Reactivity</dt><dd>Vue watches the data and updates the page automatically when it changes.</dd></div>
+      <div><dt>Interpolation</dt><dd>The <code>{{ }}</code> "mustache" syntax that prints a value inside the HTML.</dd></div>
+      <div><dt>DOM</dt><dd>The page seen as a tree of objects that JavaScript can change.</dd></div>
+      <div><dt>Virtual DOM</dt><dd>A light copy of the page kept in memory, which Vue compares to find what really changed.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Load Vue.</strong> There are 4 ways: a <code>&lt;script&gt;</code> tag with a downloaded file, a <strong>CDN</strong> link (a public server that hosts libraries), <code>npm install vue</code>, or a full project made by a CLI tool (<code>npm create vue@latest</code>).</li>
+      <li><strong>Create the instance.</strong> In Vue 2: <code>new Vue({ el: '#app', data: {...}, methods: {...} })</code>. <code>el</code> is the CSS selector of the element Vue controls.</li>
+      <li><strong>Put data in <code>data</code></strong> and functions in <code>methods</code>. Inside a method, <code>this</code> is the instance, so <code>this.city</code> reads the data <code>city</code>.</li>
+      <li><strong>Show it with interpolation:</strong> <code>{{ city }}</code>, <code>{{ temperature * 2 }}</code> or <code>{{ advice() }}</code>. Any single JavaScript expression works, using your data and methods plus a few built-in globals such as <code>Math</code> and <code>Date</code>.</li>
+      <li><strong>Change the data</strong> (in a method, or in the browser console). Vue builds a new virtual DOM, compares it with the old one, and changes only the parts of the real page that differ.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue"><i class="fa-solid fa-pen"></i>Data changes</div>
+        <div class="stop c-purple"><i class="fa-solid fa-clone"></i>New virtual DOM</div>
+        <div class="stop c-purple"><i class="fa-solid fa-magnifying-glass"></i>Compare old and new</div>
+        <div class="stop c-green active"><i class="fa-solid fa-check"></i>Patch only the changes</div>
+      </div>
+      <figcaption>Changing the real page is slow, so Vue first works on the cheap copy in memory.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Do not write methods as arrow functions (<code>advice: () =&gt; ...</code>). An arrow function has no <code>this</code> of its own, so <code>this.temperature</code> is <code>undefined</code> (or throws an error in a module or <code>.vue</code> file). Use <code>advice: function () {...}</code> or <code>advice() {...}</code>.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-code"></i><div><strong>&lt;script&gt; tag</strong><span>Vue file next to your HTML. Quick tests.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-globe"></i><div><strong>CDN link</strong><span>Same, loaded from unpkg or jsDelivr.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-box"></i><div><strong>npm install vue</strong><span>Inside a bigger project with a build tool.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-terminal"></i><div><strong>CLI</strong><span><code>npm create vue@latest</code>: a full Vue 3 project.</span></div></div>
+      </div>
+      <figcaption>The 4 ways to install Vue, from quickest to most complete.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A weather card. Save this as <code>weather.html</code> and open it in a browser.</p>
+<pre><code>&lt;div id="app"&gt;
+  &lt;h1&gt;{{ city }}&lt;/h1&gt;
+  &lt;p&gt;{{ temperature }} °C, {{ sky }}&lt;/p&gt;
+  &lt;p&gt;{{ advice() }}&lt;/p&gt;
+&lt;/div&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  var vm = new Vue({
+    el: '#app',                  <span class="comment">// the element Vue controls</span>
+    data: { city: 'Lisbon', temperature: 18, sky: 'sunny' },
+    methods: {
+      advice: function () {      <span class="comment">// this = the instance</span>
+        return this.temperature &gt; 25 ? 'Take a hat!' : 'A light jacket is fine.';
+      }
+    }
+  });
+&lt;/script&gt;</code></pre>
+    <h3>Step by step</h3>
+    <ol>
+      <li>The browser loads Vue 2 from the CDN.</li>
+      <li><code>new Vue</code> takes control of <code>&lt;div id="app"&gt;</code>. We store the instance in <code>vm</code> ("view model").</li>
+      <li>Vue replaces each <code>{{ }}</code> with its value. <code>advice()</code> reads <code>this.temperature</code> (18), so it returns the jacket message.</li>
+    </ol>
+    <p><strong>On screen:</strong> <em>Lisbon</em> / <em>18 °C, sunny</em> / <em>A light jacket is fine.</em></p>
+    <p>Now open the console (F12) and type <code>vm.temperature = 30</code>. Without a reload, the page shows <em>30 °C, sunny</em> and <em>Take a hat!</em>. You never touched the DOM: that is reactivity.</p>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-gray"><span class="chip c-gray">before</span><p>18 °C, sunny<br>A light jacket is fine.</p></div>
+        <div class="arrow">vm.temperature = 30</div>
+        <div class="side c-green"><span class="chip c-green">after</span><p>30 °C, sunny<br>Take a hat!</p></div>
+      </div>
+      <figcaption>One line in the console, two parts of the page updated.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ The same in Vue 3</strong>
+      <p>Load <code>https://unpkg.com/vue@3/dist/vue.global.js</code>, then write <code>const vm = Vue.createApp({ data() { return { city: 'Lisbon', temperature: 18, sky: 'sunny' }; }, methods: {...} }).mount('#app');</code>. Two changes: <code>createApp(...).mount('#app')</code> replaces <code>el</code>, and <code>data</code> must be a function that returns an object. In a project made with <code>npm create vue@latest</code>, code lives in <code>.vue</code> files with <code>&lt;template&gt;</code>, <code>&lt;script&gt;</code> and <code>&lt;style&gt;</code> parts.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>No manual <code>document.getElementById(...).textContent = ...</code>: you describe the page once.</li>
+        <li>Plain HTML templates: easy to learn if you know HTML.</li>
+        <li>Progressive: one <code>&lt;script&gt;</code> tag is enough to start.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>An extra library to download and learn.</li>
+        <li>Smaller job market than React.</li>
+        <li>Vue 2 reached end of life on 31 December 2023: new projects should use Vue 3.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Plain JavaScript:</strong> you find each element and update it yourself after every change.</div>
+      <div><strong>React (Meta):</strong> also a virtual DOM, but the UI is usually written in JSX (HTML inside JavaScript); the most used in industry.</div>
+      <div><strong>Angular (Google):</strong> a complete, heavier framework built around TypeScript, with more setup and more built-in features.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Vue is called a _____ framework because you can add it to a project little by little.</p>
+        <details><summary>Answer</summary><p><strong>Progressive.</strong> You can start with one script tag on one page and adopt more features (components, router, build tools) only when you need them.</p></details></li>
+      <li><p class="q">Who created Vue.js, and when was it first released?</p>
+        <ol class="options"><li>Jordan Walke at Facebook, in 2013</li><li>A team at Google, in 2010</li><li>Evan You, in 2014</li><li>Evan You, in 2020</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Evan You released Vue in 2014. A describes React, B describes AngularJS, and 2020 is the year Vue 3 came out.</p></details></li>
+      <li><p class="q">Is it true that Vue's virtual DOM rebuilds the whole real page every time one piece of data changes?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Vue compares the new virtual DOM with the old one and changes only the parts of the real page that differ.</p></details></li>
+      <li><p class="q">Why does Vue work on a virtual DOM instead of changing the real page directly?</p>
+        <details><summary>Answer</summary><p>Changing the real DOM is slow. Comparing two light copies in memory is cheap, so Vue can find the smallest set of real changes and apply only those.</p></details></li>
+      <li><p class="q">Which of these is NOT a way to add Vue to a project?</p>
+        <ol class="options"><li>A script tag pointing to a CDN such as jsDelivr</li><li>Running <code>npm install vue</code></li><li>Running <code>npm create vue@latest</code></li><li>Installing the Vue DevTools browser extension</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Vue DevTools only helps you inspect and debug a Vue app that already exists. The other three really load Vue into your project.</p></details></li>
+      <li><p class="q">In Vue 2, the _____ option of <code>new Vue({...})</code> tells the instance which HTML element it controls.</p>
+        <details><summary>Answer</summary><p><strong>el.</strong> For example <code>el: '#app'</code> means "the element whose id is app". Vue 3 uses <code>.mount('#app')</code> instead.</p></details></li>
+      <li><p class="q">Printing a value in a Vue template with double curly braces, like <code>{{ city }}</code>, is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Interpolation.</strong> The "mustache" braces are replaced by the current value of the data, and updated when it changes.</p></details></li>
+      <li><p class="q">In Vue 2, with <code>data: { name: 'Ada' }</code> and the template <code>&lt;p&gt;Hi {{ name }}&lt;/p&gt;</code>, what does the page display?</p>
+        <ol class="options"><li>Hi {{ name }}</li><li>Hi Ada</li><li>Hi name</li><li>Hi undefined</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Interpolation replaces <code>{{ name }}</code> with the value of <code>name</code>. A would only appear if Vue was not controlling that element.</p></details></li>
+      <li><p class="q">In Vue 2, with <code>data: { price: 4 }</code> and the template <code>&lt;p&gt;{{ price * 2 }}&lt;/p&gt;</code>, what does the page display?</p>
+        <ol class="options"><li>{{ price * 2 }}</li><li>44</li><li>An error, because only variable names are allowed</li><li>8</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Interpolation accepts any single JavaScript expression, and 4 * 2 = 8. B is the mistake of thinking the value is joined as text.</p></details></li>
+      <li><p class="q">Is it true that you can write <code>{{ if (ok) { 'yes' } }}</code> inside a Vue template?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Interpolation accepts one expression, not statements like <code>if</code>. Use a ternary instead: <code>{{ ok ? 'yes' : 'no' }}</code>.</p></details></li>
+      <li><p class="q">Is it true that, inside a Vue 2 method, you read a data property called <code>title</code> with <code>this.title</code>?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> In <code>methods</code>, <code>this</code> is the Vue instance, and Vue puts every data property directly on it.</p></details></li>
+      <li><p class="q">In Vue 2, with <code>data: { city: 'Oslo' }</code> and the method <code>welcome: () =&gt; 'Welcome to ' + this.city</code>, what does <code>{{ welcome() }}</code> display?</p>
+        <ol class="options"><li>Welcome to Oslo</li><li>Welcome to undefined</li><li>Welcome to this.city</li><li>Nothing, because Vue refuses to start</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> An arrow function has no <code>this</code> of its own, so <code>this</code> is not the Vue instance and <code>this.city</code> is undefined. Write <code>welcome: function () {...}</code> instead.</p></details></li>
+      <li><p class="q">A Vue 2 page shows <code>{{ temperature }}</code> as 18. In the browser console you type <code>vm.temperature = 30</code>. What happens to the page?</p>
+        <details><summary>Answer</summary><p>The page shows 30 immediately, with no reload. This is reactivity: Vue watches the data and updates the DOM for you.</p></details></li>
+      <li><p class="q">In Vue 2, the page contains <code>&lt;div id="app"&gt;{{ city }}&lt;/div&gt;</code> but the instance uses <code>el: '#main'</code>. What is displayed, and why?</p>
+        <details><summary>Answer</summary><p>The raw text {{ city }} stays on the page. Vue only controls the element matched by <code>el</code>, and no element has the id main, so this div is never processed (Vue also logs a warning in the console).</p></details></li>
+      <li><p class="q">Which is the Vue 3 version of <code>new Vue({ el: '#app', data: { n: 1 } })</code>?</p>
+        <ol class="options"><li><code>createApp({ data() { return { n: 1 }; } }).mount('#app')</code></li><li><code>createApp({ el: '#app', data: { n: 1 } })</code></li><li><code>new Vue.App('#app', { data: { n: 1 } })</code></li><li><code>createApp({ data: { n: 1 } }).render('#app')</code></li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Vue 3 creates the app with <code>createApp</code>, attaches it with <code>.mount()</code>, and requires <code>data</code> to be a function. B keeps the Vue 2 <code>el</code> option, which Vue 3 does not use.</p></details></li>
+      <li><p class="q">Is it true that, in Vue 3, the <code>data</code> option passed to <code>createApp</code> must be a function that returns an object?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Vue 3 no longer accepts a plain object for <code>data</code>: you write <code>data() { return {...}; }</code>.</p></details></li>
+      <li><p class="q">What is the main difference between Vue and React in how you usually write the user interface?</p>
+        <ol class="options"><li>Vue cannot build reusable components</li><li>React uses HTML templates, while Vue uses JSX</li><li>Vue usually uses HTML-based templates, while React usually uses JSX</li><li>React has no virtual DOM</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Vue templates look like normal HTML; React usually writes the UI in JSX, HTML-like code inside JavaScript. B swaps the two, and both libraries have components and a virtual DOM.</p></details></li>
+      <li><p class="q">Why might a team choose Vue rather than Angular for a small project?</p>
+        <details><summary>Answer</summary><p>Vue is lighter and easier to learn, can be added with one script tag, and needs no TypeScript or heavy setup. Angular brings more built-in features but more configuration.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>The virtual DOM is not "always faster" than careful hand-written DOM code. It is faster than redrawing everything, and it saves you from writing the updates yourself.</li>
+      <li>The example pins <code>vue@2.7.16</code>, the last Vue 2 release. In development mode Vue prints a short tip in the console; that is normal.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Vue directives: <code>v-bind</code>, <code>v-model</code>, <code>v-if</code>, <code>v-for</code></li>
+      <li>Computed properties and watchers, and the Vue 2 limits of reactivity</li>
+      <li>Components, props and lifecycle hooks</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="vue-instance-and-reactivity.quiz.json">vue-instance-and-reactivity.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

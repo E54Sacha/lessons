@@ -1,0 +1,146 @@
+{
+  "lesson": "cs/web-development/vue-instance-and-reactivity",
+  "title": "The Vue instance and reactivity",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "Vue is called a _____ framework because you can add it to a project little by little.",
+      "answer": "progressive",
+      "accept": ["Progressive"],
+      "explanation": "You can start with one script tag on one page and adopt more features (components, router, build tools) only when you need them."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Who created Vue.js, and when was it first released?",
+      "options": ["Jordan Walke at Facebook, in 2013", "A team at Google, in 2010", "Evan You, in 2014", "Evan You, in 2020"],
+      "answer": 2,
+      "explanation": "Evan You released Vue in 2014. A describes React, B describes AngularJS, and 2020 is the year Vue 3 came out."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that Vue's virtual DOM rebuilds the whole real page every time one piece of data changes?",
+      "answer": false,
+      "explanation": "Vue compares the new virtual DOM with the old one and changes only the parts of the real page that differ."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "Why does Vue work on a virtual DOM instead of changing the real page directly?",
+      "answer": "Changing the real DOM is slow. Comparing two light copies in memory is cheap, so Vue can find the smallest set of real changes and apply only those.",
+      "explanation": "The virtual DOM is a light copy of the page in memory. Vue compares the old and new copies, then patches only what changed in the real page."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Which of these is NOT a way to add Vue to a project?",
+      "options": ["A script tag pointing to a CDN such as jsDelivr", "Running `npm install vue`", "Running `npm create vue@latest`", "Installing the Vue DevTools browser extension"],
+      "answer": 3,
+      "explanation": "Vue DevTools only helps you inspect and debug a Vue app that already exists. The other three really load Vue into your project."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "question": "In Vue 2, the _____ option of `new Vue({...})` tells the instance which HTML element it controls.",
+      "answer": "el",
+      "accept": ["el:", "`el`"],
+      "explanation": "For example `el: '#app'` means \"the element whose id is app\". Vue 3 uses `.mount('#app')` instead."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "Printing a value in a Vue template with double curly braces, like `{{ city }}`, is called _____.",
+      "answer": "interpolation",
+      "accept": ["Interpolation", "text interpolation"],
+      "explanation": "The \"mustache\" braces are replaced by the current value of the data, and updated when it changes."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "In Vue 2, with `data: { name: 'Ada' }` and the template `<p>Hi {{ name }}</p>`, what does the page display?",
+      "options": ["Hi {{ name }}", "Hi Ada", "Hi name", "Hi undefined"],
+      "answer": 1,
+      "explanation": "Interpolation replaces `{{ name }}` with the value of `name`. A would only appear if Vue was not controlling that element."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "In Vue 2, with `data: { price: 4 }` and the template `<p>{{ price * 2 }}</p>`, what does the page display?",
+      "options": ["{{ price * 2 }}", "44", "An error, because only variable names are allowed", "8"],
+      "answer": 3,
+      "explanation": "Interpolation accepts any single JavaScript expression, and 4 * 2 = 8. B is the mistake of thinking the value is joined as text."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that you can write `{{ if (ok) { 'yes' } }}` inside a Vue template?",
+      "answer": false,
+      "explanation": "Interpolation accepts one expression, not statements like `if`. Use a ternary instead: `{{ ok ? 'yes' : 'no' }}`."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that, inside a Vue 2 method, you read a data property called `title` with `this.title`?",
+      "answer": true,
+      "explanation": "In `methods`, `this` is the Vue instance, and Vue puts every data property directly on it."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "In Vue 2, with `data: { city: 'Oslo' }` and the method `welcome: () => 'Welcome to ' + this.city`, what does `{{ welcome() }}` display?",
+      "options": ["Welcome to Oslo", "Welcome to undefined", "Welcome to this.city", "Nothing, because Vue refuses to start"],
+      "answer": 1,
+      "explanation": "An arrow function has no `this` of its own, so `this` is not the Vue instance and `this.city` is undefined. Write `welcome: function () {...}` instead."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "A Vue 2 page shows `{{ temperature }}` as 18. In the browser console you type `vm.temperature = 30`. What happens to the page?",
+      "answer": "The page shows 30 immediately, with no reload.",
+      "explanation": "This is reactivity: Vue watches the data and updates the DOM for you."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "In Vue 2, the page contains `<div id=\"app\">{{ city }}</div>` but the instance uses `el: '#main'`. What is displayed, and why?",
+      "answer": "The raw text {{ city }} stays on the page.",
+      "explanation": "Vue only controls the element matched by `el`, and no element has the id main, so this div is never processed (Vue also logs a warning in the console)."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "Which is the Vue 3 version of `new Vue({ el: '#app', data: { n: 1 } })`?",
+      "options": ["`createApp({ data() { return { n: 1 }; } }).mount('#app')`", "`createApp({ el: '#app', data: { n: 1 } })`", "`new Vue.App('#app', { data: { n: 1 } })`", "`createApp({ data: { n: 1 } }).render('#app')`"],
+      "answer": 0,
+      "explanation": "Vue 3 creates the app with `createApp`, attaches it with `.mount()`, and requires `data` to be a function. B keeps the Vue 2 `el` option, which Vue 3 does not use."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that, in Vue 3, the `data` option passed to `createApp` must be a function that returns an object?",
+      "answer": true,
+      "explanation": "Vue 3 no longer accepts a plain object for `data`: you write `data() { return {...}; }`."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "What is the main difference between Vue and React in how you usually write the user interface?",
+      "options": ["Vue cannot build reusable components", "React uses HTML templates, while Vue uses JSX", "Vue usually uses HTML-based templates, while React usually uses JSX", "React has no virtual DOM"],
+      "answer": 2,
+      "explanation": "Vue templates look like normal HTML; React usually writes the UI in JSX, HTML-like code inside JavaScript. B swaps the two, and both libraries have components and a virtual DOM."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Why might a team choose Vue rather than Angular for a small project?",
+      "answer": "Vue is lighter and easier to learn, can be added with one script tag, and needs no TypeScript or heavy setup.",
+      "explanation": "Angular brings more built-in features but more configuration."
+    }
+  ]
+}
