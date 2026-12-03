@@ -400,6 +400,16 @@
       "page": "cs/web-development/rate-limiting.html"
     },
     {
+      "id": "cs/web-development/rest-apis-and-express",
+      "title": "REST APIs with Express: building, testing and calling an API",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/web-development/rest-apis-and-express.quiz.json",
+      "page": "cs/web-development/rest-apis-and-express.html"
+    },
+    {
       "id": "cs/web-development/static-sites-and-i18n-routing",
       "title": "Static sites and multilingual (i18n) routing",
       "subject": "cs",

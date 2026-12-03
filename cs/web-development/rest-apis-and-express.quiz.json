@@ -1,0 +1,194 @@
+{
+  "lesson": "cs/web-development/rest-apis-and-express",
+  "title": "REST APIs with Express: building, testing and calling an API",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In a REST API, each resource, like a book or a user, is identified by its own _____.",
+      "answer": "URL",
+      "accept": [
+        "url",
+        "URI",
+        "uri",
+        "address"
+      ],
+      "explanation": "The URL names the thing (/books/2), and the HTTP method says what to do with it."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which HTTP method is normally used to add a new item to a collection, like a new book to /books?",
+      "options": [
+        "GET",
+        "DELETE",
+        "PATCH",
+        "POST"
+      ],
+      "answer": 3,
+      "explanation": "POST creates a new item in a collection. PATCH changes an item that already exists."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that a REST server remembers each client's previous requests between calls?",
+      "answer": false,
+      "explanation": "REST is stateless: each request carries everything the server needs, so any request can be understood on its own."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "Which request follows REST conventions to delete the book with id 7?",
+      "options": [
+        "POST /deleteBook?id=7",
+        "GET /books/7/delete",
+        "DELETE /books/7",
+        "DELETE /deleteBook/7"
+      ],
+      "answer": 2,
+      "explanation": "The URL is a noun (the resource) and the method is the verb. DELETE /deleteBook/7 uses the right method but puts a verb in the URL; GET /books/7/delete is dangerous because GET should never change data."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "Status codes in the 4xx family mean the error comes from the _____, not the server.",
+      "answer": "client",
+      "accept": [
+        "Client",
+        "the client",
+        "caller",
+        "request"
+      ],
+      "explanation": "4xx means the request was wrong (bad data, unknown resource, not allowed). 5xx means the server itself failed."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A POST request just created a new item on the server. Which status code fits best?",
+      "options": [
+        "201 Created",
+        "200 OK",
+        "204 No Content",
+        "302 Found"
+      ],
+      "answer": 0,
+      "explanation": "201 says precisely that something new was created. 200 works but says less; 204 means there is no body, yet we usually send back the new item."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that a response with status 204 No Content has an empty body?",
+      "answer": true,
+      "explanation": "204 means \"success, nothing to send back\". It is common after a DELETE, as in res.status(204).end()."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "What is the difference between PUT and PATCH?",
+      "answer": "PUT replaces the whole resource with the data sent. PATCH changes only the fields sent and keeps the rest.",
+      "explanation": "PUT replaces the whole resource with the data sent. PATCH changes only the fields sent, like marking a book as available, and keeps the rest."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "In Express, res._____(data) sends data as JSON and sets the Content-Type header to application/json.",
+      "answer": "json",
+      "accept": [
+        "json()",
+        "JSON"
+      ],
+      "explanation": "res.json(book) turns the object into JSON text and sets the right header, so the client knows how to read it."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that Express runs middleware in the order it was registered with app.use()?",
+      "answer": true,
+      "explanation": "Order matters: express.json() must be registered before the routes that read req.body."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "With `app.get('/books/:id', (req, res) => res.send(typeof req.params.id))`, what does GET /books/5 display?",
+      "options": [
+        "number",
+        "string",
+        "undefined",
+        "object"
+      ],
+      "answer": 1,
+      "explanation": "Route parameters always come from the URL text, so they are strings. Convert with Number(req.params.id) before comparing with numeric ids."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that without app.use(express.json()), req.body in an Express route holds the JSON object sent by the client?",
+      "answer": false,
+      "explanation": "Express does not read the body by itself. Without the express.json() middleware, req.body is undefined (in both Express 4 and 5)."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "A middleware registered before all routes is `(req, res, next) => { console.log(req.url) }`. What happens when a client requests GET /books?",
+      "answer": "The URL is logged, but the request hangs: the middleware never calls next() and never sends a response, so the route is never reached.",
+      "explanation": "The URL is logged, but the request hangs: the middleware never calls next() and never sends a response, so the route is never reached and the client waits until it times out."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "Route A is `app.get('/books/:id', ...)` and is declared before route B, `app.get('/books/new', ...)`. Which runs for GET /books/new?",
+      "options": [
+        "B runs, because its path matches exactly",
+        "Both A and B run, one after the other",
+        "Express returns 404 Not Found",
+        "A runs, with req.params.id equal to 'new'"
+      ],
+      "answer": 3,
+      "explanation": "Express checks routes in order and :id matches any text, including \"new\". A answers, so B is never reached. Declare fixed paths before parameter paths."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "A route answers `res.status(404).json({ error: 'Not found' })`. What is the first line printed by `curl -i` for this request?",
+      "options": [
+        "HTTP/1.1 200 OK",
+        "HTTP/1.1 404 Not Found",
+        "{\"error\":\"Not found\"}",
+        "A CORS error"
+      ],
+      "answer": 1,
+      "explanation": "-i prints the status line and headers before the body. Without -i, curl would print only the body. curl is not a browser, so CORS never applies."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that fetch() rejects its promise when the server answers 404 Not Found?",
+      "answer": false,
+      "explanation": "fetch only rejects on network failures. A 404 or 500 still resolves, so check res.ok (true for 200-299) or res.status yourself."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "In Vue 2, which option is a good place to load data from an API as soon as the instance starts?",
+      "options": [
+        "data",
+        "computed",
+        "created",
+        "watch"
+      ],
+      "answer": 2,
+      "explanation": "The created hook (or mounted) runs once at startup and can call fetch. Computed properties must return a value right away and should not make requests."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Why add automated tests to an API instead of only testing it by hand with Postman or curl?",
+      "answer": "Automated tests re-check every route in seconds with one command after each change, so you notice right away when a change breaks something.",
+      "explanation": "Automated tests re-check every route in seconds with one command after each change, so you notice right away when a change breaks something. Hand testing is slow and easy to forget."
+    }
+  ]
+}

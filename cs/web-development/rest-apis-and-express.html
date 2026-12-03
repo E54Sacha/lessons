@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>REST APIs with Express: building, testing and calling an API · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="rest-apis-and-express.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Web development</nav>
+    <h1><span class="icon">🔌</span>REST APIs with Express: building, testing and calling an API</h1>
+    <p class="lede">A REST API lets a front end ask a server for data with simple HTTP requests, and Express makes such a server in a few lines of Node.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>An <strong>API</strong> (Application Programming Interface) is a set of rules that lets one program talk to another. A web API answers HTTP requests with data, usually <strong>JSON</strong>, instead of web pages. <strong>REST</strong> is a popular style for designing such APIs: every thing (a book, a user) has its own URL, and the HTTP method says what to do with it. <strong>Express</strong> is a small Node.js library that makes writing this kind of server easy.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A REST API is a library counter. The shelf label is the URL (<code>/books/2</code>). The verb you say is the method: "show me" (GET), "add this" (POST), "remove it" (DELETE). The librarian answers with the item and a short status like "here you go" (200) or "we don't have that" (404).</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-blue"><i class="fa-solid fa-window-maximize"></i><span class="tag">Client</span>Vue page</div>
+        <div class="arrow c-blue">GET /books</div>
+        <div class="node c-purple"><i class="fa-solid fa-server"></i><span class="tag">API</span>Express server</div>
+      </div>
+      <div class="flow keep-row" style="margin-top:12px">
+        <div class="node c-blue"><i class="fa-solid fa-window-maximize"></i><span class="tag">Client</span>shows the list</div>
+        <div class="arrow back c-green">200 + JSON</div>
+        <div class="node c-purple"><i class="fa-solid fa-server"></i><span class="tag">API</span>sends the data</div>
+      </div>
+      <figcaption>One round trip: a request (method + URL) goes out, a response (status code + JSON) comes back.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Resource / endpoint</dt><dd>A thing the API manages (books) and the URL that reaches it (<code>/books/:id</code>).</dd></div>
+      <div><dt>CRUD</dt><dd>The four basic actions on data: Create, Read, Update, Delete.</dd></div>
+      <div><dt>Status code</dt><dd>A 3-digit number in every response that says how it went (200 OK, 404 Not Found…).</dd></div>
+      <div><dt>JSON</dt><dd>A text format for data that looks like JavaScript objects: <code>{"id": 1, "title": "Dune"}</code>.</dd></div>
+      <div><dt>Middleware</dt><dd>A function Express runs on each request before the route, which can change it, answer it, or call <code>next()</code> to pass it on.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Name resources with nouns.</strong> Use <code>/books</code> and <code>/books/2</code>, not <code>/getBooks</code>. The method is the verb.</li>
+      <li><strong>Map CRUD to methods.</strong> POST creates, GET reads, PUT replaces, PATCH changes part, DELETE removes.</li>
+      <li><strong>Stay stateless.</strong> Each request carries everything the server needs. The server does not remember earlier requests.</li>
+      <li><strong>Answer with a status code.</strong> 2xx = success, 4xx = the client made a mistake, 5xx = the server failed.</li>
+      <li><strong>In Express</strong>, write one route per method + path: <code>app.get(path, handler)</code>. The handler gets <code>req</code> (the request: <code>req.params</code>, <code>req.query</code>, <code>req.body</code>) and <code>res</code> (the response: <code>res.status()</code>, <code>res.json()</code>).</li>
+      <li><strong>Test it</strong> by hand with curl, Postman or Thunder Client (a VS Code extension), then with automated tests that run in one command.</li>
+    </ol>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-green"><i class="fa-solid fa-plus"></i><div><strong>Create · POST /books</strong><span>Adds a book. Answers 201 Created.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-magnifying-glass"></i><div><strong>Read · GET /books, GET /books/2</strong><span>Lists all, or one. Answers 200 OK (or 404).</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-pen"></i><div><strong>Update · PUT or PATCH /books/2</strong><span>PUT replaces the whole book, PATCH changes some fields.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-trash"></i><div><strong>Delete · DELETE /books/2</strong><span>Removes it. Answers 204 No Content (empty body).</span></div></div>
+      </div>
+      <figcaption>Same URL, different methods: the method says what happens to the resource.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-paper-plane"></i>Request arrives<small>POST /books</small></div>
+        <div class="arrow"></div>
+        <div class="node c-orange"><i class="fa-solid fa-filter"></i><span class="tag">Middleware</span>express.json()<small>fills req.body</small></div>
+        <div class="arrow">next()</div>
+        <div class="node c-orange"><i class="fa-solid fa-filter"></i><span class="tag">Middleware</span>logger<small>prints the method and URL</small></div>
+        <div class="arrow">next()</div>
+        <div class="node c-purple"><i class="fa-solid fa-route"></i><span class="tag">Route</span>app.post('/books')<small>res.status(201).json(book)</small></div>
+      </div>
+      <figcaption>Express runs middleware and routes in the order you wrote them, until one sends a response.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistakes</strong>
+      <p>Forgetting <code>app.use(express.json())</code>: <code>req.body</code> is then <code>undefined</code> (in Express 4 and 5). A middleware that neither answers nor calls <code>next()</code>: the request hangs forever.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A small library API. In an empty folder, run <code>npm init -y</code> and <code>npm install express</code>, save this as <code>server.js</code>, then run <code>node server.js</code>.</p>
+<pre><code>const express = require('express');
+const app = express();
+app.use(express.json());                     <span class="comment">// parse JSON bodies into req.body</span>
+app.use(express.static('public'));           <span class="comment">// serve public/index.html at /</span>
+app.use((req, res, next) =&gt; {                <span class="comment">// middleware: log every request</span>
+  console.log(req.method, req.url);
+  next();                                    <span class="comment">// pass it on</span>
+});
+
+const books = [{ id: 1, title: 'Dune', available: true },
+               { id: 2, title: 'Matilda', available: false }];
+let nextId = 3;
+const findBook = (req) =&gt; books.find(b =&gt; b.id === Number(req.params.id));
+
+app.get('/books', (req, res) =&gt; res.json(books));          <span class="comment">// Read all</span>
+
+app.get('/books/:id', (req, res) =&gt; {                      <span class="comment">// Read one</span>
+  const book = findBook(req);
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+  res.json(book);
+});
+
+app.post('/books', (req, res) =&gt; {                         <span class="comment">// Create</span>
+  const title = req.body?.title;
+  if (!title) return res.status(400).json({ error: 'title is required' });
+  const book = { id: nextId++, title, available: true };
+  books.push(book);
+  res.status(201).json(book);
+});
+
+app.patch('/books/:id', (req, res) =&gt; {                    <span class="comment">// Update part</span>
+  const book = findBook(req);
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+  if (typeof req.body?.available === 'boolean') book.available = req.body.available;
+  res.json(book);
+});
+
+app.delete('/books/:id', (req, res) =&gt; {                   <span class="comment">// Delete</span>
+  const i = books.findIndex(b =&gt; b.id === Number(req.params.id));
+  if (i === -1) return res.status(404).json({ error: 'Book not found' });
+  books.splice(i, 1);
+  res.status(204).end();                                   <span class="comment">// success, no body</span>
+});
+
+app.listen(3000, () =&gt; console.log('Library API on http://localhost:3000'));</code></pre>
+    <h3>Step by step</h3>
+    <ul>
+      <li><code>:id</code> is a <strong>route parameter</strong>: for <code>/books/2</code>, <code>req.params.id</code> is the <em>string</em> <code>"2"</code>, so we convert it with <code>Number()</code>.</li>
+      <li>Each route checks its input first and answers 400 or 404 with a JSON error. <code>return</code> stops the handler so it never answers twice.</li>
+      <li>The data lives in an array in memory: restarting the server resets it. A real API uses a database.</li>
+    </ul>
+    <h3>Test it with curl (in a second terminal)</h3>
+<pre><code>$ curl http://localhost:3000/books
+[{"id":1,"title":"Dune","available":true},{"id":2,"title":"Matilda","available":false}]
+
+$ curl -X POST http://localhost:3000/books -H "Content-Type: application/json" -d '{"title":"Hamlet"}'
+{"id":3,"title":"Hamlet","available":true}
+
+$ curl -i http://localhost:3000/books/99
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+...
+{"error":"Book not found"}</code></pre>
+    <p>The server terminal shows <code>Library API on http://localhost:3000</code>, then one log line per request: <code>GET /books</code>, <code>POST /books</code>, <code>GET /books/99</code>. On Windows PowerShell, type <code>curl.exe</code>, and prefer Thunder Client or Postman for POST, because quoting JSON is painful there.</p>
+    <h3>Call it from Vue (Vue 2): <code>public/index.html</code></h3>
+<pre><code>&lt;div id="app"&gt;
+  &lt;p v-if="loading"&gt;Loading…&lt;/p&gt;
+  &lt;p v-else-if="error"&gt;{{ error }}&lt;/p&gt;
+  &lt;ul v-else&gt;
+    &lt;li v-for="book in books" :key="book.id"&gt;
+      {{ book.title }}: {{ book.available ? 'on the shelf' : 'on loan' }}
+    &lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/div&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new Vue({
+  el: '#app',
+  data: { books: [], loading: true, error: '' },
+  async created() {                          <span class="comment">// runs once, when the instance is created</span>
+    try {
+      const res = await fetch('/books');     <span class="comment">// same origin: no CORS needed</span>
+      if (!res.ok) throw new Error('HTTP ' + res.status);  <span class="comment">// fetch does not fail on 404</span>
+      this.books = await res.json();         <span class="comment">// reactive: the list appears</span>
+    } catch (e) {
+      this.error = 'Could not load books: ' + e.message;
+    } finally {
+      this.loading = false;
+    }
+  }
+});
+&lt;/script&gt;</code></pre>
+    <p>Open <code>http://localhost:3000</code>. You briefly see "Loading…", then "Dune: on the shelf" and "Matilda: on loan" (plus "Hamlet: on the shelf" if you posted it). If <code>/books</code> answered an error, for example a 500, the page would show "Could not load books: HTTP 500" instead.</p>
+    <aside class="callout tip">
+      <strong>✅ Vue 3 equivalent</strong>
+      <p><code>Vue.createApp({ data() { return { books: [], loading: true, error: '' } }, async mounted() { … } }).mount('#app')</code>. <code>created</code> also exists in Vue 3; in a <code>&lt;script setup&gt;</code> file you would use <code>onMounted(async () =&gt; { … })</code>. If the Vue app runs on another origin (for example Vite on port 5173), the browser needs CORS: see the <a href="cors.html">CORS lesson</a>.</p>
+    </aside>
+    <h3>Automated test (optional)</h3>
+    <p>In <code>server.js</code>, export <code>app</code> and only call <code>listen</code> when the file is run directly (<code>if (require.main === module)</code>), so the tests don't start a real server. Then use <code>supertest</code> with Node's built-in test runner or Jest: <code>await request(app).get('/books/99').expect(404)</code>. Run <code>npm test</code> after every change: every route is checked again in seconds.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>One API can serve a Vue site, a phone app and scripts at the same time.</li>
+        <li>REST rules are predictable: anyone can guess <code>DELETE /books/2</code>.</li>
+        <li>Express is tiny, very popular and well documented.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>The client often needs several requests to collect related data.</li>
+        <li>Express gives no structure: you choose folders, validation and error handling yourself.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Plain <code>http</code> module:</strong> no library, but you parse URLs and bodies by hand.</div>
+      <div><strong>Fastify, NestJS:</strong> other Node frameworks, faster or more structured than Express.</div>
+      <div><strong>GraphQL:</strong> one endpoint where the client asks for exactly the fields it wants.</div>
+      <div><strong>axios:</strong> a library to replace <code>fetch</code> on the client; it fails on 4xx/5xx by itself.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a REST API, each resource, like a book or a user, is identified by its own _____.</p>
+        <details><summary>Answer</summary><p><strong>URL.</strong> The URL names the thing (<code>/books/2</code>), and the HTTP method says what to do with it.</p></details></li>
+      <li><p class="q">Which HTTP method is normally used to add a new item to a collection, like a new book to /books?</p>
+        <ol class="options"><li>GET</li><li>DELETE</li><li>PATCH</li><li>POST</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> POST creates a new item in a collection. PATCH (C) changes an item that already exists.</p></details></li>
+      <li><p class="q">Is it true that a REST server remembers each client's previous requests between calls?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> REST is stateless: each request carries everything the server needs, so any request can be understood on its own.</p></details></li>
+      <li><p class="q">Which request follows REST conventions to delete the book with id 7?</p>
+        <ol class="options"><li>POST /deleteBook?id=7</li><li>GET /books/7/delete</li><li>DELETE /books/7</li><li>DELETE /deleteBook/7</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The URL is a noun (the resource) and the method is the verb. D uses the right method but puts a verb in the URL; B is dangerous because GET should never change data.</p></details></li>
+      <li><p class="q">Status codes in the 4xx family mean the error comes from the _____, not the server.</p>
+        <details><summary>Answer</summary><p><strong>Client.</strong> 4xx means the request was wrong (bad data, unknown resource, not allowed). 5xx means the server itself failed.</p></details></li>
+      <li><p class="q">A POST request just created a new item on the server. Which status code fits best?</p>
+        <ol class="options"><li>201 Created</li><li>200 OK</li><li>204 No Content</li><li>302 Found</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> 201 says precisely that something new was created. 200 (B) works but says less; 204 means there is no body, yet we usually send back the new item.</p></details></li>
+      <li><p class="q">Is it true that a response with status 204 No Content has an empty body?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> 204 means "success, nothing to send back". It is common after a DELETE, as in <code>res.status(204).end()</code>.</p></details></li>
+      <li><p class="q">What is the difference between PUT and PATCH?</p>
+        <details><summary>Answer</summary><p>PUT replaces the whole resource with the data sent. PATCH changes only the fields sent, like marking a book as available, and keeps the rest.</p></details></li>
+      <li><p class="q">In Express, res._____(data) sends data as JSON and sets the Content-Type header to application/json.</p>
+        <details><summary>Answer</summary><p><strong>json.</strong> <code>res.json(book)</code> turns the object into JSON text and sets the right header, so the client knows how to read it.</p></details></li>
+      <li><p class="q">Is it true that Express runs middleware in the order it was registered with app.use()?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Order matters: <code>express.json()</code> must be registered before the routes that read <code>req.body</code>.</p></details></li>
+      <li><p class="q">With <code>app.get('/books/:id', (req, res) =&gt; res.send(typeof req.params.id))</code>, what does GET /books/5 display?</p>
+        <ol class="options"><li>number</li><li>string</li><li>undefined</li><li>object</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Route parameters always come from the URL text, so they are strings. Convert with <code>Number(req.params.id)</code> before comparing with numeric ids.</p></details></li>
+      <li><p class="q">Is it true that without app.use(express.json()), req.body in an Express route holds the JSON object sent by the client?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Express does not read the body by itself. Without the <code>express.json()</code> middleware, <code>req.body</code> is <code>undefined</code> (in both Express 4 and 5).</p></details></li>
+      <li><p class="q">A middleware registered before all routes is <code>(req, res, next) =&gt; { console.log(req.url) }</code>. What happens when a client requests GET /books?</p>
+        <details><summary>Answer</summary><p>The URL is logged, but the request hangs: the middleware never calls <code>next()</code> and never sends a response, so the route is never reached and the client waits until it times out.</p></details></li>
+      <li><p class="q">Route A is <code>app.get('/books/:id', ...)</code> and is declared before route B, <code>app.get('/books/new', ...)</code>. Which runs for GET /books/new?</p>
+        <ol class="options"><li>B runs, because its path matches exactly</li><li>Both A and B run, one after the other</li><li>Express returns 404 Not Found</li><li>A runs, with req.params.id equal to 'new'</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Express checks routes in order and <code>:id</code> matches any text, including "new". A answers, so B is never reached. Declare fixed paths before parameter paths.</p></details></li>
+      <li><p class="q">A route answers <code>res.status(404).json({ error: 'Not found' })</code>. What is the first line printed by <code>curl -i</code> for this request?</p>
+        <ol class="options"><li>HTTP/1.1 200 OK</li><li>HTTP/1.1 404 Not Found</li><li>{"error":"Not found"}</li><li>A CORS error</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> <code>-i</code> prints the status line and headers before the body. Without <code>-i</code>, curl would print only the body (C). curl is not a browser, so CORS never applies (D).</p></details></li>
+      <li><p class="q">Is it true that fetch() rejects its promise when the server answers 404 Not Found?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> fetch only rejects on network failures. A 404 or 500 still resolves, so check <code>res.ok</code> (true for 200-299) or <code>res.status</code> yourself.</p></details></li>
+      <li><p class="q">In Vue 2, which option is a good place to load data from an API as soon as the instance starts?</p>
+        <ol class="options"><li>data</li><li>computed</li><li>created</li><li>watch</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The <code>created</code> hook (or <code>mounted</code>) runs once at startup and can call fetch. Computed properties (B) must return a value right away and should not make requests.</p></details></li>
+      <li><p class="q">Why add automated tests to an API instead of only testing it by hand with Postman or curl?</p>
+        <details><summary>Answer</summary><p>Automated tests re-check every route in seconds with one command after each change, so you notice right away when a change breaks something. Hand testing is slow and easy to forget.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Since Express 5 (the current version), <code>req.body</code> is <code>undefined</code> when no body was parsed, for example a POST without the <code>Content-Type: application/json</code> header. That is why the example writes <code>req.body?.title</code>: without <code>?.</code>, the server would crash with a 500.</li>
+      <li>Serving the Vue page from the same Express server (<code>express.static</code>) keeps one origin, so no CORS setup is needed.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Connecting Express to a database (SQLite, MongoDB, PostgreSQL)</li>
+      <li>Error-handling middleware and input validation</li>
+      <li>Authentication with tokens, and <a href="rate-limiting.html">rate limiting</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="rest-apis-and-express.quiz.json">rest-apis-and-express.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
