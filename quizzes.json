@@ -290,6 +290,16 @@
       "page": "cs/operating-systems/os-structure-and-system-calls.html"
     },
     {
+      "id": "cs/operating-systems/processes-fork-pipes-and-threads",
+      "title": "Processes, fork, pipes and threads",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/processes-fork-pipes-and-threads.quiz.json",
+      "page": "cs/operating-systems/processes-fork-pipes-and-threads.html"
+    },
+    {
       "id": "cs/security/password-hashing-and-session-tokens",
       "title": "Password hashing and session tokens",
       "subject": "cs",
