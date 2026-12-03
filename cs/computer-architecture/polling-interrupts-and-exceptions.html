@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Polling, interrupts and exceptions · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="polling-interrupts-and-exceptions.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">🔔</span>Polling, interrupts and exceptions</h1>
+    <p class="lede">How a CPU learns that a device is ready, or that something went wrong, and what it does next.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Devices are usually much slower than the CPU. With <strong>polling</strong>, the CPU keeps asking "are you ready?". With an <strong>interrupt</strong>, the device tells the CPU when it is ready, and the CPU does other work until then. An <strong>exception</strong> uses a similar mechanism, but the cause is the running instruction itself, such as a division by zero.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You wait for a parcel. Polling is opening the door every minute to look. An interrupt is the doorbell: you read your book, put in a bookmark when it rings, take the parcel, then continue reading.</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-orange"><span class="chip c-orange">polling</span><p>CPU asks: ready? No. Ready? No. Ready? <strong>Yes</strong>, read the data.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-blue"><span class="chip c-blue">interrupt</span><p>CPU works on something else. The device signals. CPU reads the data, then <strong>resumes</strong>.</p></div>
+      </div>
+      <figcaption>Who starts the conversation: the CPU or the device?</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Busy-wait</dt><dd>Polling in a tight loop, doing nothing else.</dd></div>
+      <div><dt>ISR</dt><dd>Interrupt Service Routine (or handler): the code that serves the interrupt.</dd></div>
+      <div><dt>Context</dt><dd>What the CPU needs to resume: program counter (PC), status register and other registers.</dd></div>
+      <div><dt>Vector table</dt><dd>A table that leads from each interrupt number to its handler.</dd></div>
+      <div><dt>Masking</dt><dd>Temporarily blocking some interrupts.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Request, then finish.</strong> The device raises a request. The CPU normally finishes the current instruction, then checks that the request is not masked.</li>
+      <li><strong>Save the context.</strong> The hardware saves at least the PC and status. The ISR saves any other registers it will change.</li>
+      <li><strong>Use the vector table.</strong> The interrupt number selects an entry, and the CPU jumps to the matching ISR.</li>
+      <li><strong>Run the ISR.</strong> It serves the device, for example by reading a byte.</li>
+      <li><strong>Acknowledge.</strong> The ISR tells the device or interrupt controller that the request is handled. Otherwise, the same request may fire again.</li>
+      <li><strong>Restore and resume.</strong> The context comes back, and the program continues as if nothing had happened.</li>
+    </ol>
+    <figure class="illus">
+      <svg viewBox="0 0 660 425" role="img" aria-label="Sequence diagram of an interrupt-driven read between the main program, the CPU, the ISR and a barcode scanner" font-family="system-ui,sans-serif" font-size="14" fill="currentColor" text-anchor="middle">
+        <g font-weight="700" font-size="15"><text x="80" y="20">Main program</text><text x="250" y="20">CPU</text><text x="420" y="20">ISR</text><text x="590" y="20">Scanner</text></g>
+        <g stroke="#8a94a3" stroke-width="2" stroke-dasharray="5 5"><line x1="80" y1="30" x2="80" y2="418"/><line x1="250" y1="30" x2="250" y2="418"/><line x1="420" y1="30" x2="420" y2="418"/><line x1="590" y1="30" x2="590" y2="418"/></g>
+        <g fill="#5b7fe0"><rect x="73" y="40" width="14" height="80"/><rect x="73" y="385" width="14" height="32"/></g>
+        <rect x="243" y="85" width="14" height="300" fill="#8a94a3"/>
+        <rect x="413" y="195" width="14" height="155" fill="#1f9d63"/>
+        <rect x="583" y="60" width="14" height="270" fill="#e8792b"/>
+        <text x="96" y="66" text-anchor="start">working</text>
+        <g stroke-width="2.5" fill="none"><line x1="581" y1="90" x2="270" y2="90" stroke="#e8792b"/><line x1="259" y1="200" x2="400" y2="200" stroke="#8a94a3"/><line x1="429" y1="240" x2="570" y2="240" stroke="#1f9d63"/><line x1="581" y1="280" x2="440" y2="280" stroke="#e8792b" stroke-dasharray="7 5"/><line x1="429" y1="320" x2="570" y2="320" stroke="#1f9d63"/><line x1="411" y1="348" x2="270" y2="348" stroke="#1f9d63" stroke-dasharray="7 5"/><line x1="241" y1="388" x2="100" y2="388" stroke="#8a94a3" stroke-dasharray="7 5"/></g>
+        <path d="M259 90 l13 -7 v14 z" fill="#e8792b"/><path d="M411 200 l-13 -7 v14 z" fill="#8a94a3"/><path d="M581 240 l-13 -7 v14 z" fill="#1f9d63"/><path d="M429 280 l13 -7 v14 z" fill="#e8792b"/><path d="M581 320 l-13 -7 v14 z" fill="#1f9d63"/><path d="M259 348 l13 -7 v14 z" fill="#1f9d63"/><path d="M89 388 l13 -7 v14 z" fill="#8a94a3"/>
+        <text x="505" y="82">1. request</text>
+        <text x="266" y="130" text-anchor="start">2. finish instruction,</text><text x="266" y="148" text-anchor="start">save context</text>
+        <text x="335" y="192">3. call by vector</text>
+        <text x="505" y="232">4. read byte</text>
+        <text x="505" y="272">5. byte</text>
+        <text x="505" y="312">6. acknowledge</text>
+        <text x="335" y="340">7. return</text>
+        <text x="165" y="380">8. restore, resume</text>
+      </svg>
+      <figcaption>An interrupt-driven read. Dashed vertical lines are lifelines. Filled bars (focus of control) show who is active.</figcaption>
+    </figure>
+    <h3>Priorities and masking</h3>
+    <p>If two requests wait together, the higher priority goes first. If <strong>nesting</strong> is allowed, a higher-priority request can also pause a running ISR. A masked request usually stays <strong>pending</strong> (remembered) until it is unmasked. A non-maskable interrupt (NMI) cannot be blocked by the normal mask; it is kept for serious events.</p>
+    <aside class="callout tip">
+      <strong>✅ Keep ISRs short</strong>
+      <p>A long ISR delays other interrupts. Read the data, acknowledge, and leave the heavy work to the main program.</p>
+    </aside>
+    <h3>Exceptions and traps</h3>
+    <p>A device interrupt is <strong>asynchronous</strong>: it can arrive at any time. An exception is <strong>synchronous</strong>: a particular instruction causes it. (Some manuals, such as ARM's, use "exception" for everything, including interrupts and reset.)</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-bell"></i><div><strong>Interrupt</strong><span>From outside: timer, keyboard, network. Resume the program.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-phone"></i><div><strong>Trap</strong><span>On purpose: a system call asks the OS for a service. Resume at the next instruction.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-rotate-left"></i><div><strong>Fault that can be repaired</strong><span>Page fault: the OS loads the page, then the instruction runs again.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-xmark"></i><div><strong>Error</strong><span>Division by zero (on x86), illegal instruction, invalid address. The OS often stops the program.</span></div></div>
+      </div>
+      <figcaption>Four kinds of event, four ways to continue.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A 100 MHz CPU (100,000,000 cycles per second) reads a barcode scanner that sends 1,000 bytes per second on average. Which method costs less?</p>
+    <ul>
+      <li><strong>Polling:</strong> 20,000 checks per second, to catch fast bursts. Each costs 200 cycles, including any read.</li>
+      <li><strong>Interrupts:</strong> one per byte. Each costs 500 cycles in total (save, ISR, restore).</li>
+    </ul>
+    <h3>Step 1: polling load</h3>
+    <div class="math">$$\frac{20\,000 \times 200}{100\,000\,000} = \frac{4\,000\,000}{100\,000\,000} = 4\,\%$$</div>
+    <h3>Step 2: interrupt load</h3>
+    <div class="math">$$\frac{1\,000 \times 500}{100\,000\,000} = \frac{500\,000}{100\,000\,000} = 0.5\,\%$$</div>
+    <div class="stats">
+      <div class="stat c-orange"><div class="value">4 %</div><div class="label">periodic polling</div></div>
+      <div class="stat c-blue"><div class="value">0.5 %</div><div class="label">interrupts</div></div>
+      <div class="stat c-red"><div class="value">100 %</div><div class="label">busy-wait, while waiting</div></div>
+    </div>
+    <p style="margin-top:14px">Interrupts cost 8 times less here.</p>
+    <h3>Step 3: break-even point</h3>
+    <p>Keep the polling rate fixed. The costs are equal when \( \text{rate} \times 500 = 4\,000\,000 \), so at 8,000 bytes per second. Below that, interrupts cost less.</p>
+    <h3>Step 4: a much faster device</h3>
+    <p>Now a device sends 250,000 bytes per second, and we poll 250,000 times per second.</p>
+    <div class="math">$$\text{Interrupts: } \frac{250\,000 \times 500}{100\,000\,000} = 125\,\% \qquad \text{Polling: } \frac{250\,000 \times 200}{100\,000\,000} = 50\,\%$$</div>
+    <p>One interrupt per byte is impossible: it needs more than the whole CPU. Polling works, but DMA (below) is better.</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Interrupts are not always better. Each one has a fixed cost, which adds up when events are very frequent.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Choose interrupts when</h3><ul>
+        <li>Events are rare or unpredictable.</li>
+        <li>The CPU has other work, or should sleep to save power.</li>
+        <li>An urgent event needs a quick reaction.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Choose polling when</h3><ul>
+        <li>The device is ready almost at once.</li>
+        <li>The CPU has nothing else to do.</li>
+        <li>The system is very simple, or has no interrupt controller.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>DMA (Direct Memory Access):</strong> a controller copies a whole block, then sends one interrupt at the end.</div>
+      <div><strong>Hybrid:</strong> an interrupt announces the first event, then the CPU polls while the burst lasts.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">When the CPU repeatedly checks a device's status to see if it is ready, the technique is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Polling.</strong> The CPU asks again and again. In a tight loop with no other work, it is also called busy-waiting.</p></details></li>
+      <li><p class="q">In which situation is busy-waiting the most reasonable choice?</p>
+        <ol class="options"><li>A keyboard on a computer running many programs</li><li>A device that is ready within a few cycles, while the CPU has no other work</li><li>A battery-powered sensor that reports once per hour</li><li>A disk read that takes several milliseconds on a busy server</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The wait is tiny and no useful work is lost, so an interrupt would only add overhead. In the other cases, waiting wastes a lot of CPU time or energy.</p></details></li>
+      <li><p class="q">Why do interrupts suit a slow device when the CPU has other work to do?</p>
+        <details><summary>Answer</summary><p>The CPU can run other code while the device prepares its data, and it only spends time on the device when the request arrives. With busy-waiting, all the cycles spent waiting would be wasted.</p></details></li>
+      <li><p class="q">Is it true that interrupts always use less CPU time than polling?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Each interrupt has a fixed cost to save and restore the context. With very frequent events, this can cost more than polling.</p></details></li>
+      <li><p class="q">A 50 MHz CPU polls a device 10,000 times per second. Each poll costs 100 cycles. What share of the CPU time does polling use?</p>
+        <ol class="options"><li>0.2 %</li><li>1 %</li><li>2 %</li><li>20 %</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 10,000 × 100 = 1,000,000 cycles per second, and 1,000,000 / 50,000,000 = 2 %. B is tempting if you divide by 100 MHz instead of 50 MHz.</p></details></li>
+      <li><p class="q">A 200 MHz CPU handles 6,000 interrupts per second. Each costs 1,000 cycles in total. Interrupts use _____ % of the CPU time.</p>
+        <details><summary>Answer</summary><p><strong>3.</strong> 6,000 × 1,000 = 6,000,000 cycles per second, and 6,000,000 / 200,000,000 = 0.03 = 3 %.</p></details></li>
+      <li><p class="q">Polling a device costs a fixed 3,000,000 cycles per second. Handling it by interrupts costs 400 cycles per event. Below which event rate do interrupts cost less?</p>
+        <ol class="options"><li>7,500 events per second</li><li>750 events per second</li><li>75,000 events per second</li><li>12,000 events per second</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The costs are equal when rate × 400 = 3,000,000, so rate = 7,500. Below that rate, interrupts use fewer cycles. B and C are power-of-ten mistakes.</p></details></li>
+      <li><p class="q">An unmasked device interrupt arrives while the CPU is executing an ordinary instruction. What does the CPU normally do first?</p>
+        <ol class="options"><li>It jumps to the handler at once, in the middle of the instruction</li><li>It finishes the whole program</li><li>It restores the saved context</li><li>It finishes the current instruction</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Stopping between two instructions leaves a clean state to save. B is a common confusion: only the instruction is finished, not the program.</p></details></li>
+      <li><p class="q">Why must the context be saved before an interrupt handler does its work?</p>
+        <details><summary>Answer</summary><p>The handler uses the same CPU registers and changes the program counter. Saving them lets the interrupted program resume at the right place with the right values. Without this, the program could continue with wrong data or at the wrong address.</p></details></li>
+      <li><p class="q">The table that the CPU uses to find the right handler for each interrupt number is called the interrupt _____ table.</p>
+        <details><summary>Answer</summary><p><strong>Vector.</strong> Each interrupt number selects one entry, which leads to the matching handler.</p></details></li>
+      <li><p class="q">An interrupt vector table starts at decimal address 2000. Each entry takes 4 bytes, and entry 0 comes first. Entry 9 starts at decimal address _____.</p>
+        <details><summary>Answer</summary><p><strong>2036.</strong> Nine entries (0 to 8) come before it: 2000 + 9 × 4 = 2036.</p></details></li>
+      <li><p class="q">A device keeps its interrupt request active until it is acknowledged. What happens if the handler returns without acknowledging it?</p>
+        <details><summary>Answer</summary><p>The request is still active, so the CPU enters the same handler again as soon as it returns. This can repeat forever, and the main program makes almost no progress.</p></details></li>
+      <li><p class="q">A low-priority ISR needs 50 µs. After 20 µs, a higher-priority request arrives, and its ISR needs 10 µs. With nesting and no overhead, when does the low-priority ISR finish?</p>
+        <div class="q-figure"><svg viewBox="0 0 320 100" role="img" aria-label="Timeline in microseconds: the low-priority ISR starts at 0 and a higher-priority request arrives at 20"><line x1="20" y1="70" x2="300" y2="70" stroke="#8a94a3" stroke-width="2"/><rect x="20" y="36" width="80" height="34" fill="#5b7fe0" fill-opacity="0.25" stroke="#5b7fe0" stroke-width="2"/><line x1="100" y1="22" x2="100" y2="70" stroke="#e8792b" stroke-width="3"/><g font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor" text-anchor="middle"><text x="60" y="58">low ISR</text><text x="20" y="90">0</text><text x="100" y="90">20 µs</text><text x="200" y="58">?</text></g><text x="108" y="28" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="#e8792b">high-priority request</text></svg></div>
+        <ol class="options"><li>60 µs after it started</li><li>50 µs after it started</li><li>30 µs after it started</li><li>80 µs after it started</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> It runs 20 µs, is paused for 10 µs, then runs its last 30 µs: 20 + 10 + 30 = 60. B forgets the pause.</p></details></li>
+      <li><p class="q">A 70 µs ISR runs with all other interrupts masked. An urgent maskable request arrives 25 µs after the ISR starts. With no other overhead, it waits _____ µs.</p>
+        <details><summary>Answer</summary><p><strong>45.</strong> The request stays pending until the ISR ends: 70 - 25 = 45. This is why handlers should be short.</p></details></li>
+      <li><p class="q">Is it true that an interrupt request that arrives while it is masked is normally lost for good?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It usually stays pending and is served once it is unmasked. However, several requests from one source may be remembered as only one.</p></details></li>
+      <li><p class="q">Which event is a synchronous exception, caused by the running instruction itself?</p>
+        <ol class="options"><li>A timer reaches zero</li><li>A key is pressed</li><li>An x86 program divides an integer by zero</li><li>A network packet arrives</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The division instruction itself causes the event. The other three come from devices, at moments not tied to the running instruction. A is tempting, but a timer is a device too.</p></details></li>
+      <li><p class="q">Is it true that a program can cause a trap on purpose to ask the operating system for a service?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> This is how a system call typically works: a special instruction switches to the kernel, which does the job and then returns to the program.</p></details></li>
+      <li><p class="q">A valid memory access causes a page fault. The OS loads the missing page into RAM. When the program resumes, what does the CPU do?</p>
+        <ol class="options"><li>It skips to the next instruction</li><li>It runs the faulting instruction again</li><li>It restarts the program from the beginning</li><li>It sends the request to the disk again</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The instruction could not finish, so it must run again, now that the page is present. A is right for a system call, where the instruction has already done its job.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>DMA and buses</li>
+      <li>System calls and kernel mode</li>
+      <li>Interrupt latency in real-time systems</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="polling-interrupts-and-exceptions.quiz.json">polling-interrupts-and-exceptions.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

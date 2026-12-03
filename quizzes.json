@@ -110,6 +110,16 @@
       "page": "cs/computer-architecture/how-a-computer-works.html"
     },
     {
+      "id": "cs/computer-architecture/polling-interrupts-and-exceptions",
+      "title": "Polling, interrupts and exceptions",
+      "subject": "cs",
+      "topic": "computer-architecture",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/computer-architecture/polling-interrupts-and-exceptions.quiz.json",
+      "page": "cs/computer-architecture/polling-interrupts-and-exceptions.html"
+    },
+    {
       "id": "cs/databases/database-migrations-alembic",
       "title": "Database migrations with Alembic",
       "subject": "cs",

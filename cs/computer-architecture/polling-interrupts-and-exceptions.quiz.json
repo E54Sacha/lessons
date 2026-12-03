@@ -1,0 +1,149 @@
+{
+  "lesson": "cs/computer-architecture/polling-interrupts-and-exceptions",
+  "title": "Polling, interrupts and exceptions",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "When the CPU repeatedly checks a device's status to see if it is ready, the technique is called _____.",
+      "answer": "polling",
+      "accept": ["poll", "busy-waiting", "busy waiting", "busy-wait", "busy wait"],
+      "explanation": "The CPU asks again and again. In a tight loop with no other work, it is also called busy-waiting."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "In which situation is busy-waiting the most reasonable choice?",
+      "options": ["A keyboard on a computer running many programs", "A device that is ready within a few cycles, while the CPU has no other work", "A battery-powered sensor that reports once per hour", "A disk read that takes several milliseconds on a busy server"],
+      "answer": 1,
+      "explanation": "The wait is tiny and no useful work is lost, so an interrupt would only add overhead. In the other cases, waiting wastes a lot of CPU time or energy."
+    },
+    {
+      "id": "q3",
+      "type": "open",
+      "question": "Why do interrupts suit a slow device when the CPU has other work to do?",
+      "answer": "The CPU can run other code while the device prepares its data, and it only spends time on the device when the request arrives.",
+      "explanation": "With busy-waiting, all the cycles spent waiting would be wasted."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that interrupts always use less CPU time than polling?",
+      "answer": false,
+      "explanation": "Each interrupt has a fixed cost to save and restore the context. With very frequent events, this can cost more than polling."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "A 50 MHz CPU polls a device 10,000 times per second. Each poll costs 100 cycles. What share of the CPU time does polling use?",
+      "options": ["0.2 %", "1 %", "2 %", "20 %"],
+      "answer": 2,
+      "explanation": "10,000 × 100 = 1,000,000 cycles per second, and 1,000,000 / 50,000,000 = 2 %. B is tempting if you divide by 100 MHz instead of 50 MHz."
+    },
+    {
+      "id": "q6",
+      "type": "fill_blank",
+      "question": "A 200 MHz CPU handles 6,000 interrupts per second. Each costs 1,000 cycles in total. Interrupts use _____ % of the CPU time.",
+      "answer": "3",
+      "accept": ["three", "3%", "3 %"],
+      "explanation": "6,000 × 1,000 = 6,000,000 cycles per second, and 6,000,000 / 200,000,000 = 0.03 = 3 %."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "Polling a device costs a fixed 3,000,000 cycles per second. Handling it by interrupts costs 400 cycles per event. Below which event rate do interrupts cost less?",
+      "options": ["7,500 events per second", "750 events per second", "75,000 events per second", "12,000 events per second"],
+      "answer": 0,
+      "explanation": "The costs are equal when rate × 400 = 3,000,000, so rate = 7,500. Below that rate, interrupts use fewer cycles. B and C are power-of-ten mistakes."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "An unmasked device interrupt arrives while the CPU is executing an ordinary instruction. What does the CPU normally do first?",
+      "options": ["It jumps to the handler at once, in the middle of the instruction", "It finishes the whole program", "It restores the saved context", "It finishes the current instruction"],
+      "answer": 3,
+      "explanation": "Stopping between two instructions leaves a clean state to save. B is a common confusion: only the instruction is finished, not the program."
+    },
+    {
+      "id": "q9",
+      "type": "open",
+      "question": "Why must the context be saved before an interrupt handler does its work?",
+      "answer": "The handler uses the same CPU registers and changes the program counter. Saving them lets the interrupted program resume at the right place with the right values.",
+      "explanation": "Without this, the program could continue with wrong data or at the wrong address."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "The table that the CPU uses to find the right handler for each interrupt number is called the interrupt _____ table.",
+      "answer": "vector",
+      "accept": ["vectors", "descriptor"],
+      "explanation": "Each interrupt number selects one entry, which leads to the matching handler."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "An interrupt vector table starts at decimal address 2000. Each entry takes 4 bytes, and entry 0 comes first. Entry 9 starts at decimal address _____.",
+      "answer": "2036",
+      "accept": ["2,036", "2 036"],
+      "explanation": "Nine entries (0 to 8) come before it: 2000 + 9 × 4 = 2036."
+    },
+    {
+      "id": "q12",
+      "type": "open",
+      "question": "A device keeps its interrupt request active until it is acknowledged. What happens if the handler returns without acknowledging it?",
+      "answer": "The request is still active, so the CPU enters the same handler again as soon as it returns.",
+      "explanation": "This can repeat forever, and the main program makes almost no progress."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A low-priority ISR needs 50 µs. After 20 µs, a higher-priority request arrives, and its ISR needs 10 µs. With nesting and no overhead, when does the low-priority ISR finish?",
+      "figure": "<svg viewBox=\"0 0 320 100\" role=\"img\" aria-label=\"Timeline in microseconds: the low-priority ISR starts at 0 and a higher-priority request arrives at 20\"><line x1=\"20\" y1=\"70\" x2=\"300\" y2=\"70\" stroke=\"#8a94a3\" stroke-width=\"2\"/><rect x=\"20\" y=\"36\" width=\"80\" height=\"34\" fill=\"#5b7fe0\" fill-opacity=\"0.25\" stroke=\"#5b7fe0\" stroke-width=\"2\"/><line x1=\"100\" y1=\"22\" x2=\"100\" y2=\"70\" stroke=\"#e8792b\" stroke-width=\"3\"/><g font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\" text-anchor=\"middle\"><text x=\"60\" y=\"58\">low ISR</text><text x=\"20\" y=\"90\">0</text><text x=\"100\" y=\"90\">20 µs</text><text x=\"200\" y=\"58\">?</text></g><text x=\"108\" y=\"28\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"#e8792b\">high-priority request</text></svg>",
+      "options": ["60 µs after it started", "50 µs after it started", "30 µs after it started", "80 µs after it started"],
+      "answer": 0,
+      "explanation": "It runs 20 µs, is paused for 10 µs, then runs its last 30 µs: 20 + 10 + 30 = 60. B forgets the pause."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "A 70 µs ISR runs with all other interrupts masked. An urgent maskable request arrives 25 µs after the ISR starts. With no other overhead, it waits _____ µs.",
+      "answer": "45",
+      "accept": ["forty-five", "forty five", "45 µs", "45 us"],
+      "explanation": "The request stays pending until the ISR ends: 70 - 25 = 45. This is why handlers should be short."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that an interrupt request that arrives while it is masked is normally lost for good?",
+      "answer": false,
+      "explanation": "It usually stays pending and is served once it is unmasked. However, several requests from one source may be remembered as only one."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "Which event is a synchronous exception, caused by the running instruction itself?",
+      "options": ["A timer reaches zero", "A key is pressed", "An x86 program divides an integer by zero", "A network packet arrives"],
+      "answer": 2,
+      "explanation": "The division instruction itself causes the event. The other three come from devices, at moments not tied to the running instruction. A is tempting, but a timer is a device too."
+    },
+    {
+      "id": "q17",
+      "type": "true_false",
+      "question": "Is it true that a program can cause a trap on purpose to ask the operating system for a service?",
+      "answer": true,
+      "explanation": "This is how a system call typically works: a special instruction switches to the kernel, which does the job and then returns to the program."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "A valid memory access causes a page fault. The OS loads the missing page into RAM. When the program resumes, what does the CPU do?",
+      "options": ["It skips to the next instruction", "It runs the faulting instruction again", "It restarts the program from the beginning", "It sends the request to the disk again"],
+      "answer": 1,
+      "explanation": "The instruction could not finish, so it must run again, now that the page is present. A is right for a system call, where the instruction has already done its job."
+    }
+  ]
+}
