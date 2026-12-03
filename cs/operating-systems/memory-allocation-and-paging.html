@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory allocation and paging · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="memory-allocation-and-paging.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">🧩</span>Memory allocation and paging</h1>
+    <p class="lede">How the OS places processes in RAM, and how an address used by a program becomes a real one.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A program uses <strong>logical addresses</strong>. The RAM uses <strong>physical addresses</strong>. The hardware translates one into the other at each access. The OS can place a process in one single block (<strong>contiguous allocation</strong>), or cut it into equal pieces placed anywhere (<strong>paging</strong>).</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Contiguous allocation is a group that insists on sitting side by side in a cinema. Paging lets everyone take any free seat, and keeps a list of who sits where.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-microchip"></i><span class="tag">CPU</span>Logical address<small>page + offset</small></div>
+        <div class="arrow"></div>
+        <div class="node c-purple"><i class="fa-solid fa-arrows-left-right"></i><span class="tag">MMU</span>Translates<small>using the page table</small></div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-memory"></i><span class="tag">RAM</span>Physical address<small>frame + offset</small></div>
+      </div>
+      <figcaption>The program never sees the physical address.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>MMU</dt><dd>Memory management unit: the hardware that translates logical addresses into physical ones.</dd></div>
+      <div><dt>Page and frame</dt><dd>A page is a fixed-size piece of logical memory; a frame is a piece of RAM of the same size.</dd></div>
+      <div><dt>External fragmentation</dt><dd>Enough free memory in total, but split into holes that are too small.</dd></div>
+      <div><dt>Internal fragmentation</dt><dd>Space wasted inside a block that is already allocated.</dd></div>
+      <div><dt>TLB</dt><dd>Translation lookaside buffer: a small, fast cache of recent page → frame translations.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Contiguous allocation: choose a hole.</strong> A hole is a free block of RAM. <strong>First-fit</strong>: the first one big enough. <strong>Best-fit</strong>: the smallest one big enough. <strong>Worst-fit</strong>: the largest one.</li>
+      <li><strong>Paging: split the address.</strong> Page = address div page size. Offset = address mod page size. The offset is the position inside the page.</li>
+      <li><strong>Look up the page table.</strong> The page number is the index. The entry holds the <strong>frame number</strong> and status bits: valid, protection (read/write), dirty (modified).</li>
+      <li><strong>Build the physical address.</strong> Physical = frame × page size + offset. The offset does not change.</li>
+      <li><strong>Use the TLB to go faster.</strong> The page table is itself in RAM. Without a TLB, each access costs two memory accesses: one for the table, one for the data.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-purple">Is the page in the TLB?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">hit</span><div class="node c-green"><i class="fa-solid fa-bolt"></i>Frame known<small>TLB + 1 memory access</small></div></div>
+        <div class="branch"><span class="chip c-orange">miss</span><div class="node c-orange"><i class="fa-solid fa-table"></i>Read the page table<small>TLB + 2 memory accesses</small></div></div>
+      </div>
+      <figcaption>One-level page table in RAM, TLB checked first, no page fault.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Counting bits</strong>
+      <p>Offset bits = log₂(page size). Page bits = log₂(number of pages). Frame bits = log₂(number of frames). Check the unit: in a byte-addressable memory, count bytes; if each address names a word, count words.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <h3>A. First, best and worst fit</h3>
+    <p>Holes, in order: 240, 520, 160 and 410 KB. Requests, in order: A = 150, B = 400, C = 230, D = 300 KB. The rest of a hole stays usable. Each row shows the holes left.</p>
+<pre><code>            First-fit          Best-fit           Worst-fit
+start       240 520 160 410    240 520 160 410    240 520 160 410
+A = 150      90 520 160 410    240 520  10 410    240 370 160 410
+B = 400      90 120 160 410    240 520  10  10    240 370 160  10
+C = 230      90 120 160 180     10 520  10  10    240 140 160  10
+D = 300     must wait           10 220  10  10    must wait</code></pre>
+    <p>Before D, each method has 550 KB free. But first-fit and worst-fit have no single hole of 300 KB: this is <strong>external fragmentation</strong>. Best-fit wins here, not always.</p>
+
+    <h3>B. Translate an address</h3>
+    <p>Byte-addressable memory, 20-bit logical addresses, 4 KB pages (4,096 bytes), 256 KB of RAM. Page 3 is in frame 9. Translate logical address 13,000.</p>
+    <div class="math">$$p = \left\lfloor \frac{13000}{4096} \right\rfloor = 3 \qquad d = 13000 - 3 \times 4096 = 712$$</div>
+    <div class="math">$$\text{physical} = 9 \times 4096 + 712 = 37576$$</div>
+    <figure class="illus">
+      <svg viewBox="0 0 480 190" role="img" aria-label="The 8-bit page number 3 is replaced by the 6-bit frame number 9, and the 12-bit offset 712 is copied">
+        <g font-family="system-ui,sans-serif" font-size="15" text-anchor="middle" fill="currentColor">
+          <rect x="50" y="30" width="150" height="42" rx="6" fill="#5b7fe0" fill-opacity="0.2" stroke="#5b7fe0" stroke-width="2"/>
+          <rect x="204" y="30" width="226" height="42" rx="6" fill="#e8792b" fill-opacity="0.2" stroke="#e8792b" stroke-width="2"/>
+          <text x="125" y="56">0000 0011</text><text x="317" y="56">0010 1100 1000</text>
+          <text x="125" y="20" font-size="13">page 3 (8 bits)</text><text x="317" y="20" font-size="13">offset 712 (12 bits)</text>
+          <path d="M125 76 v36 M317 76 v36" stroke="#8a94a3" stroke-width="2"/>
+          <path d="M125 122 l-6 -11 h12 z M317 122 l-6 -11 h12 z" fill="#8a94a3"/>
+          <text x="178" y="102" font-size="13">page table</text><text x="344" y="102" font-size="13">copy</text>
+          <rect x="80" y="126" width="120" height="42" rx="6" fill="#1f9d63" fill-opacity="0.2" stroke="#1f9d63" stroke-width="2"/>
+          <rect x="204" y="126" width="226" height="42" rx="6" fill="#e8792b" fill-opacity="0.2" stroke="#e8792b" stroke-width="2"/>
+          <text x="140" y="152">00 1001</text><text x="317" y="152">0010 1100 1000</text>
+          <text x="140" y="186" font-size="13">frame 9 (6 bits)</text>
+        </g>
+      </svg>
+      <figcaption>Only the page number is replaced.</figcaption>
+    </figure>
+
+    <h3>C. Count bits and entries</h3>
+    <ul>
+      <li>Offset: 4,096 = 2<sup>12</sup>, so 12 bits.</li>
+      <li>Page number: 20 − 12 = 8 bits, so a one-level table has 2<sup>8</sup> = 256 entries.</li>
+      <li>Physical address: 256 KB = 2<sup>18</sup> bytes, so 18 bits. Frame number: 18 − 12 = 6 bits, so 64 frames.</li>
+      <li>With 2 bytes per entry, the table takes 256 × 2 = 512 bytes.</li>
+    </ul>
+
+    <h3>D. Internal fragmentation</h3>
+    <p>A process needs 18,000 bytes. 18,000 / 4,096 ≈ 4.39, so it gets 5 pages = 20,480 bytes. Wasted: 20,480 − 18,000 = 2,480 bytes, inside the last page.</p>
+
+    <h3>E. Effective access time (EAT)</h3>
+    <p>This is the average time of one access. TLB lookup \(t = 4\) ns, memory access \(m = 90\) ns, hit ratio \(h = 0.95\).</p>
+    <div class="math">$$EAT = h\,(t + m) + (1 - h)(t + 2m)$$</div>
+    <div class="math">$$EAT = 0.95 \times 94 + 0.05 \times 184 = 89.3 + 9.2 = 98.5\ \text{ns}$$</div>
+    <p>Without a TLB: 2 × 90 = 180 ns.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages of paging</h3><ul>
+        <li>No external fragmentation: any free frame can be used.</li>
+        <li>Each process is protected by its own page table.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Internal fragmentation in the last page.</li>
+        <li>Page tables use memory, and translation takes time.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Compaction:</strong> move processes together to merge the holes; it works, but copying memory is slow.</div>
+      <div><strong>Segmentation:</strong> cut a program into parts of different sizes (code, stack, data); external fragmentation returns.</div>
+      <div><strong>Multilevel page tables:</strong> page the page table itself, to avoid storing unused parts of a huge table.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The hardware unit that translates logical addresses into physical addresses is the _____.</p>
+        <details><summary>Answer</summary><p><strong>MMU.</strong> The memory management unit does this at each memory access, because software would be far too slow.</p></details></li>
+      <li><p class="q">Is it true that, with paging, an ordinary user program must know the physical addresses of its data?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The program only uses logical addresses. The MMU translates them, so the OS can place the data in any frame.</p></details></li>
+      <li><p class="q">The free holes are, in order, 180 KB, 90 KB, 260 KB and 120 KB. Which hole does best-fit choose for a 110 KB process?</p>
+        <ol class="options"><li>180 KB</li><li>90 KB</li><li>260 KB</li><li>120 KB</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Best-fit takes the smallest hole that is big enough. 90 KB is too small, 180 KB is the first-fit choice and 260 KB is the worst-fit choice.</p></details></li>
+      <li><p class="q">The free holes are, in order, 200 KB and 350 KB. First-fit places 140 KB, then 90 KB; leftovers stay usable. The largest hole left is _____ KB.</p>
+        <details><summary>Answer</summary><p><strong>260.</strong> 140 KB goes into the 200 KB hole and leaves 60 KB. 90 KB does not fit there, so it goes into the 350 KB hole: 350 − 90 = 260.</p></details></li>
+      <li><p class="q">What is the reasoning behind worst-fit, which always chooses the largest hole?</p>
+        <details><summary>Answer</summary><p>The piece left over is as large as possible, so it may still be useful for another process. Best-fit often leaves tiny, useless holes. The drawback of worst-fit is that it quickly breaks up the large holes.</p></details></li>
+      <li><p class="q">A process needs 40 KB in one contiguous block. The free holes are 25 KB, 20 KB and 15 KB, so it cannot be loaded. What is this problem?</p>
+        <ol class="options"><li>Internal fragmentation</li><li>External fragmentation</li><li>A TLB miss</li><li>A protection error</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 60 KB is free in total, but it is split into holes that are too small. Internal fragmentation would be waste inside an allocated block.</p></details></li>
+      <li><p class="q">Is it true that paging eliminates internal fragmentation?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Paging eliminates external fragmentation. The last page of a process is often only partly used, and that waste is internal fragmentation.</p></details></li>
+      <li><p class="q">Pages are 4,096 bytes. A process needs 10,000 bytes. Internal fragmentation wastes _____ bytes.</p>
+        <details><summary>Answer</summary><p><strong>2288.</strong> The process needs 3 pages, because 2 pages give only 8,192 bytes. 3 × 4,096 = 12,288, and 12,288 − 10,000 = 2,288.</p></details></li>
+      <li><p class="q">Why does paging avoid external fragmentation?</p>
+        <details><summary>Answer</summary><p>All pages and frames have the same size, so any free frame can hold any page. The frames of a process do not need to be next to each other, because the page table records where each page is.</p></details></li>
+      <li><p class="q">Memory is byte-addressable, pages are 4,096 bytes and numbering starts at 0. Where is logical address 9,000?</p>
+        <ol class="options"><li>Page 2, offset 808</li><li>Page 3, offset 808</li><li>Page 2, offset 1,000</li><li>Page 808, offset 2</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> 9,000 div 4,096 = 2, and 9,000 − 2 × 4,096 = 808. Offset 1,000 comes from wrongly using 4,000 bytes for 4 KB.</p></details></li>
+      <li><p class="q">Memory is byte-addressable with 512-byte pages. Page 5 is in frame 3. Logical address 2,600 becomes physical address _____.</p>
+        <details><summary>Answer</summary><p><strong>1576.</strong> 2,600 = 5 × 512 + 40, so the offset is 40. The physical address is 3 × 512 + 40 = 1,576.</p></details></li>
+      <li><p class="q">Is it true that the offset stays the same when a paged logical address is translated into a physical address?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A page and its frame have the same size, so a byte keeps the same position inside. Only the page number is replaced by a frame number.</p></details></li>
+      <li><p class="q">A logical address space has 32 pages of 512 words, and each address names one word. How many bits are in a logical address?</p>
+        <ol class="options"><li>5</li><li>9</li><li>14</li><li>16</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> 32 = 2⁵ gives 5 page bits and 512 = 2⁹ gives 9 offset bits: 5 + 9 = 14. There is no conversion to bytes, because each address names a word.</p></details></li>
+      <li><p class="q">Logical addresses have 24 bits, memory is byte-addressable and pages are 8 KB. A one-level page table has _____ entries.</p>
+        <details><summary>Answer</summary><p><strong>2048.</strong> 8 KB = 2¹³ bytes, so the offset takes 13 bits. 24 − 13 = 11 page bits, and 2¹¹ = 2,048 entries, one per page.</p></details></li>
+      <li><p class="q">In a one-level page table, what does an entry mainly contain?</p>
+        <ol class="options"><li>A frame number and status bits</li><li>The offset and the page size</li><li>A copy of the page's data</li><li>The name of the process and its priority</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The entry gives the frame, plus bits such as valid, protection and dirty. The offset is not stored, because it comes directly from the logical address.</p></details></li>
+      <li><p class="q">Why does a TLB make memory accesses faster when the page table is in RAM?</p>
+        <details><summary>Answer</summary><p>On a TLB hit, the frame number is found without reading the page table in RAM. That saves a memory access. Hits are frequent because programs tend to reuse the same pages.</p></details></li>
+      <li><p class="q">A TLB lookup takes 2 ns and a memory access 100 ns. A one-level page table is in RAM, and the TLB is checked first. How long does a whole data read take, from the start of the lookup, if it causes a TLB miss but no page fault?</p>
+        <ol class="options"><li>102 ns</li><li>202 ns</li><li>200 ns</li><li>100 ns</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 2 ns for the lookup, 100 ns to read the page table and 100 ns to read the data. 102 ns is the time of a TLB hit.</p></details></li>
+      <li><p class="q">Use EAT = h(t + m) + (1 − h)(t + 2m), with TLB hit ratio h = 0.9, TLB lookup t = 5 ns and memory access m = 80 ns. EAT = _____ ns.</p>
+        <details><summary>Answer</summary><p><strong>93.</strong> A hit takes 85 ns and a miss takes 165 ns. 0.9 × 85 + 0.1 × 165 = 76.5 + 16.5 = 93.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Page faults and page replacement: what happens when a page is not in RAM</li>
+      <li>Multilevel page tables with numbers</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="memory-allocation-and-paging.quiz.json">memory-allocation-and-paging.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

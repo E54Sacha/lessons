@@ -1,0 +1,202 @@
+{
+  "lesson": "cs/operating-systems/memory-allocation-and-paging",
+  "title": "Memory allocation and paging",
+  "subject": "cs",
+  "topic": "operating-systems",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "The hardware unit that translates logical addresses into physical addresses is the _____.",
+      "answer": "MMU",
+      "accept": [
+        "the MMU",
+        "memory management unit",
+        "memory-management unit",
+        "the memory management unit"
+      ],
+      "explanation": "The memory management unit does this at each memory access, because software would be far too slow."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that, with paging, an ordinary user program must know the physical addresses of its data?",
+      "answer": false,
+      "explanation": "The program only uses logical addresses. The MMU translates them, so the OS can place the data in any frame."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "The free holes are, in order, 180 KB, 90 KB, 260 KB and 120 KB. Which hole does best-fit choose for a 110 KB process?",
+      "options": [
+        "180 KB",
+        "90 KB",
+        "260 KB",
+        "120 KB"
+      ],
+      "answer": 3,
+      "explanation": "Best-fit takes the smallest hole that is big enough. 90 KB is too small, 180 KB is the first-fit choice and 260 KB is the worst-fit choice."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "The free holes are, in order, 200 KB and 350 KB. First-fit places 140 KB, then 90 KB; leftovers stay usable. The largest hole left is _____ KB.",
+      "answer": "260",
+      "accept": [
+        "260 KB",
+        "260KB"
+      ],
+      "explanation": "140 KB goes into the 200 KB hole and leaves 60 KB. 90 KB does not fit there, so it goes into the 350 KB hole: 350 − 90 = 260."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "What is the reasoning behind worst-fit, which always chooses the largest hole?",
+      "answer": "The piece left over is as large as possible, so it may still be useful for another process.",
+      "explanation": "Best-fit often leaves tiny, useless holes. The drawback of worst-fit is that it quickly breaks up the large holes."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A process needs 40 KB in one contiguous block. The free holes are 25 KB, 20 KB and 15 KB, so it cannot be loaded. What is this problem?",
+      "options": [
+        "Internal fragmentation",
+        "External fragmentation",
+        "A TLB miss",
+        "A protection error"
+      ],
+      "answer": 1,
+      "explanation": "60 KB is free in total, but it is split into holes that are too small. Internal fragmentation would be waste inside an allocated block."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that paging eliminates internal fragmentation?",
+      "answer": false,
+      "explanation": "Paging eliminates external fragmentation. The last page of a process is often only partly used, and that waste is internal fragmentation."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "Pages are 4,096 bytes. A process needs 10,000 bytes. Internal fragmentation wastes _____ bytes.",
+      "answer": "2288",
+      "accept": [
+        "2,288",
+        "2 288",
+        "2288 bytes"
+      ],
+      "explanation": "The process needs 3 pages, because 2 pages give only 8,192 bytes. 3 × 4,096 = 12,288, and 12,288 − 10,000 = 2,288."
+    },
+    {
+      "id": "q9",
+      "type": "open",
+      "question": "Why does paging avoid external fragmentation?",
+      "answer": "All pages and frames have the same size, so any free frame can hold any page.",
+      "explanation": "The frames of a process do not need to be next to each other, because the page table records where each page is."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "Memory is byte-addressable, pages are 4,096 bytes and numbering starts at 0. Where is logical address 9,000?",
+      "options": [
+        "Page 2, offset 808",
+        "Page 3, offset 808",
+        "Page 2, offset 1,000",
+        "Page 808, offset 2"
+      ],
+      "answer": 0,
+      "explanation": "9,000 div 4,096 = 2, and 9,000 − 2 × 4,096 = 808. Offset 1,000 comes from wrongly using 4,000 bytes for 4 KB."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "Memory is byte-addressable with 512-byte pages. Page 5 is in frame 3. Logical address 2,600 becomes physical address _____.",
+      "answer": "1576",
+      "accept": [
+        "1,576",
+        "1 576"
+      ],
+      "explanation": "2,600 = 5 × 512 + 40, so the offset is 40. The physical address is 3 × 512 + 40 = 1,576."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that the offset stays the same when a paged logical address is translated into a physical address?",
+      "answer": true,
+      "explanation": "A page and its frame have the same size, so a byte keeps the same position inside. Only the page number is replaced by a frame number."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A logical address space has 32 pages of 512 words, and each address names one word. How many bits are in a logical address?",
+      "options": [
+        "5",
+        "9",
+        "14",
+        "16"
+      ],
+      "answer": 2,
+      "explanation": "32 = 2⁵ gives 5 page bits and 512 = 2⁹ gives 9 offset bits: 5 + 9 = 14. There is no conversion to bytes, because each address names a word."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "Logical addresses have 24 bits, memory is byte-addressable and pages are 8 KB. A one-level page table has _____ entries.",
+      "answer": "2048",
+      "accept": [
+        "2,048",
+        "2 048",
+        "2^11",
+        "2¹¹"
+      ],
+      "explanation": "8 KB = 2¹³ bytes, so the offset takes 13 bits. 24 − 13 = 11 page bits, and 2¹¹ = 2,048 entries, one per page."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "In a one-level page table, what does an entry mainly contain?",
+      "options": [
+        "A frame number and status bits",
+        "The offset and the page size",
+        "A copy of the page's data",
+        "The name of the process and its priority"
+      ],
+      "answer": 0,
+      "explanation": "The entry gives the frame, plus bits such as valid, protection and dirty. The offset is not stored, because it comes directly from the logical address."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "Why does a TLB make memory accesses faster when the page table is in RAM?",
+      "answer": "On a TLB hit, the frame number is found without reading the page table in RAM. That saves a memory access.",
+      "explanation": "Hits are frequent because programs tend to reuse the same pages."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "A TLB lookup takes 2 ns and a memory access 100 ns. A one-level page table is in RAM, and the TLB is checked first. How long does a whole data read take, from the start of the lookup, if it causes a TLB miss but no page fault?",
+      "options": [
+        "102 ns",
+        "202 ns",
+        "200 ns",
+        "100 ns"
+      ],
+      "answer": 1,
+      "explanation": "2 ns for the lookup, 100 ns to read the page table and 100 ns to read the data. 102 ns is the time of a TLB hit."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "question": "Use EAT = h(t + m) + (1 − h)(t + 2m), with TLB hit ratio h = 0.9, TLB lookup t = 5 ns and memory access m = 80 ns. EAT = _____ ns.",
+      "answer": "93",
+      "accept": [
+        "93 ns",
+        "93ns",
+        "93.0"
+      ],
+      "explanation": "A hit takes 85 ns and a miss takes 165 ns. 0.9 × 85 + 0.1 × 165 = 76.5 + 16.5 = 93."
+    }
+  ]
+}

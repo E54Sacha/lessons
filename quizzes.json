@@ -280,6 +280,16 @@
       "page": "cs/operating-systems/cpu-scheduling.html"
     },
     {
+      "id": "cs/operating-systems/memory-allocation-and-paging",
+      "title": "Memory allocation and paging",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/memory-allocation-and-paging.quiz.json",
+      "page": "cs/operating-systems/memory-allocation-and-paging.html"
+    },
+    {
       "id": "cs/operating-systems/operating-systems-basics",
       "title": "Operating systems basics",
       "subject": "cs",
