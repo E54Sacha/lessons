@@ -1,0 +1,146 @@
+{
+  "lesson": "cs/web-development/vue-directives",
+  "title": "Vue directives: v-bind, v-model, v-if, v-show, v-for",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "The shorthand for `v-bind`, as in `v-bind:href`, is the _____ character.",
+      "answer": ":",
+      "accept": ["colon", "a colon", "the colon"],
+      "explanation": "`v-bind:href=\"url\"` and `:href=\"url\"` do exactly the same thing."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which directive creates a two-way binding between a form field and the data?",
+      "options": ["v-model", "v-bind", "v-show", "v-for"],
+      "answer": 0,
+      "explanation": "`v-model` updates the data when you type and updates the field when the data changes. `v-bind` only goes from data to page."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that `v-bind` and `{{ }}` only send data to the page, never back from the page to the data?",
+      "answer": true,
+      "explanation": "They are one-way bindings. To let the user change the data through a field, you need `v-model` (or an event)."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "Vue 2: two text inputs use `v-model=\"a\"` and `v-model=\"b\"`. The user types 2 and 3. What does `{{ a + b }}` display?",
+      "options": ["5", "23", "NaN", "An error message"],
+      "answer": 1,
+      "explanation": "Form fields give text, so \"2\" + \"3\" joins the strings into \"23\". Writing `v-model.number` would give 5."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "To store an input's value as a number instead of text, add the _____ modifier to `v-model`.",
+      "answer": "number",
+      "accept": [".number", "v-model.number"],
+      "explanation": "`v-model.number` converts the typed text with parseFloat, so maths works as expected."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "What does the `.lazy` modifier change in `v-model.lazy`?",
+      "options": ["The data updates on every key press", "Spaces at both ends are removed", "The data updates only on the change event, e.g. when leaving the field", "The page waits one second before updating"],
+      "answer": 2,
+      "explanation": "Normally `v-model` listens to `input` (every key). With `.lazy` it listens to `change`, fired when you leave the field or press Enter. Removing spaces is `.trim`."
+    },
+    {
+      "id": "q7",
+      "type": "open",
+      "question": "What is the difference between `v-if` and `v-show` when the condition is false?",
+      "answer": "`v-if` removes the element from the DOM (and creates it again when true). `v-show` keeps it in the DOM and only sets CSS `display: none`.",
+      "explanation": "`v-if` really adds and removes elements, while `v-show` only toggles their visibility with CSS."
+    },
+    {
+      "id": "q8",
+      "type": "true_false",
+      "question": "Is it true that an element with `v-show=\"false\"` is still present in the DOM?",
+      "answer": true,
+      "explanation": "`v-show` always renders the element and just hides it with CSS. You can find it in the browser's inspector."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "When is `v-show` a better choice than `v-if`?",
+      "options": ["When the element is almost never shown", "When you need a `v-else` after it", "When the element should not exist in the DOM at all", "When the element is shown and hidden very often"],
+      "answer": 3,
+      "explanation": "`v-show` builds the element once and only flips CSS, so frequent toggles are cheap. `v-else` works only with `v-if`, and A favours `v-if`, which renders nothing when false."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "With `n = 7`, what does this display: `<p v-if=\"n > 10\">Big</p><p v-else-if=\"n > 5\">Medium</p><p v-else>Small</p>`?",
+      "options": ["Small", "Big", "Medium and Small", "Medium"],
+      "answer": 3,
+      "explanation": "Vue checks the chain in order and renders only the first true branch: 7 > 10 is false, 7 > 5 is true, so only \"Medium\" appears."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that `v-else` still works if another element sits between it and the `v-if` element?",
+      "answer": false,
+      "explanation": "`v-else` (and `v-else-if`) must come immediately after the `v-if` or `v-else-if` element, otherwise Vue does not link them and shows a warning."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "The directive that repeats an element once for each item of a list is _____.",
+      "answer": "v-for",
+      "accept": ["vfor", "v-for directive"],
+      "explanation": "For example `<li v-for=\"song in playlist\" :key=\"song.id\">` creates one `<li>` per song."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "What does `<li v-for=\"(c, i) in ['red', 'blue']\" :key=\"c\">{{ i }}-{{ c }}</li>` display?",
+      "answer": "Two list items: \"0-red\" and \"1-blue\".",
+      "explanation": "In `(item, index)`, the second name is the position, which starts at 0."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "Why should each element created by `v-for` get a `:key`?",
+      "answer": "The key is a unique id that lets Vue know which element matches which item.",
+      "explanation": "When the list changes, Vue can then reuse, move or remove the right elements instead of mixing them up."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that the array index is always a good `:key`, even when items are reordered or removed?",
+      "answer": false,
+      "explanation": "When an item is removed or moved, the indexes shift, so the keys no longer follow the items. Use a stable value such as an id. The index is fine only for lists that never change order."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "With `isOn = true` and `size = 2`, which classes does `<button class=\"btn\" :class=\"{ active: isOn, big: size > 3 }\">` get?",
+      "options": ["btn active big", "active", "btn active", "btn"],
+      "answer": 2,
+      "explanation": "Each class in the object is added only if its value is true: `active` yes, `big` no (2 > 3 is false). The static `class=\"btn\"` is kept and merged, so B is wrong."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Vue 2: with `data: { w: 50 }`, what width does `<div :style=\"{ width: w + 'px' }\">` get, and what happens when `w` becomes 80?",
+      "answer": "It starts at 50px. When `w` changes to 80, Vue updates the inline style to 80px automatically.",
+      "explanation": "`:style` is bound to the data, so any change to `w` is reflected on the page without touching the DOM by hand."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "In Vue 3, when `v-if` and `v-for` are on the same element, which one is evaluated first?",
+      "options": ["v-if", "v-for", "Whichever is written first", "Vue refuses to compile it"],
+      "answer": 0,
+      "explanation": "In Vue 3, `v-if` has priority, so it cannot use the loop variable. Vue 2 did the opposite (`v-for` first). The advice for both: never put them on the same element; wrap one in a `<template>` or filter the list first."
+    }
+  ]
+}

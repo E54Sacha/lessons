@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vue directives: v-bind, v-model, v-if, v-show, v-for · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="vue-directives.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Web development</nav>
+    <h1><span class="icon">🧩</span>Vue directives: v-bind, v-model, v-if, v-show, v-for</h1>
+    <p class="lede">Directives are special <code>v-</code> attributes that tell Vue how to link your data to the page: bind attributes, sync form fields, show or hide elements, and repeat them for lists.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>In a Vue template, you do not change the page by hand. You write <strong>directives</strong>: attributes that start with <code>v-</code>. Each directive is a small instruction like "show this only if…" or "repeat this for every item". Vue reads them and keeps the page in sync with your <code>data</code>. When the data changes, Vue updates the page for you.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Your data is a kitchen. The page is the dining room. Directives are the orders pinned on the kitchen door: "one plate per guest" (<code>v-for</code>), "dessert only if they ask" (<code>v-if</code>). The waiter (Vue) follows them every time something changes.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-purple"><i class="fa-solid fa-database"></i><span class="tag">Data</span>city, temp, week</div>
+        <div class="arrow c-blue">v-bind, {{ }}, v-if, v-for</div>
+        <div class="node c-blue"><i class="fa-solid fa-display"></i><span class="tag">Page</span>what you see</div>
+      </div>
+      <div class="flow keep-row" style="margin-top:14px">
+        <div class="node c-purple"><i class="fa-solid fa-database"></i><span class="tag">Data</span>city</div>
+        <div class="arrow both c-green">v-model</div>
+        <div class="node c-green"><i class="fa-solid fa-keyboard"></i><span class="tag">Input field</span>what you type</div>
+      </div>
+      <figcaption>Most directives only go one way: data → page. <code>v-model</code> goes both ways.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Directive</dt><dd>A special HTML attribute starting with <code>v-</code> whose value is usually a JavaScript expression Vue watches.</dd></div>
+      <div><dt>Binding</dt><dd>A live link between a piece of data and a part of the page.</dd></div>
+      <div><dt>One-way binding</dt><dd>Data flows to the page only (<code>v-bind</code>, <code>{{ }}</code>); the page cannot change the data.</dd></div>
+      <div><dt>Two-way binding</dt><dd>Data and a form field update each other (<code>v-model</code>).</dd></div>
+      <div><dt>Modifier</dt><dd>A suffix after a dot that tweaks a directive, like <code>v-model.trim</code>.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong><code>v-bind</code> (short: <code>:</code>)</strong> links an attribute to data: <code>&lt;img :src="photo"&gt;</code>. Without the colon, <code>src="photo"</code> would be the plain text "photo".
+        <br><code>:class="{ hot: temp &gt;= 25 }"</code> adds the class <code>hot</code> only when the condition is true. It merges with a normal <code>class="…"</code>. <code>:style="{ width: w + 'px' }"</code> sets inline CSS; numbers need a unit.</li>
+      <li><strong><code>v-model</code></strong> works on <code>input</code>, <code>textarea</code> and <code>select</code>. Typing changes the data; changing the data changes the field. A checkbox gives <code>true</code>/<code>false</code>. Modifiers: <code>.number</code> turns the text into a number (if it can't be read as one, the text is kept), <code>.trim</code> removes spaces at both ends, <code>.lazy</code> updates on the <code>change</code> event (when you leave the field or press Enter) instead of on every key.</li>
+      <li><strong><code>v-if</code> / <code>v-else-if</code> / <code>v-else</code></strong> add or remove an element from the DOM (the page's tree of elements). Vue checks them in order and shows the first true one. <code>v-else</code> must come right after the <code>v-if</code> element.</li>
+      <li><strong><code>v-show</code></strong> always creates the element and just toggles CSS <code>display: none</code>.</li>
+      <li><strong><code>v-for</code></strong> repeats an element: <code>v-for="(item, index) in list"</code>. Give each copy a unique, stable <code>:key</code> (like an id) so Vue knows which item is which when the list changes.</li>
+    </ol>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-orange"><span class="chip c-orange">v-if="false"</span><p><i class="fa-solid fa-trash"></i> Element <strong>removed</strong> from the DOM. Built again when true. Costly if toggled often, cheap if rarely shown.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-blue"><span class="chip c-blue">v-show="false"</span><p><i class="fa-solid fa-eye-slash"></i> Element <strong>stays</strong> in the DOM with <code>display: none</code>. Built once. Best for frequent toggles.</p></div>
+      </div>
+      <figcaption>The classic exam question: v-if removes, v-show hides.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">v-if: temp &gt;= 25 ?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-orange"><i class="fa-solid fa-sun"></i>"Bring sunscreen."</div></div>
+        <div class="branch"><span class="chip c-red">no</span><div class="node decision c-blue">v-else-if: temp &lt; 10 ?</div></div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-blue"><i class="fa-solid fa-snowflake"></i>"Bring a coat."</div></div>
+        <div class="branch"><span class="chip c-red">no</span><div class="node c-gray"><i class="fa-solid fa-cloud-sun"></i><span class="tag">v-else</span>"Nice weather."</div></div>
+      </div>
+      <figcaption>A v-if chain renders exactly one element: the first condition that is true.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Text inputs give <strong>text</strong>. Without <code>.number</code>, "1" + "2" gives <code>"12"</code>, not 3 (in Vue 2, even for <code>type="number"</code>).</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A weather card. Save it as <code>weather.html</code> and open it in a browser. It uses every directive of this lesson, and no methods.</p>
+<pre><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Weather card&lt;/title&gt;
+  &lt;script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"&gt;&lt;/script&gt;
+  &lt;style&gt;
+    .hot { color: #d9480f; } .cold { color: #1c7ed6; }
+    .bar { background: #ffa94d; height: 10px; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="app"&gt;
+    &lt;input v-model.lazy.trim="city"&gt;              <span class="comment">&lt;!-- 1 --&gt;</span>
+    &lt;input v-model.number="temp" type="number"&gt;   <span class="comment">&lt;!-- 2 --&gt;</span>
+    &lt;h2&gt;Weather in {{ city }}&lt;/h2&gt;
+    &lt;p :class="{ hot: temp &gt;= 25, cold: temp &lt; 10 }"&gt;{{ temp }} °C&lt;/p&gt;  <span class="comment">&lt;!-- 3 --&gt;</span>
+    &lt;p v-if="temp &gt;= 25"&gt;Bring sunscreen.&lt;/p&gt;     <span class="comment">&lt;!-- 4 --&gt;</span>
+    &lt;p v-else-if="temp &lt; 10"&gt;Bring a coat.&lt;/p&gt;
+    &lt;p v-else&gt;Nice weather.&lt;/p&gt;
+    &lt;label&gt;&lt;input type="checkbox" v-model="showWeek"&gt; Show the week&lt;/label&gt;
+    &lt;ul v-show="showWeek"&gt;                         <span class="comment">&lt;!-- 5 --&gt;</span>
+      &lt;li v-for="day in week" :key="day.name"&gt;     <span class="comment">&lt;!-- 6 --&gt;</span>
+        {{ day.name }}: {{ day.max }} °C
+        &lt;div class="bar" :style="{ width: day.max * 8 + 'px' }"&gt;&lt;/div&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
+  &lt;script&gt;
+    new Vue({
+      el: '#app',
+      data: {
+        city: 'Oslo',
+        temp: 18,
+        showWeek: false,
+        week: [
+          { name: 'Mon', max: 21 },
+          { name: 'Tue', max: 27 },
+          { name: 'Wed', max: 9 }
+        ]
+      }
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    <h3>What you see, step by step</h3>
+    <ol class="steps">
+      <li><strong>On load:</strong> "Weather in Oslo", "18 °C" in the normal colour (neither class applies), "Nice weather.", and an unchecked box. The list is hidden but already in the DOM (<code>v-show</code>).</li>
+      <li><strong>Type 30 in the number field (2):</strong> <code>.number</code> stores the number 30. The temperature turns orange (class <code>hot</code>, step 3) and the text becomes "Bring sunscreen." (step 4).</li>
+      <li><strong>Type 4:</strong> blue colour (class <code>cold</code>) and "Bring a coat."</li>
+      <li><strong>Type "  Bergen  " in the city field (1):</strong> the heading does not move while you type (<code>.lazy</code>). When you click elsewhere, it shows "Weather in Bergen", spaces removed (<code>.trim</code>).</li>
+      <li><strong>Tick the box (5):</strong> <code>showWeek</code> becomes <code>true</code> and the list appears: three lines, Mon / Tue / Wed (6), with bars 168, 216 and 72 pixels wide.</li>
+    </ol>
+    <aside class="callout tip">
+      <strong>✅ The same in Vue 3</strong>
+      <p>The template does not change at all: the directives are the same. Only the script changes: load <code>https://unpkg.com/vue@3/dist/vue.global.js</code>, then write <code>Vue.createApp({ data() { return { city: 'Oslo', temp: 18, showWeek: false, week: [...] }; } }).mount('#app');</code>. Two small differences: in Vue 3, <code>v-model</code> on <code>type="number"</code> already gives a number, and when <code>v-if</code> and <code>v-for</code> sit on the same element, <code>v-if</code> runs first (in Vue 2, <code>v-for</code> runs first). Avoid putting both on one element.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>The template says <em>what</em> the page should look like; Vue handles <em>how</em> to update it.</li>
+        <li>No <code>document.querySelector</code> or manual DOM edits, so fewer bugs.</li>
+        <li>Short, readable syntax (<code>:</code>, <code>v-model</code>) close to plain HTML.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Too much logic inside attributes becomes hard to read: move it to computed properties.</li>
+        <li>Small traps: missing <code>:key</code>, text instead of numbers, <code>v-else</code> in the wrong place.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Plain JavaScript DOM:</strong> find elements and change <code>textContent</code> or <code>classList</code> yourself after every change.</div>
+      <div><strong>React (JSX):</strong> uses normal JavaScript (<code>&amp;&amp;</code>, <code>.map()</code>) inside the markup instead of directives.</div>
+      <div><strong>Angular:</strong> has similar directives with other names (<code>*ngIf</code>, <code>*ngFor</code>, <code>[(ngModel)]</code>).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The shorthand for <code>v-bind</code>, as in <code>v-bind:href</code>, is the _____ character.</p>
+        <details><summary>Answer</summary><p><strong>:</strong> (colon). <code>v-bind:href="url"</code> and <code>:href="url"</code> do exactly the same thing.</p></details></li>
+      <li><p class="q">Which directive creates a two-way binding between a form field and the data?</p>
+        <ol class="options"><li>v-model</li><li>v-bind</li><li>v-show</li><li>v-for</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>v-model</code> updates the data when you type and updates the field when the data changes. <code>v-bind</code> only goes from data to page.</p></details></li>
+      <li><p class="q">Is it true that <code>v-bind</code> and <code>{{ }}</code> only send data to the page, never back from the page to the data?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> They are one-way bindings. To let the user change the data through a field, you need <code>v-model</code> (or an event).</p></details></li>
+      <li><p class="q">Vue 2: two text inputs use <code>v-model="a"</code> and <code>v-model="b"</code>. The user types 2 and 3. What does <code>{{ a + b }}</code> display?</p>
+        <ol class="options"><li>5</li><li>23</li><li>NaN</li><li>An error message</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Form fields give text, so "2" + "3" joins the strings into "23". Writing <code>v-model.number</code> would give 5.</p></details></li>
+      <li><p class="q">To store an input's value as a number instead of text, add the _____ modifier to <code>v-model</code>.</p>
+        <details><summary>Answer</summary><p><strong>number</strong> (<code>v-model.number</code>). It converts the typed text with <code>parseFloat</code>, so maths works as expected.</p></details></li>
+      <li><p class="q">What does the <code>.lazy</code> modifier change in <code>v-model.lazy</code>?</p>
+        <ol class="options"><li>The data updates on every key press</li><li>Spaces at both ends are removed</li><li>The data updates only on the change event, e.g. when leaving the field</li><li>The page waits one second before updating</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Normally <code>v-model</code> listens to <code>input</code> (every key). With <code>.lazy</code> it listens to <code>change</code>, fired when you leave the field or press Enter. Removing spaces is <code>.trim</code>.</p></details></li>
+      <li><p class="q">What is the difference between <code>v-if</code> and <code>v-show</code> when the condition is false?</p>
+        <details><summary>Answer</summary><p><code>v-if</code> removes the element from the DOM (and creates it again when true). <code>v-show</code> keeps it in the DOM and only sets CSS <code>display: none</code>.</p></details></li>
+      <li><p class="q">Is it true that an element with <code>v-show="false"</code> is still present in the DOM?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> <code>v-show</code> always renders the element and just hides it with CSS. You can find it in the browser's inspector.</p></details></li>
+      <li><p class="q">When is <code>v-show</code> a better choice than <code>v-if</code>?</p>
+        <ol class="options"><li>When the element is almost never shown</li><li>When you need a <code>v-else</code> after it</li><li>When the element should not exist in the DOM at all</li><li>When the element is shown and hidden very often</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>v-show</code> builds the element once and only flips CSS, so frequent toggles are cheap. <code>v-else</code> works only with <code>v-if</code>, and A favours <code>v-if</code>, which renders nothing when false.</p></details></li>
+      <li><p class="q">With <code>n = 7</code>, what does this display: <code>&lt;p v-if="n &gt; 10"&gt;Big&lt;/p&gt;&lt;p v-else-if="n &gt; 5"&gt;Medium&lt;/p&gt;&lt;p v-else&gt;Small&lt;/p&gt;</code>?</p>
+        <ol class="options"><li>Small</li><li>Big</li><li>Medium and Small</li><li>Medium</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Vue checks the chain in order and renders only the first true branch: 7 &gt; 10 is false, 7 &gt; 5 is true, so only "Medium" appears.</p></details></li>
+      <li><p class="q">Is it true that <code>v-else</code> still works if another element sits between it and the <code>v-if</code> element?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> <code>v-else</code> (and <code>v-else-if</code>) must come immediately after the <code>v-if</code> or <code>v-else-if</code> element, otherwise Vue does not link them and shows a warning.</p></details></li>
+      <li><p class="q">The directive that repeats an element once for each item of a list is _____.</p>
+        <details><summary>Answer</summary><p><strong>v-for.</strong> For example <code>&lt;li v-for="song in playlist" :key="song.id"&gt;</code> creates one <code>&lt;li&gt;</code> per song.</p></details></li>
+      <li><p class="q">What does <code>&lt;li v-for="(c, i) in ['red', 'blue']" :key="c"&gt;{{ i }}-{{ c }}&lt;/li&gt;</code> display?</p>
+        <details><summary>Answer</summary><p>Two list items: "0-red" and "1-blue". In <code>(item, index)</code>, the second name is the position, which starts at 0.</p></details></li>
+      <li><p class="q">Why should each element created by <code>v-for</code> get a <code>:key</code>?</p>
+        <details><summary>Answer</summary><p>The key is a unique id that lets Vue know which element matches which item. When the list changes, Vue can then reuse, move or remove the right elements instead of mixing them up.</p></details></li>
+      <li><p class="q">Is it true that the array index is always a good <code>:key</code>, even when items are reordered or removed?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> When an item is removed or moved, the indexes shift, so the keys no longer follow the items. Use a stable value such as an id. The index is fine only for lists that never change order.</p></details></li>
+      <li><p class="q">With <code>isOn = true</code> and <code>size = 2</code>, which classes does <code>&lt;button class="btn" :class="{ active: isOn, big: size &gt; 3 }"&gt;</code> get?</p>
+        <ol class="options"><li>btn active big</li><li>active</li><li>btn active</li><li>btn</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Each class in the object is added only if its value is true: <code>active</code> yes, <code>big</code> no (2 &gt; 3 is false). The static <code>class="btn"</code> is kept and merged, so B is wrong.</p></details></li>
+      <li><p class="q">Vue 2: with <code>data: { w: 50 }</code>, what width does <code>&lt;div :style="{ width: w + 'px' }"&gt;</code> get, and what happens when <code>w</code> becomes 80?</p>
+        <details><summary>Answer</summary><p>It starts at 50px. When <code>w</code> changes to 80, Vue updates the inline style to 80px automatically, because <code>:style</code> is bound to the data.</p></details></li>
+      <li><p class="q">In Vue 3, when <code>v-if</code> and <code>v-for</code> are on the same element, which one is evaluated first?</p>
+        <ol class="options"><li>v-if</li><li>v-for</li><li>Whichever is written first</li><li>Vue refuses to compile it</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> In Vue 3, <code>v-if</code> has priority, so it cannot use the loop variable. Vue 2 did the opposite (<code>v-for</code> first). The advice for both: never put them on the same element; wrap one in a <code>&lt;template&gt;</code> or filter the list first.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li><code>v-show</code> has no <code>v-else</code> partner, and it does not work on <code>&lt;template&gt;</code>.</li>
+      <li><code>v-model</code> ignores the HTML <code>value</code> attribute: the starting value always comes from <code>data</code>.</li>
+      <li>Modifiers can be chained: <code>v-model.lazy.trim</code>.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Computed properties, methods and watchers (lesson 4 of this series)</li>
+      <li>Events with <code>v-on</code> / <code>@</code> and their modifiers</li>
+      <li>Components and props, where <code>:</code> passes data to a child</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="vue-directives.quiz.json">vue-directives.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -400,6 +400,16 @@
       "page": "cs/web-development/static-sites-and-i18n-routing.html"
     },
     {
+      "id": "cs/web-development/vue-directives",
+      "title": "Vue directives: v-bind, v-model, v-if, v-show, v-for",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/web-development/vue-directives.quiz.json",
+      "page": "cs/web-development/vue-directives.html"
+    },
+    {
       "id": "cs/web-development/vue-instance-and-reactivity",
       "title": "The Vue instance and reactivity",
       "subject": "cs",
