@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buses, wait states and DMA · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="computer-architecture">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="buses-wait-states-and-dma.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Computer architecture</nav>
+    <h1><span class="icon">🚌</span>Buses, wait states and DMA</h1>
+    <p class="lede">How the CPU, memory and devices exchange data, even when some of them are slow.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A <strong>bus</strong> is a set of shared wires that connects the CPU, memory and devices. Everyone must follow the same rules, called the <strong>protocol</strong>. When a device is too slow, the CPU waits extra clock cycles: <strong>wait states</strong>. For big copies, a <strong>DMA controller</strong> moves the data so the CPU does not have to.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You order at a counter: which dish (address), "to order" or "to return" (control), then the plate (data). If the kitchen is slow, you wait. For 500 plates, you hire a delivery person: the DMA controller.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-location-dot"></i><div><strong>Address lines</strong><span>Where? They select a memory location or a device.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-database"></i><div><strong>Data lines</strong><span>What? They carry the value, in either direction.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-sliders"></i><div><strong>Control lines</strong><span>How and when? Clock, read or write, ready.</span></div></div>
+      </div>
+      <figcaption>The three groups of bus lines. With n address lines, 2ⁿ locations can be selected.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Bus protocol</dt><dd>The rules that say who drives which line, and in what order.</dd></div>
+      <div><dt>Wait state</dt><dd>An extra clock cycle added to a transfer because the memory or device is not ready.</dd></div>
+      <div><dt>DMA</dt><dd>Direct memory access: a controller copies a block of data without the CPU moving each word.</dd></div>
+      <div><dt>Bridge</dt><dd>A circuit that connects two buses with different speeds or protocols.</dd></div>
+      <div><dt>Watchdog timer</dt><dd>A countdown that resets the system if the software stops restarting it.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Start a read.</strong> The CPU puts out the address and activates the read signal.</li>
+      <li><strong>Check ready.</strong> At a fixed clock edge, the CPU looks at the ready line. If it is inactive, the CPU waits one more cycle, keeps the address stable and checks again.</li>
+      <li><strong>Take the data.</strong> When ready is active, the CPU reads the data lines. The transfer ends.</li>
+      <li><strong>Use DMA for blocks.</strong> The CPU gives the source, destination and length. The DMA controller asks for the bus, copies the block, then interrupts the CPU.</li>
+      <li><strong>Cross a bridge.</strong> Slow devices sit on their own bus. The bridge translates between it and the fast bus.</li>
+    </ol>
+    <aside class="callout tip">
+      <strong>✅ Reading a timing diagram</strong>
+      <p>Time goes from left to right, with one row per signal. A single line is one wire, high or low. Two parallel lines are a group of wires holding a stable value. A line in the middle means nobody drives the wires.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-microchip"></i><span class="tag">CPU</span>Sets up the copy</div>
+        <div class="arrow">start</div>
+        <div class="node c-purple"><i class="fa-solid fa-truck"></i><span class="tag">DMA</span>Copies the block<small>device ↔ memory</small></div>
+        <div class="arrow">interrupt</div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">CPU</span>Uses the data</div>
+      </div>
+      <figcaption>For this copy, the CPU works only at the start and at the end. In between, it can do other work.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>DMA is not free. While the controller uses the bus, the CPU may have to wait for it. The CPU can continue with data already in its registers or cache.</p>
+    </aside>
+    <h3>What is on the bus?</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-orange"><i class="fa-solid fa-gauge-high"></i><div><strong>SRAM</strong><span>Fast, expensive, no refresh. Volatile (lost without power). Used for caches.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-memory"></i><div><strong>DRAM</strong><span>Dense and cheap, but must be refreshed regularly. Volatile. Used for main memory.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-floppy-disk"></i><div><strong>Flash</strong><span>Keeps data without power. Erased in blocks, with slow writes. Used for programs and files.</span></div></div>
+      </div>
+      <figcaption>Three memories, three jobs.</figcaption>
+    </figure>
+    <p>A <strong>watchdog timer</strong> is another common device. Healthy software restarts its countdown regularly. If the software freezes, the countdown ends and the system resets.</p>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A bus runs at 50 MHz. A read takes 2 cycles without wait states. The memory delivers its data 90 ns after the start of the read. We ignore other delays.</p>
+    <h3>Step 1: clock cycle</h3>
+    <div class="math">$$T = \frac{1}{50\ \text{MHz}} = 20\ \text{ns}$$</div>
+    <h3>Step 2: cycles needed, rounded up</h3>
+    <div class="math">$$\frac{90}{20} = 4.5 \quad\Rightarrow\quad 5\ \text{cycles}$$</div>
+    <h3>Step 3: wait states</h3>
+    <div class="math">$$5 - 2 = 3\ \text{wait states}$$</div>
+    <h3>Step 4: total time and speed</h3>
+    <p>The read takes \(5 \times 20 = 100\) ns instead of 40 ns. With 4 bytes per read, the bus carries 4 bytes / 100 ns = 40 MB/s instead of 100 MB/s (1 MB = 10⁶ bytes).</p>
+    <figure class="illus">
+      <svg viewBox="0 0 640 300" role="img" aria-label="Timing diagram of a read with 3 wait states: the ready line is low at the end of cycles 2, 3 and 4, and high at the end of cycle 5, when the data is read">
+        <rect class="svg-hl" x="300" y="28" width="300" height="236"/>
+        <text class="svg-label" x="150" y="20" text-anchor="middle">1</text>
+        <text class="svg-label" x="250" y="20" text-anchor="middle">2</text>
+        <text class="svg-label" x="350" y="20" text-anchor="middle">3 (wait)</text>
+        <text class="svg-label" x="450" y="20" text-anchor="middle">4 (wait)</text>
+        <text class="svg-label" x="550" y="20" text-anchor="middle">5 (wait)</text>
+        <text class="svg-text" x="8" y="60">Clock</text>
+        <text class="svg-text" x="8" y="108">Address</text>
+        <text class="svg-text" x="8" y="156">Read</text>
+        <text class="svg-text" x="8" y="204">Ready</text>
+        <text class="svg-text" x="8" y="252">Data</text>
+        <path class="svg-line" d="M90 66 H100 V42 H150 V66 H200 V42 H250 V66 H300 V42 H350 V66 H400 V42 H450 V66 H500 V42 H550 V66 H600 V42 H625"/>
+        <path class="svg-arrow" d="M90 102 H100 L108 90 H612 L620 102 L612 114 H108 L100 102 M620 102 H628"/>
+        <text class="svg-label" x="350" y="107" text-anchor="middle">address stable</text>
+        <path class="svg-arrow" d="M90 162 H104 L110 138 H610 L616 162 H628"/>
+        <path class="svg-arrow" d="M90 210 H547 L553 186 H612 L618 210 H628"/>
+        <path class="svg-arrow" d="M90 246 H546 L554 234 H612 L620 246 L612 258 H554 L546 246 M620 246 H628"/>
+        <text class="svg-label" x="583" y="251" text-anchor="middle">valid</text>
+        <path class="svg-line" stroke-dasharray="4 5" d="M300 32 V264 M400 32 V264 M500 32 V264 M600 32 V264"/>
+        <text class="svg-label" x="300" y="284" text-anchor="middle">not ready</text>
+        <text class="svg-label" x="400" y="284" text-anchor="middle">not ready</text>
+        <text class="svg-label" x="500" y="284" text-anchor="middle">not ready</text>
+        <text class="svg-strong" x="596" y="285" text-anchor="middle">read!</text>
+      </svg>
+      <figcaption>Dashed lines: the CPU checks the ready line (here, high = ready). Data arrives at 90 ns, in the middle of cycle 5, and is read at 100 ns.</figcaption>
+    </figure>
+    <h3>Step 5: what DMA saves</h3>
+    <p>A device sends 500 words. With one 2 µs interrupt per word, the CPU spends \(500 \times 2 = 1000\) µs. With DMA, it spends 3 µs on setup and 2 µs on one final interrupt: 5 µs in total.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <p>Wait states let cheap, slow memory work on a fast bus. DMA frees the CPU. Bridges keep slow devices from holding back the fast bus.</p>
+    <p>A normal <strong>PC</strong> already has all these parts, so it can serve as an embedded development platform:</p>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages of a PC</h3><ul>
+        <li>Easy to buy, with lots of power and memory.</li>
+        <li>Many tools, and a screen and keyboard for debugging.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Drawbacks of a PC</h3><ul>
+        <li>Bigger, and uses more power than a dedicated board. It also costs more per unit than a small dedicated design.</li>
+        <li>A standard desktop system does not guarantee real-time deadlines.</li>
+        <li>Its hardware differs from the final device, so tests on the real target are still needed.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>CPU-driven transfers:</strong> the CPU moves each word itself, with polling or interrupts. Fine for small amounts.</div>
+      <div><strong>Burst transfers:</strong> one address is followed by several data words, which saves cycles.</div>
+      <div><strong>Evaluation board:</strong> a small board with the target processor, closer to the final device than a PC.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Which bus lines tell the memory whether the operation is a read or a write?</p>
+        <ol class="options"><li>The address lines</li><li>The data lines</li><li>The control lines</li><li>The power lines</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Control lines say how and when the transfer happens. A is tempting, but address lines only say where.</p></details></li>
+      <li><p class="q">An extra clock cycle added to a bus transfer because a device is not ready is called a _____ state.</p>
+        <details><summary>Answer</summary><p><strong>Wait.</strong> The CPU waits one more cycle, so the slow device has time to answer.</p></details></li>
+      <li><p class="q">What does a bus protocol define?</p>
+        <details><summary>Answer</summary><p>It defines the rules of communication: who drives which lines, in what order and when. Without shared rules, two devices could drive the same wires at once or read data too early.</p></details></li>
+      <li><p class="q">In a timing diagram, what do two parallel lines, one high and one low, mean for a group of wires?</p>
+        <div class="q-figure"><svg viewBox='0 0 300 80' role='img' aria-label='A signal row that opens into two parallel lines, then closes again'><path d='M10 40 H70 L84 20 H216 L230 40 L216 60 H84 L70 40 M230 40 H290' fill='none' stroke='#5b7fe0' stroke-width='3' stroke-linejoin='round'/><text x='150' y='46' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='currentColor'>?</text></svg></div>
+        <ol class="options"><li>They hold a stable value</li><li>They are all at 1</li><li>Nobody drives them</li><li>The clock has stopped</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Some wires are at 1 and others at 0, so both levels are drawn, and the value does not change. C is drawn as a single line in the middle.</p></details></li>
+      <li><p class="q">A bus with 16 address lines can select _____ different locations.</p>
+        <details><summary>Answer</summary><p><strong>65,536.</strong> Each line is 0 or 1, so 16 lines give 2¹⁶ = 65,536 combinations.</p></details></li>
+      <li><p class="q">How long is one clock cycle on a 25 MHz bus?</p>
+        <ol class="options"><li>4 ns</li><li>25 ns</li><li>400 ns</li><li>40 ns</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> 1 / 25,000,000 s = 0.00000004 s = 40 ns. B is tempting, but it copies the frequency instead of taking its inverse.</p></details></li>
+      <li><p class="q">A bus cycle lasts 10 ns. A read takes 2 cycles without wait states. Data arrives 45 ns after the read starts. Ignoring other delays, how many wait states are needed?</p>
+        <ol class="options"><li>2</li><li>3</li><li>4</li><li>5</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 45 / 10 = 4.5, rounded up to 5 cycles, and 5 − 2 = 3. D is the total number of cycles, not the number added.</p></details></li>
+      <li><p class="q">A read takes 2 clock cycles plus 4 wait states. Each cycle lasts 25 ns. The whole read takes _____ ns.</p>
+        <details><summary>Answer</summary><p><strong>150.</strong> Each wait state is one full cycle, so the read takes 2 + 4 = 6 cycles, and 6 × 25 = 150 ns.</p></details></li>
+      <li><p class="q">Is it true that adding a wait state lowers the frequency of the bus clock?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The clock keeps the same frequency. The transfer just uses more cycles.</p></details></li>
+      <li><p class="q">During a read, the CPU checks the ready line and finds it inactive. What happens next?</p>
+        <ol class="options"><li>The CPU reads the data anyway</li><li>The CPU restarts the program</li><li>The CPU sends a new address</li><li>The CPU waits one more cycle and checks again</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The CPU inserts a wait state and keeps the address stable. A would be a mistake, because the data may not be valid yet.</p></details></li>
+      <li><p class="q">Why does DMA reduce the work of the CPU during a large transfer?</p>
+        <details><summary>Answer</summary><p>The CPU only sets up the transfer and handles its end. The DMA controller moves the words in between. Without DMA, the CPU would have to handle every word or small group of words itself.</p></details></li>
+      <li><p class="q">Copying 200 words costs the CPU one 3 µs interrupt per word. With DMA, it costs 4 µs of setup plus one 3 µs interrupt. How much CPU time does DMA save?</p>
+        <ol class="options"><li>600 µs</li><li>593 µs</li><li>596 µs</li><li>597 µs</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 200 × 3 = 600 µs without DMA and 4 + 3 = 7 µs with it, so 600 − 7 = 593 µs. C forgets the final interrupt.</p></details></li>
+      <li><p class="q">Is it true that the CPU may have to wait for a shared bus while a DMA controller is using it?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Only one of them can control a shared bus at a time. The CPU can still work with data in its registers or cache.</p></details></li>
+      <li><p class="q">Why is a bridge placed between a fast memory bus and a slow peripheral bus?</p>
+        <details><summary>Answer</summary><p>It lets the two buses communicate even though their speeds or protocols differ. Slow devices can stay on a cheap, simple bus without forcing the fast bus to run at their speed.</p></details></li>
+      <li><p class="q">Which type of memory must be refreshed regularly to keep its data while powered?</p>
+        <ol class="options"><li>SRAM</li><li>NAND Flash</li><li>DRAM</li><li>NOR Flash</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> DRAM stores each bit as a small electric charge that leaks away. A is tempting, but SRAM holds its bits without refresh as long as it has power.</p></details></li>
+      <li><p class="q">Is it true that SRAM keeps its data without power because it needs no refresh?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> SRAM needs no refresh, but it still needs power, so it is volatile. Flash keeps its data without power.</p></details></li>
+      <li><p class="q">A program freezes and stops restarting an active watchdog timer. What normally happens when the countdown ends?</p>
+        <ol class="options"><li>The watchdog resets the system</li><li>The watchdog repairs the faulty code</li><li>The bus clock speeds up</li><li>The DMA controller runs the program</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> No restart of the countdown is the sign that the software is stuck, so the watchdog forces a reset. B is tempting, but the bug is still there after the reset.</p></details></li>
+      <li><p class="q">Why is a PC convenient for developing an embedded prototype, but often unsuitable as the final device?</p>
+        <details><summary>Answer</summary><p>It is powerful, easy to get and has many tools for writing and debugging code. But it is large, uses a lot of power and usually does not guarantee real-time deadlines. Its hardware also differs from the final device, so the prototype must still be tested on the real target.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Bus arbitration: who gets the bus when two devices want it</li>
+      <li>Interrupts and polling in detail</li>
+      <li>NOR Flash versus NAND Flash</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="buses-wait-states-and-dma.quiz.json">buses-wait-states-and-dma.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

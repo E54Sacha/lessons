@@ -1,0 +1,148 @@
+{
+  "lesson": "cs/computer-architecture/buses-wait-states-and-dma",
+  "title": "Buses, wait states and DMA",
+  "subject": "cs",
+  "topic": "computer-architecture",
+  "difficulty": "beginner",
+  "created": "2026-12-03",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "question": "Which bus lines tell the memory whether the operation is a read or a write?",
+      "options": ["The address lines", "The data lines", "The control lines", "The power lines"],
+      "answer": 2,
+      "explanation": "Control lines say how and when the transfer happens. A is tempting, but address lines only say where."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "An extra clock cycle added to a bus transfer because a device is not ready is called a _____ state.",
+      "answer": "wait",
+      "accept": ["waiting", "wait state"],
+      "explanation": "The CPU waits one more cycle, so the slow device has time to answer."
+    },
+    {
+      "id": "q3",
+      "type": "open",
+      "question": "What does a bus protocol define?",
+      "answer": "It defines the rules of communication: who drives which lines, in what order and when.",
+      "explanation": "Without shared rules, two devices could drive the same wires at once or read data too early."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "In a timing diagram, what do two parallel lines, one high and one low, mean for a group of wires?",
+      "figure": "<svg viewBox='0 0 300 80' role='img' aria-label='A signal row that opens into two parallel lines, then closes again'><path d='M10 40 H70 L84 20 H216 L230 40 L216 60 H84 L70 40 M230 40 H290' fill='none' stroke='#5b7fe0' stroke-width='3' stroke-linejoin='round'/><text x='150' y='46' text-anchor='middle' font-family='system-ui,sans-serif' font-size='18' font-weight='700' fill='currentColor'>?</text></svg>",
+      "options": ["They hold a stable value", "They are all at 1", "Nobody drives them", "The clock has stopped"],
+      "answer": 0,
+      "explanation": "Some wires are at 1 and others at 0, so both levels are drawn, and the value does not change. C is drawn as a single line in the middle."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "A bus with 16 address lines can select _____ different locations.",
+      "answer": "65,536",
+      "accept": ["65536", "65 536", "65.536", "2^16", "2¹⁶", "64K", "64 K"],
+      "explanation": "Each line is 0 or 1, so 16 lines give 2¹⁶ = 65,536 combinations."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "How long is one clock cycle on a 25 MHz bus?",
+      "options": ["4 ns", "25 ns", "400 ns", "40 ns"],
+      "answer": 3,
+      "explanation": "1 / 25,000,000 s = 0.00000004 s = 40 ns. B is tempting, but it copies the frequency instead of taking its inverse."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "A bus cycle lasts 10 ns. A read takes 2 cycles without wait states. Data arrives 45 ns after the read starts. Ignoring other delays, how many wait states are needed?",
+      "options": ["2", "3", "4", "5"],
+      "answer": 1,
+      "explanation": "45 / 10 = 4.5, rounded up to 5 cycles, and 5 − 2 = 3. D is the total number of cycles, not the number added."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "A read takes 2 clock cycles plus 4 wait states. Each cycle lasts 25 ns. The whole read takes _____ ns.",
+      "answer": "150",
+      "accept": ["150 ns", "150ns"],
+      "explanation": "Each wait state is one full cycle, so the read takes 2 + 4 = 6 cycles, and 6 × 25 = 150 ns."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Is it true that adding a wait state lowers the frequency of the bus clock?",
+      "answer": false,
+      "explanation": "The clock keeps the same frequency. The transfer just uses more cycles."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "During a read, the CPU checks the ready line and finds it inactive. What happens next?",
+      "options": ["The CPU reads the data anyway", "The CPU restarts the program", "The CPU sends a new address", "The CPU waits one more cycle and checks again"],
+      "answer": 3,
+      "explanation": "The CPU inserts a wait state and keeps the address stable. A would be a mistake, because the data may not be valid yet."
+    },
+    {
+      "id": "q11",
+      "type": "open",
+      "question": "Why does DMA reduce the work of the CPU during a large transfer?",
+      "answer": "The CPU only sets up the transfer and handles its end. The DMA controller moves the words in between.",
+      "explanation": "Without DMA, the CPU would have to handle every word or small group of words itself."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Copying 200 words costs the CPU one 3 µs interrupt per word. With DMA, it costs 4 µs of setup plus one 3 µs interrupt. How much CPU time does DMA save?",
+      "options": ["600 µs", "593 µs", "596 µs", "597 µs"],
+      "answer": 1,
+      "explanation": "200 × 3 = 600 µs without DMA and 4 + 3 = 7 µs with it, so 600 − 7 = 593 µs. C forgets the final interrupt."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that the CPU may have to wait for a shared bus while a DMA controller is using it?",
+      "answer": true,
+      "explanation": "Only one of them can control a shared bus at a time. The CPU can still work with data in its registers or cache."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "Why is a bridge placed between a fast memory bus and a slow peripheral bus?",
+      "answer": "It lets the two buses communicate even though their speeds or protocols differ.",
+      "explanation": "Slow devices can stay on a cheap, simple bus without forcing the fast bus to run at their speed."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "Which type of memory must be refreshed regularly to keep its data while powered?",
+      "options": ["SRAM", "NAND Flash", "DRAM", "NOR Flash"],
+      "answer": 2,
+      "explanation": "DRAM stores each bit as a small electric charge that leaks away. A is tempting, but SRAM holds its bits without refresh as long as it has power."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that SRAM keeps its data without power because it needs no refresh?",
+      "answer": false,
+      "explanation": "SRAM needs no refresh, but it still needs power, so it is volatile. Flash keeps its data without power."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "A program freezes and stops restarting an active watchdog timer. What normally happens when the countdown ends?",
+      "options": ["The watchdog resets the system", "The watchdog repairs the faulty code", "The bus clock speeds up", "The DMA controller runs the program"],
+      "answer": 0,
+      "explanation": "No restart of the countdown is the sign that the software is stuck, so the watchdog forces a reset. B is tempting, but the bug is still there after the reset."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Why is a PC convenient for developing an embedded prototype, but often unsuitable as the final device?",
+      "answer": "It is powerful, easy to get and has many tools for writing and debugging code. But it is large, uses a lot of power and usually does not guarantee real-time deadlines.",
+      "explanation": "Its hardware also differs from the final device, so the prototype must still be tested on the real target."
+    }
+  ]
+}
