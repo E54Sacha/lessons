@@ -270,6 +270,16 @@
       "page": "cs/networking/tcp-udp-headers-and-connections.html"
     },
     {
+      "id": "cs/operating-systems/cpu-scheduling",
+      "title": "CPU scheduling",
+      "subject": "cs",
+      "topic": "operating-systems",
+      "created": "2026-12-03",
+      "questions": 18,
+      "quiz": "cs/operating-systems/cpu-scheduling.quiz.json",
+      "page": "cs/operating-systems/cpu-scheduling.html"
+    },
+    {
       "id": "cs/operating-systems/operating-systems-basics",
       "title": "Operating systems basics",
       "subject": "cs",

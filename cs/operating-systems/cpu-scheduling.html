@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPU scheduling · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="operating-systems">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-03">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="cpu-scheduling.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Operating systems</nav>
+    <h1><span class="icon">⏱️</span>CPU scheduling</h1>
+    <p class="lede">How the operating system chooses which ready process gets the CPU next, and how to measure that choice.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-03</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Several processes are ready, but a core runs only one at a time. The <strong>scheduler</strong> picks the next one. A <strong>nonpreemptive</strong> scheduler lets the process keep the CPU until it ends, blocks (for example on I/O) or gives it up. A <strong>preemptive</strong> scheduler can also take the CPU back, for example when a timer fires or a more important process arrives.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>One cashier, many customers. You can serve by arrival, smallest basket first, VIPs first, or a few items each in turn. Each rule makes different people happy.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-blue"><i class="fa-solid fa-list"></i><span class="tag">Ready queue</span>Waiting for CPU</div>
+        <div class="arrow both">chosen / preempted</div>
+        <div class="node c-green"><i class="fa-solid fa-microchip"></i><span class="tag">Running</span>On the CPU</div>
+        <div class="arrow">ends or blocks</div>
+        <div class="node c-gray"><i class="fa-solid fa-door-open"></i>Leaves the CPU</div>
+      </div>
+      <figcaption>The arrow from Running back to Ready is used when the OS preempts a process.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Burst time</dt><dd>The CPU time a process needs.</dd></div>
+      <div><dt>Turnaround time</dt><dd>Completion − arrival: the total time in the system.</dd></div>
+      <div><dt>Waiting time</dt><dd>Turnaround − burst (without I/O): the time spent in the ready queue.</dd></div>
+      <div><dt>Response time</dt><dd>First time on the CPU − arrival.</dd></div>
+      <div><dt>Quantum</dt><dd>The longest turn a process gets in round robin.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>FCFS</strong> (first come, first served): arrival order, nonpreemptive. One long process can hold up many short ones: the <strong>convoy effect</strong>.</li>
+      <li><strong>SJF</strong> (shortest job first): the shortest burst among the processes <em>already there</em>. Nonpreemptive here.</li>
+      <li><strong>SRTF</strong> (shortest remaining time first): preemptive SJF. At each arrival, compare the new burst with the <em>remaining</em> time.</li>
+      <li><strong>Priority</strong>: the most important process first, preemptive or not. Low priorities may wait forever: <strong>starvation</strong>. The fix is <strong>aging</strong>: raise the priority of a process as it waits.</li>
+      <li><strong>Round robin</strong> (RR): each process runs for at most one quantum, then goes to the back of the queue.</li>
+      <li><strong>Multilevel queues</strong>: one queue per type of process, each with its own rule. With <em>feedback</em>, processes can move between queues.</li>
+    </ol>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-green"><i class="fa-solid fa-keyboard"></i><div><strong>Top queue · interactive</strong><span>Round robin, short quantum.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-gears"></i><div><strong>Middle queue</strong><span>Round robin, longer quantum.</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-box"></i><div><strong>Bottom queue · background</strong><span>FCFS, when the other queues are empty.</span></div></div>
+      </div>
+      <figcaption>An example with feedback: a process that uses its full quantum moves down. Aging can move it back up.</figcaption>
+    </figure>
+    <h3>Choosing the quantum</h3>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-orange"><span class="chip c-orange">too small</span><p>Many context switches. With a 1 ms quantum and a 1 ms switch, half the CPU time is lost.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-orange"><span class="chip c-orange">too large</span><p>Every process finishes in its first turn. Round robin becomes FCFS.</p></div>
+      </div>
+      <figcaption>A good quantum is much longer than a context switch, but short enough for quick responses.</figcaption>
+    </figure>
+    <h3>Several cores</h3>
+    <p><strong>Processor affinity</strong> keeps a process on the same core, because that core's cache already holds its data. <strong>Load balancing</strong> moves processes from busy cores to idle ones. The two goals conflict: each move can lose the warm cache.</p>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Times are in ms. A larger number means a higher priority. Context switches take no time, and there is no I/O.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Process</th><th>Arrival</th><th>Burst</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>0</td><td>7</td><td>2</td></tr>
+          <tr><td>B</td><td>1</td><td>5</td><td>1</td></tr>
+          <tr><td>C</td><td>2</td><td>2</td><td>4</td></tr>
+          <tr><td>D</td><td>4</td><td>3</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>A <strong>Gantt chart</strong> is a timeline that shows who has the CPU. Draw it first, then compute.</p>
+
+    <h3>1. FCFS</h3>
+    <p>Arrival order: A, B, C, D.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 380 54" style="width:100%;max-width:560px" role="img" aria-label="FCFS Gantt chart: A 0 to 7, B 7 to 12, C 12 to 14, D 14 to 17">
+        <g style="stroke-width:2"><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="12" y="4" width="147" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="159" y="4" width="105" height="28"/><rect class="c-green" style="fill:var(--c-bg);stroke:var(--c)" x="264" y="4" width="42" height="28"/><rect class="c-purple" style="fill:var(--c-bg);stroke:var(--c)" x="306" y="4" width="63" height="28"/></g>
+        <g class="svg-text" text-anchor="middle"><text x="85.5" y="24">A</text><text x="211.5" y="24">B</text><text x="285" y="24">C</text><text x="337.5" y="24">D</text></g>
+        <g class="svg-label" text-anchor="middle"><text x="12" y="48">0</text><text x="159" y="48">7</text><text x="264" y="48">12</text><text x="306" y="48">14</text><text x="369" y="48">17</text></g>
+      </svg>
+      <figcaption>Convoy effect: C needs only 2 ms but waits 10 ms.</figcaption>
+    </figure>
+
+    <h3>2. SJF, nonpreemptive</h3>
+    <p>At 0, only A is there, so it runs to the end. At 7, choose between B (5), C (2) and D (3): C, then D, then B.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 380 54" style="width:100%;max-width:560px" role="img" aria-label="SJF Gantt chart: A 0 to 7, C 7 to 9, D 9 to 12, B 12 to 17">
+        <g style="stroke-width:2"><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="12" y="4" width="147" height="28"/><rect class="c-green" style="fill:var(--c-bg);stroke:var(--c)" x="159" y="4" width="42" height="28"/><rect class="c-purple" style="fill:var(--c-bg);stroke:var(--c)" x="201" y="4" width="63" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="264" y="4" width="105" height="28"/></g>
+        <g class="svg-text" text-anchor="middle"><text x="85.5" y="24">A</text><text x="180" y="24">C</text><text x="232.5" y="24">D</text><text x="316.5" y="24">B</text></g>
+        <g class="svg-label" text-anchor="middle"><text x="12" y="48">0</text><text x="159" y="48">7</text><text x="201" y="48">9</text><text x="264" y="48">12</text><text x="369" y="48">17</text></g>
+      </svg>
+      <figcaption>The scheduler cannot pick a process that has not arrived yet.</figcaption>
+    </figure>
+
+    <h3>3. SRTF</h3>
+    <ul>
+      <li>At 1: B needs 5, A has 6 left. B preempts A.</li>
+      <li>At 2: C needs 2, B has 4 left. C preempts B.</li>
+      <li>At 4: C ends and D arrives. D (3) beats B (4) and A (6).</li>
+      <li>At 7: B (4), then A (6).</li>
+    </ul>
+    <figure class="illus">
+      <svg viewBox="0 0 380 54" style="width:100%;max-width:560px" role="img" aria-label="SRTF Gantt chart: A 0 to 1, B 1 to 2, C 2 to 4, D 4 to 7, B 7 to 11, A 11 to 17">
+        <g style="stroke-width:2"><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="12" y="4" width="21" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="33" y="4" width="21" height="28"/><rect class="c-green" style="fill:var(--c-bg);stroke:var(--c)" x="54" y="4" width="42" height="28"/><rect class="c-purple" style="fill:var(--c-bg);stroke:var(--c)" x="96" y="4" width="63" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="159" y="4" width="84" height="28"/><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="243" y="4" width="126" height="28"/></g>
+        <g class="svg-text" text-anchor="middle"><text x="22.5" y="24">A</text><text x="43.5" y="24">B</text><text x="75" y="24">C</text><text x="127.5" y="24">D</text><text x="201" y="24">B</text><text x="306" y="24">A</text></g>
+        <g class="svg-label" text-anchor="middle"><text x="12" y="48">0</text><text x="33" y="48">1</text><text x="54" y="48">2</text><text x="96" y="48">4</text><text x="159" y="48">7</text><text x="243" y="48">11</text><text x="369" y="48">17</text></g>
+      </svg>
+      <figcaption>Short processes pass first. The long one, A, pays for it.</figcaption>
+    </figure>
+
+    <h3>4. Priority, preemptive</h3>
+    <p>At 1, B (1) is below A (2), so A continues. At 2, C (4) preempts A. At 4, D (3) runs, then A, then B.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 380 54" style="width:100%;max-width:560px" role="img" aria-label="Priority Gantt chart: A 0 to 2, C 2 to 4, D 4 to 7, A 7 to 12, B 12 to 17">
+        <g style="stroke-width:2"><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="12" y="4" width="42" height="28"/><rect class="c-green" style="fill:var(--c-bg);stroke:var(--c)" x="54" y="4" width="42" height="28"/><rect class="c-purple" style="fill:var(--c-bg);stroke:var(--c)" x="96" y="4" width="63" height="28"/><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="159" y="4" width="105" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="264" y="4" width="105" height="28"/></g>
+        <g class="svg-text" text-anchor="middle"><text x="33" y="24">A</text><text x="75" y="24">C</text><text x="127.5" y="24">D</text><text x="211.5" y="24">A</text><text x="316.5" y="24">B</text></g>
+        <g class="svg-label" text-anchor="middle"><text x="12" y="48">0</text><text x="54" y="48">2</text><text x="96" y="48">4</text><text x="159" y="48">7</text><text x="264" y="48">12</text><text x="369" y="48">17</text></g>
+      </svg>
+      <figcaption>B waits 11 ms. If important processes kept arriving, it would starve.</figcaption>
+    </figure>
+
+    <h3>5. Round robin, quantum 3</h3>
+    <p>Keep the queue on paper. The number is the time left.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Interval</th><th>Runs</th><th>Queue at the end of the interval</th></tr></thead>
+        <tbody>
+          <tr><td>0–3</td><td>A</td><td>B5, C2, A4</td></tr>
+          <tr><td>3–6</td><td>B</td><td>C2, A4, D3, B2</td></tr>
+          <tr><td>6–8</td><td>C (ends early)</td><td>A4, D3, B2</td></tr>
+          <tr><td>8–11</td><td>A</td><td>D3, B2, A1</td></tr>
+          <tr><td>11–14</td><td>D (ends)</td><td>B2, A1</td></tr>
+          <tr><td>14–16</td><td>B (ends)</td><td>A1</td></tr>
+          <tr><td>16–17</td><td>A (ends)</td><td>empty</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <figure class="illus">
+      <svg viewBox="0 0 380 54" style="width:100%;max-width:560px" role="img" aria-label="Round robin Gantt chart: A 0 to 3, B 3 to 6, C 6 to 8, A 8 to 11, D 11 to 14, B 14 to 16, A 16 to 17">
+        <g style="stroke-width:2"><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="12" y="4" width="63" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="75" y="4" width="63" height="28"/><rect class="c-green" style="fill:var(--c-bg);stroke:var(--c)" x="138" y="4" width="42" height="28"/><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="180" y="4" width="63" height="28"/><rect class="c-purple" style="fill:var(--c-bg);stroke:var(--c)" x="243" y="4" width="63" height="28"/><rect class="c-orange" style="fill:var(--c-bg);stroke:var(--c)" x="306" y="4" width="42" height="28"/><rect class="c-blue" style="fill:var(--c-bg);stroke:var(--c)" x="348" y="4" width="21" height="28"/></g>
+        <g class="svg-text" text-anchor="middle"><text x="43.5" y="24">A</text><text x="106.5" y="24">B</text><text x="159" y="24">C</text><text x="211.5" y="24">A</text><text x="274.5" y="24">D</text><text x="327" y="24">B</text><text x="358.5" y="24">A</text></g>
+        <g class="svg-label" text-anchor="middle"><text x="12" y="48">0</text><text x="75" y="48">3</text><text x="138" y="48">6</text><text x="180" y="48">8</text><text x="243" y="48">11</text><text x="306" y="48">14</text><text x="348" y="48">16</text><text x="369" y="48">17</text></g>
+      </svg>
+      <figcaption>With a quantum of 7 or more, this chart would be the same as FCFS.</figcaption>
+    </figure>
+
+    <h3>6. Compute and compare</h3>
+    <p>For B in round robin: turnaround = 16 − 1 = 15, waiting = 15 − 5 = 10, response = 3 − 1 = 2. Values below are for A, B, C, D, then the average.</p>
+    <div style="overflow-x:auto">
+      <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+        <thead><tr><th>Algorithm</th><th>Turnaround</th><th>Waiting</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr><td>FCFS</td><td>7, 11, 12, 13 → <strong>10.75</strong></td><td>0, 6, 10, 10 → <strong>6.5</strong></td><td>0, 6, 10, 10 → <strong>6.5</strong></td></tr>
+          <tr><td>SJF</td><td>7, 16, 7, 8 → <strong>9.5</strong></td><td>0, 11, 5, 5 → <strong>5.25</strong></td><td>0, 11, 5, 5 → <strong>5.25</strong></td></tr>
+          <tr><td>SRTF</td><td>17, 10, 2, 3 → <strong>8</strong></td><td>10, 5, 0, 0 → <strong>3.75</strong></td><td>0, 0, 0, 0 → <strong>0</strong></td></tr>
+          <tr><td>Priority</td><td>12, 16, 2, 3 → <strong>8.25</strong></td><td>5, 11, 0, 0 → <strong>4</strong></td><td>0, 11, 0, 0 → <strong>2.75</strong></td></tr>
+          <tr><td>RR (q = 3)</td><td>17, 15, 6, 10 → <strong>12</strong></td><td>10, 10, 4, 7 → <strong>7.75</strong></td><td>0, 2, 4, 7 → <strong>3.25</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>SRTF has the lowest average waiting time. Round robin has the highest here, but it responds faster than FCFS.</p>
+    <aside class="callout tip">
+      <strong>✅ Check yourself</strong>
+      <p>Average turnaround − average waiting must equal the average burst. Here it is 17 / 4 = 4.25 on every row.</p>
+    </aside>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Do not forget to subtract the arrival time. Also, write your tie rule. In round robin, say who enters the queue first if an arrival and a quantum end happen together.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages of preemption</h3><ul>
+        <li>Quick responses for interactive programs.</li>
+        <li>One long process cannot keep the CPU for itself.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>More context switches, and shared data needs protection.</li>
+        <li>SJF and SRTF need burst times, which a real OS can only estimate. Long processes may starve.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Fair-share scheduling:</strong> gives each process a share of the CPU based on its weight.</div>
+      <div><strong>Earliest deadline first:</strong> in real-time systems, runs the process whose deadline is closest.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">When the OS takes the CPU away from a process that could continue running, this is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Preemption.</strong> The process did not end or block: the OS moved it back to the ready queue.</p></details></li>
+      <li><p class="q">Which event can make a preemptive scheduler switch processes, but not a nonpreemptive one?</p>
+        <ol class="options"><li>The running process ends</li><li>The running process blocks on I/O</li><li>The running process's time quantum expires</li><li>The running process waits for a child process to end</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Only a preemptive scheduler takes the CPU from a process that could continue. Blocking on I/O is tempting, but then the process leaves the CPU by itself.</p></details></li>
+      <li><p class="q">A process without I/O arrives at time 3, first runs at 8 and finishes at 20. Its CPU burst is 7. Its waiting time is _____.</p>
+        <details><summary>Answer</summary><p><strong>10.</strong> Turnaround = 20 − 3 = 17, and waiting = 17 − 7 = 10. The first run time is only needed for the response time.</p></details></li>
+      <li><p class="q">A process arrives at time 5, runs from 9 to 11, is preempted, then runs from 16 to 19 and finishes. What is its response time?</p>
+        <ol class="options"><li>14</li><li>9</li><li>5</li><li>4</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Response = first run − arrival = 9 − 5 = 4. The value 9 is the waiting time: turnaround 14 minus burst 5.</p></details></li>
+      <li><p class="q">Processes P (burst 12), Q (burst 3) and R (burst 3) arrive at time 0 in this order. Switches take no time. What is the average waiting time with FCFS?</p>
+        <ol class="options"><li>3</li><li>9</li><li>15</li><li>27</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The waiting times are 0, 12 and 15, so the average is 27 / 3 = 9. The value 15 is the average turnaround time.</p></details></li>
+      <li><p class="q">In FCFS scheduling, many short processes stuck behind one long process is called the _____ effect.</p>
+        <details><summary>Answer</summary><p><strong>Convoy.</strong> The short processes follow the long one like cars behind a slow truck, so the average waiting time grows.</p></details></li>
+      <li><p class="q">Is it true that nonpreemptive SJF interrupts the running process when a shorter one arrives?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Nonpreemptive SJF chooses only when the CPU becomes free. The preemptive version, SRTF, can interrupt the running process.</p></details></li>
+      <li><p class="q">With nonpreemptive SJF, X arrives at time 0 (burst 6), Y at 1 (burst 4) and Z at 2 (burst 1). In which order do they finish?</p>
+        <ol class="options"><li>Z, Y, X</li><li>X, Y, Z</li><li>X, Z, Y</li><li>Z, X, Y</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> X is alone at time 0 and runs to the end. At time 6, Z is shorter than Y. The order Z, Y, X is what preemptive SRTF would give.</p></details></li>
+      <li><p class="q">With SRTF, K arrives at time 0 (burst 9) and L at time 2 (burst 4). There are no other processes, and switches take no time. K's waiting time is _____.</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> At time 2, K has 7 left, so L (4) preempts it and runs from 2 to 6. K then finishes at 13, and 13 − 0 − 9 = 4.</p></details></li>
+      <li><p class="q">All processes arrive at the same time. Why does SJF give the lowest average waiting time?</p>
+        <details><summary>Answer</summary><p>Each process makes all the processes after it wait. Running short ones first adds the smallest delays to the largest number of processes. Swapping a long process with a shorter one just after it always lowers the total waiting time.</p></details></li>
+      <li><p class="q">A larger number means a higher priority. A process waits with priority 5, and aging adds 1 every 10 ms. Its priority reaches 12 after _____ ms.</p>
+        <details><summary>Answer</summary><p><strong>70.</strong> It must gain 12 − 5 = 7 levels, and 7 × 10 ms = 70 ms. Aging makes sure that a waiting process becomes important in the end.</p></details></li>
+      <li><p class="q">How can priority scheduling cause starvation, and how does aging fix it?</p>
+        <details><summary>Answer</summary><p>If higher-priority processes keep arriving, a low-priority process may never be chosen. Aging slowly raises the priority of waiting processes. After enough time, the old process has a high enough priority to run.</p></details></li>
+      <li><p class="q">Round robin has a quantum of 4, and switches take no time. E (burst 6), F (burst 3) and G (burst 5) arrive at time 0 in this order. When does E finish?</p>
+        <ol class="options"><li>13</li><li>14</li><li>9</li><li>6</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> E runs 0–4, F 4–7, G 7–11, then E 11–13. The value 9 forgets that G also gets its turn before E comes back.</p></details></li>
+      <li><p class="q">Is it true that round robin with a very large quantum behaves like FCFS?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> If every burst fits in one quantum, no process is ever interrupted, so they simply run in arrival order.</p></details></li>
+      <li><p class="q">Each process uses its full 8 ms quantum, and a 2 ms context switch follows each quantum. The share of CPU time spent on switches is _____ %.</p>
+        <details><summary>Answer</summary><p><strong>20.</strong> One cycle lasts 8 + 2 = 10 ms, and 2 / 10 = 20 %. Dividing 2 by 8 is the usual mistake, because the switch is part of the total time.</p></details></li>
+      <li><p class="q">In a typical multilevel feedback queue, what happens to a process that uses its whole quantum?</p>
+        <ol class="options"><li>It is ended by the OS</li><li>It moves to a lower-priority queue</li><li>It moves to a higher-priority queue</li><li>It stays in the same queue forever</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Using the whole quantum suggests long CPU work, so the process moves down and interactive ones stay on top. Staying in one queue forever describes multilevel queues without feedback.</p></details></li>
+      <li><p class="q">Why does a scheduler try to keep a process on the same core?</p>
+        <details><summary>Answer</summary><p>That core's cache already holds data the process uses. On another core, the data must be loaded again, which is slower. This preference is called processor affinity.</p></details></li>
+      <li><p class="q">Is it true that load balancing never conflicts with processor affinity?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Load balancing moves processes to less busy cores, while affinity wants them to stay where their cache is warm. The scheduler must find a compromise.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>How an OS estimates the next CPU burst (exponential averaging)</li>
+      <li>Real-time scheduling: rate monotonic and earliest deadline first</li>
+      <li>Synchronization: protecting shared data when processes are preempted</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="cpu-scheduling.quiz.json">cpu-scheduling.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
