@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Linear regression and least squares · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="linear-regression-least-squares.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">📈</span>Linear regression and least squares</h1>
+    <p class="lede">How to draw the best straight line through data points, compute it by hand, judge it with R², and read its statistics.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p><strong>Linear regression</strong> is a supervised model that predicts a <em>number</em> \(y\) from one or more inputs \(x\). It draws a straight line \( \hat{y} = b_0 + b_1 x \) through the data. No line passes through every point, so each point has an error. <strong>Least squares</strong> picks the line that makes the sum of the <em>squared</em> errors as small as possible.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Imagine the points are nails on a board and the line is a stiff stick tied to every nail by a spring. The springs pull the stick to the place where the total stretch is smallest. That resting place is the least-squares line.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 320 225" role="img" aria-label="Five points of iced drinks sold against temperature, with the least-squares line through them. Short vertical segments join each point to the line: these are the residuals.">
+        <line class="svg-line" x1="40" y1="200" x2="305" y2="200"/>
+        <line class="svg-line" x1="40" y1="200" x2="40" y2="15"/>
+        <line x1="40" y1="164" x2="300" y2="36" stroke="#5b7fe0" stroke-width="3"/>
+        <line x1="66" y1="152" x2="66" y2="151" stroke="#e8792b" stroke-width="2.5"/>
+        <line x1="118" y1="120" x2="118" y2="125.6" stroke="#e8792b" stroke-width="2.5"/>
+        <line x1="170" y1="112" x2="170" y2="100" stroke="#e8792b" stroke-width="2.5"/>
+        <line x1="222" y1="64" x2="222" y2="74.4" stroke="#e8792b" stroke-width="2.5"/>
+        <line x1="274" y1="52" x2="274" y2="48.8" stroke="#e8792b" stroke-width="2.5"/>
+        <circle cx="66" cy="152" r="5" fill="#9b6be0"/>
+        <circle cx="118" cy="120" r="5" fill="#9b6be0"/>
+        <circle cx="170" cy="112" r="5" fill="#9b6be0"/>
+        <circle cx="222" cy="64" r="5" fill="#9b6be0"/>
+        <circle cx="274" cy="52" r="5" fill="#9b6be0"/>
+        <text class="svg-label" x="300" y="218" text-anchor="end">temperature x (°C)</text>
+        <text class="svg-label" x="46" y="22">drinks y</text>
+        <text class="svg-label" x="200" y="128" fill="#e8792b">residual</text>
+        <text class="svg-label" x="230" y="40" fill="#5b7fe0">ŷ = −3.8 + 1.6x</text>
+      </svg>
+      <figcaption>Purple dots are the data, the blue line is the model, orange segments are the residuals (errors).</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Slope \(b_1\) and intercept \(b_0\)</dt><dd>\(b_1\) is how much \(\hat{y}\) changes on average when \(x\) goes up by 1; \(b_0\) is the prediction when \(x = 0\).</dd></div>
+      <div><dt>Residual</dt><dd>The error on one point: \( e_i = y_i - \hat{y}_i \) (actual minus predicted).</dd></div>
+      <div><dt>SST, SSR, SSE</dt><dd>Total variation of \(y\), the part the line explains, and the part left in the residuals: \( SST = SSR + SSE \).</dd></div>
+      <div><dt>R²</dt><dd>The share of the variation of \(y\) explained by the model, from 0 to 1.</dd></div>
+      <div><dt>Dummy variable</dt><dd>A 0/1 column that turns a category (like "weekend: yes or no") into a number.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Means:</strong> compute \(\bar{x}\) and \(\bar{y}\).</li>
+      <li><strong>Slope:</strong> \( b_1 = \dfrac{\sum (x_i - \bar{x})(y_i - \bar{y})}{\sum (x_i - \bar{x})^2} \).</li>
+      <li><strong>Intercept:</strong> \( b_0 = \bar{y} - b_1 \bar{x} \). The line always passes through \((\bar{x}, \bar{y})\).</li>
+      <li><strong>Predict and check:</strong> compute each \(\hat{y}_i\) and residual \(e_i\). Least-squares residuals always add up to 0.</li>
+      <li><strong>Judge the fit:</strong> \( SST = \sum (y_i - \bar{y})^2 \), \( SSE = \sum e_i^2 \), \( SSR = \sum (\hat{y}_i - \bar{y})^2 \), and \( R^2 = \dfrac{SSR}{SST} = 1 - \dfrac{SSE}{SST} \).</li>
+      <li><strong>Test it:</strong> read the t tests, the F test and their p-values (see below).</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-table-cells"></i>Means</div>
+        <div class="stop c-blue"><i class="fa-solid fa-chart-line"></i>Slope b₁</div>
+        <div class="stop c-blue"><i class="fa-solid fa-arrows-up-down"></i>Intercept b₀</div>
+        <div class="stop c-orange"><i class="fa-solid fa-ruler-vertical"></i>Residuals</div>
+        <div class="stop c-green active"><i class="fa-solid fa-gauge-high"></i>R²</div>
+      </div>
+      <figcaption>The order of a hand calculation on a paper exam.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Extrapolation</strong>
+      <p>The line is only trusted inside the <strong>experimental region</strong>: the range of \(x\) values in the data. Predicting outside it is called <strong>extrapolation</strong> and is risky, because the pattern may change there.</p>
+    </aside>
+
+    <h3>Reading the statistics</h3>
+    <p>A <strong>t test</strong> checks each coefficient: "is \(\beta_j = 0\)?", meaning "does this \(x_j\) have no linear effect?". Its statistic is \( t = b_j / s_{b_j} \) (coefficient divided by its standard error). The <strong>F test</strong> checks the whole model: "are all the slopes \(\beta_1, \dots, \beta_q\) zero?". A <strong>p-value</strong> is the chance of seeing a result at least this strong if the true effect were zero. If \( p &lt; 0.05 \), we call the effect <strong>significant</strong>. Watch for <strong>multicollinearity</strong>: two inputs that move together can make both look non-significant.</p>
+
+    <h3>More than one input</h3>
+    <p><strong>Multiple regression</strong> uses several inputs: \( \hat{y} = b_0 + b_1 x_1 + \dots + b_q x_q \). Now \(b_1\) is the change in \(\hat{y}\) when \(x_1\) goes up by 1 <em>while the other inputs stay fixed</em>. Extra terms bend the straight line:</p>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-toggle-on"></i><div><strong>Dummy variables</strong><span>k categories → k − 1 columns of 0/1; the missing one is the reference.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-bezier-curve"></i><div><strong>Quadratic term \(x^2\)</strong><span>For a curve that rises then flattens (or falls).</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-xmark"></i><div><strong>Interaction \(x_1 \times x_2\)</strong><span>When the effect of \(x_1\) depends on the value of \(x_2\).</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-code-branch"></i><div><strong>Piecewise</strong><span>Two lines joined at a break point called the knot.</span></div></div>
+      </div>
+      <figcaption>Tools for categories and non-straight relationships, all still fitted by least squares.</figcaption>
+    </figure>
+    <p>Example: day type with 3 values (weekday, Saturday, Sunday) needs 2 dummies, "Saturday" and "Sunday". A weekday is the row where both are 0.</p>
+    <p>To choose which inputs to keep: <strong>forward selection</strong> starts empty and adds the most significant input each step; <strong>backward elimination</strong> starts with all and removes the least significant; <strong>stepwise</strong> adds and removes; <strong>best subsets</strong> tries every combination. Use them as guidance, not as the final word.</p>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A café records the day's temperature \(x\) (°C) and the number of iced drinks sold \(y\) on 5 days. Find the line, then R².</p>
+    <h3>Step 1: means and sums</h3>
+    <p>\( \bar{x} = 90/5 = 18 \), \( \bar{y} = 125/5 = 25 \).</p>
+    <table>
+      <thead><tr><th>x</th><th>y</th><th>x − x̄</th><th>y − ȳ</th><th>(x − x̄)(y − ȳ)</th><th>(x − x̄)²</th><th>(y − ȳ)²</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>12</td><td>−8</td><td>−13</td><td>104</td><td>64</td><td>169</td></tr>
+        <tr><td>14</td><td>20</td><td>−4</td><td>−5</td><td>20</td><td>16</td><td>25</td></tr>
+        <tr><td>18</td><td>22</td><td>0</td><td>−3</td><td>0</td><td>0</td><td>9</td></tr>
+        <tr><td>22</td><td>34</td><td>4</td><td>9</td><td>36</td><td>16</td><td>81</td></tr>
+        <tr><td>26</td><td>37</td><td>8</td><td>12</td><td>96</td><td>64</td><td>144</td></tr>
+        <tr><td><strong>90</strong></td><td><strong>125</strong></td><td>0</td><td>0</td><td><strong>256</strong></td><td><strong>160</strong></td><td><strong>428</strong></td></tr>
+      </tbody>
+    </table>
+    <h3>Step 2: slope and intercept</h3>
+    <div class="math">$$b_1 = \frac{256}{160} = 1.6 \qquad b_0 = 25 - 1.6 \times 18 = -3.8 \qquad \hat{y} = -3.8 + 1.6x$$</div>
+    <p>Each extra degree sells 1.6 more drinks on average. At 20 °C: \( \hat{y} = -3.8 + 32 = 28.2 \) drinks. The intercept says "−3.8 drinks at 0 °C": impossible, because 0 °C is outside the data. That is extrapolation.</p>
+    <h3>Step 3: residuals and R²</h3>
+    <table>
+      <thead><tr><th>x</th><th>y</th><th>ŷ</th><th>e = y − ŷ</th><th>e²</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>12</td><td>12.2</td><td>−0.2</td><td>0.04</td></tr>
+        <tr><td>14</td><td>20</td><td>18.6</td><td>1.4</td><td>1.96</td></tr>
+        <tr><td>18</td><td>22</td><td>25.0</td><td>−3.0</td><td>9.00</td></tr>
+        <tr><td>22</td><td>34</td><td>31.4</td><td>2.6</td><td>6.76</td></tr>
+        <tr><td>26</td><td>37</td><td>37.8</td><td>−0.8</td><td>0.64</td></tr>
+        <tr><td></td><td></td><td></td><td><strong>0</strong></td><td><strong>18.4</strong></td></tr>
+      </tbody>
+    </table>
+    <div class="math">$$SSE = 18.4 \qquad SST = 428 \qquad SSR = 428 - 18.4 = 409.6 \qquad R^2 = \frac{409.6}{428} \approx 0.96$$</div>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-gray"><div class="value">428</div><div class="label">SST: total variation</div></div>
+        <div class="stat c-green"><div class="value">409.6</div><div class="label">SSR: explained</div></div>
+        <div class="stat c-orange"><div class="value">18.4</div><div class="label">SSE: left in residuals</div></div>
+        <div class="stat c-blue"><div class="value">0.96</div><div class="label">R² = SSR / SST</div></div>
+      </div>
+      <figcaption>Temperature explains about 96% of the variation in drinks sold.</figcaption>
+    </figure>
+    <h3>Same thing in Python</h3>
+<pre><code>import pandas as pd
+from sklearn.linear_model import LinearRegression
+from statsmodels.formula.api import ols
+
+df = pd.DataFrame({"temp": [10, 14, 18, 22, 26], "drinks": [12, 20, 22, 34, 37]})
+X = df[["temp"]]              <span class="comment"># 2D table: double brackets</span>
+y = df["drinks"]              <span class="comment"># 1D column</span>
+model = LinearRegression().fit(X, y)
+print(model.intercept_, model.coef_)   <span class="comment"># -3.8 [1.6]</span>
+print(model.score(X, y))               <span class="comment"># R² ≈ 0.957</span>
+
+res = ols("drinks ~ temp", data=df).fit()
+print(res.summary())          <span class="comment"># coefficients, t, p-values, F, R²</span></code></pre>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p>scikit-learn is built for predicting; statsmodels is built for explaining (it prints the tests). <code>df["temp"]</code> alone is 1D and makes <code>fit</code> fail.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Exact formula: no training loop, same answer every time.</li>
+        <li>Easy to explain: each coefficient has a clear meaning.</li>
+        <li>Comes with tests (t, F, p-values) that say which inputs matter.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Assumes a straight-line pattern unless you add extra terms.</li>
+        <li>Squaring makes outliers pull the line strongly.</li>
+        <li>Unsafe outside the experimental region.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Gradient descent:</strong> finds the same line step by step, useful when data is huge (next lesson).</div>
+      <div><strong>KNN regression:</strong> predicts the mean of the nearest examples, with no line at all.</div>
+      <div><strong>Logistic regression:</strong> for yes/no answers instead of numbers.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In the regression line ŷ = b₀ + b₁x, the coefficient b₁ is called the _____.</p>
+        <details><summary>Answer</summary><p><strong>Slope.</strong> It tells how much ŷ changes on average when x increases by 1. b₀ is the intercept.</p></details></li>
+      <li><p class="q">For the line ŷ = 5 + 3x, a point has x = 4 and actual y = 20. Its residual is _____.</p>
+        <details><summary>Answer</summary><p><strong>3.</strong> The prediction is ŷ = 5 + 3 × 4 = 17, and the residual is actual minus predicted: 20 − 17 = 3.</p></details></li>
+      <li><p class="q">Why does least squares add up the squared residuals instead of the plain residuals?</p>
+        <details><summary>Answer</summary><p>Plain residuals are positive and negative and cancel out (for the least-squares line they always sum to 0). Squaring makes every error count as positive and punishes big errors more.</p></details></li>
+      <li><p class="q">Data give Σ(x − x̄)(y − ȳ) = 45, Σ(x − x̄)² = 18, x̄ = 4 and ȳ = 15. What is the intercept b₀?</p>
+        <ol class="options"><li>2.5</li><li>10</li><li>5</li><li>25</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> First b₁ = 45 / 18 = 2.5, then b₀ = ȳ − b₁x̄ = 15 − 2.5 × 4 = 5. 2.5 is the slope, not the intercept, and 25 comes from adding instead of subtracting.</p></details></li>
+      <li><p class="q">Find the least-squares line for the points (1, 2), (2, 5) and (3, 5).</p>
+        <details><summary>Answer</summary><p><strong>ŷ = 1 + 1.5x.</strong> x̄ = 2 and ȳ = 4. The deviations give Σ(x − x̄)(y − ȳ) = 2 + 0 + 1 = 3 and Σ(x − x̄)² = 1 + 0 + 1 = 2, so b₁ = 3 / 2 = 1.5 and b₀ = 4 − 1.5 × 2 = 1.</p></details></li>
+      <li><p class="q">Is it true that the intercept b₀ always has a meaningful real-world interpretation?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> b₀ is the prediction at x = 0. If x = 0 is outside the range of the data, b₀ is an extrapolation and can be absurd, like a negative number of sales.</p></details></li>
+      <li><p class="q">The total variation of y splits into two parts: SST = SSR + _____.</p>
+        <details><summary>Answer</summary><p><strong>SSE.</strong> SSR is the variation explained by the line, SSE (sum of squared errors) is what is left in the residuals.</p></details></li>
+      <li><p class="q">A regression has SST = 200 and SSE = 50. What is R²?</p>
+        <ol class="options"><li>0.75</li><li>0.25</li><li>0.80</li><li>4</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> R² = 1 − SSE / SST = 1 − 50 / 200 = 0.75. 0.25 is SSE / SST, the unexplained share, not R².</p></details></li>
+      <li><p class="q">Is it true that an R² of 0.85 means 85% of the predictions are exactly correct?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> R² means the model explains 85% of the variation of y around its mean. Almost no prediction is exactly correct; the residuals are just small overall.</p></details></li>
+      <li><p class="q">Why is it risky to use a regression line to predict outside the range of x values in the data?</p>
+        <details><summary>Answer</summary><p>The line was only fitted and checked inside that range, the experimental region. Outside it the real relationship may change, so the prediction can be very wrong or even impossible. This is called extrapolation.</p></details></li>
+      <li><p class="q">In a regression summary, one coefficient has a p-value of 0.003. At the 0.05 level, what do you conclude?</p>
+        <ol class="options"><li>The variable is not significant</li><li>The variable is significant: we reject "β = 0" at the 5% level</li><li>The model explains 99.7% of the variation</li><li>The coefficient is equal to 0.003</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> 0.003 &lt; 0.05, so we reject "β = 0": the variable has a significant linear effect. The p-value is not R² and not the coefficient itself.</p></details></li>
+      <li><p class="q">Is it true that the F test checks whether at least one input of the model has a linear relationship with y?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The F test tests the whole model at once ("are all the slopes zero?"), while each t test checks one coefficient.</p></details></li>
+      <li><p class="q">A model is ŷ = 10 + 2x₁ + 4x₂, where x₂ = 1 on weekends and 0 on weekdays. Predict ŷ for x₁ = 3 on a weekend.</p>
+        <ol class="options"><li>16</li><li>24</li><li>14</li><li>20</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> ŷ = 10 + 2 × 3 + 4 × 1 = 20. 16 is the weekday prediction, where the dummy is 0.</p></details></li>
+      <li><p class="q">A categorical input with 4 categories is coded with _____ dummy variables.</p>
+        <details><summary>Answer</summary><p><strong>3.</strong> k categories need k − 1 dummies. The category with all dummies at 0 is the reference; a 4th column would be redundant.</p></details></li>
+      <li><p class="q">The effect of advertising on sales depends on the price. Which term should you add to the regression?</p>
+        <ol class="options"><li>A squared term, advertising²</li><li>A knot for a piecewise model</li><li>An interaction term, advertising × price</li><li>A dummy variable for price</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> When the effect of one input depends on another, you add their product, an interaction term. A squared term models a curve in one input only.</p></details></li>
+      <li><p class="q">Which variable selection method starts with all the inputs and removes the least significant one at each step?</p>
+        <ol class="options"><li>Forward selection</li><li>Backward elimination</li><li>Best subsets</li><li>K-fold cross-validation</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Backward elimination removes the input with the largest p-value each step. Forward selection does the opposite: it starts empty and adds inputs.</p></details></li>
+      <li><p class="q">Is it true that scikit-learn's LinearRegression expects the inputs X as a 2D table, even with one input?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> X must be 2D (rows × columns), for example df[["temp"]] with double brackets. A single column df["temp"] is 1D and makes fit fail.</p></details></li>
+      <li><p class="q">In multiple regression, how do you interpret the coefficient b₁ of input x₁?</p>
+        <details><summary>Answer</summary><p>b₁ is the average change in ŷ when x₁ increases by 1 while all the other inputs stay the same. The "others held fixed" part is what differs from simple regression.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Some books write SSR for the <em>residual</em> sum of squares, the opposite of here. Always check which one is "explained".</li>
+      <li>R² never goes down when you add an input, even a useless one. That is why software also shows an "adjusted R²".</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Gradient descent and logistic regression (next lesson in the series)</li>
+      <li>Checking the assumptions with a residual plot</li>
+      <li>Regression metrics MAE, MSE and RMSE</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="linear-regression-least-squares.quiz.json">linear-regression-least-squares.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

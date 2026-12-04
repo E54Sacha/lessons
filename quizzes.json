@@ -20,6 +20,16 @@
       "page": "chemistry/atomic-structure/atoms-and-elements.html"
     },
     {
+      "id": "cs/ai-ml/linear-regression-least-squares",
+      "title": "Linear regression and least squares",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/ai-ml/linear-regression-least-squares.quiz.json",
+      "page": "cs/ai-ml/linear-regression-least-squares.html"
+    },
+    {
       "id": "cs/ai-ml/machine-learning-basics",
       "title": "Machine learning basics",
       "subject": "cs",

@@ -1,0 +1,188 @@
+{
+  "lesson": "cs/ai-ml/linear-regression-least-squares",
+  "title": "Linear regression and least squares",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In the regression line ŷ = b₀ + b₁x, the coefficient b₁ is called the _____.",
+      "answer": "slope",
+      "accept": [
+        "the slope",
+        "Slope"
+      ],
+      "explanation": "It tells how much ŷ changes on average when x increases by 1. b₀ is the intercept."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "For the line ŷ = 5 + 3x, a point has x = 4 and actual y = 20. Its residual is _____.",
+      "answer": "3",
+      "accept": [
+        "+3",
+        "3.0",
+        "3.00",
+        "three"
+      ],
+      "explanation": "The prediction is ŷ = 5 + 3 × 4 = 17, and the residual is actual minus predicted: 20 − 17 = 3."
+    },
+    {
+      "id": "q3",
+      "type": "open",
+      "question": "Why does least squares add up the squared residuals instead of the plain residuals?",
+      "answer": "Because plain residuals are positive and negative and cancel out; squaring makes every error positive and punishes big errors more.",
+      "explanation": "Plain residuals are positive and negative and cancel out (for the least-squares line they always sum to 0). Squaring makes every error count as positive and punishes big errors more."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "Data give Σ(x − x̄)(y − ȳ) = 45, Σ(x − x̄)² = 18, x̄ = 4 and ȳ = 15. What is the intercept b₀?",
+      "options": [
+        "2.5",
+        "10",
+        "5",
+        "25"
+      ],
+      "answer": 2,
+      "explanation": "First b₁ = 45 / 18 = 2.5, then b₀ = ȳ − b₁x̄ = 15 − 2.5 × 4 = 5. 2.5 is the slope, not the intercept, and 25 comes from adding instead of subtracting."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "Find the least-squares line for the points (1, 2), (2, 5) and (3, 5).",
+      "answer": "ŷ = 1 + 1.5x",
+      "explanation": "x̄ = 2 and ȳ = 4. The deviations give Σ(x − x̄)(y − ȳ) = 2 + 0 + 1 = 3 and Σ(x − x̄)² = 1 + 0 + 1 = 2, so b₁ = 3 / 2 = 1.5 and b₀ = 4 − 1.5 × 2 = 1."
+    },
+    {
+      "id": "q6",
+      "type": "true_false",
+      "question": "Is it true that the intercept b₀ always has a meaningful real-world interpretation?",
+      "answer": false,
+      "explanation": "b₀ is the prediction at x = 0. If x = 0 is outside the range of the data, b₀ is an extrapolation and can be absurd, like a negative number of sales."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "The total variation of y splits into two parts: SST = SSR + _____.",
+      "answer": "SSE",
+      "accept": [
+        "sse"
+      ],
+      "explanation": "SSR is the variation explained by the line, SSE (sum of squared errors) is what is left in the residuals."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "A regression has SST = 200 and SSE = 50. What is R²?",
+      "options": [
+        "0.75",
+        "0.25",
+        "0.80",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "R² = 1 − SSE / SST = 1 − 50 / 200 = 0.75. 0.25 is SSE / SST, the unexplained share, not R²."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Is it true that an R² of 0.85 means 85% of the predictions are exactly correct?",
+      "answer": false,
+      "explanation": "R² means the model explains 85% of the variation of y around its mean. Almost no prediction is exactly correct; the residuals are just small overall."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "Why is it risky to use a regression line to predict outside the range of x values in the data?",
+      "answer": "The line was only fitted inside that range (the experimental region); outside it the relationship may change, so predictions can be very wrong. This is extrapolation.",
+      "explanation": "The line was only fitted and checked inside that range, the experimental region. Outside it the real relationship may change, so the prediction can be very wrong or even impossible. This is called extrapolation."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "In a regression summary, one coefficient has a p-value of 0.003. At the 0.05 level, what do you conclude?",
+      "options": [
+        "The variable is not significant",
+        "The variable is significant: we reject \"β = 0\" at the 5% level",
+        "The model explains 99.7% of the variation",
+        "The coefficient is equal to 0.003"
+      ],
+      "answer": 1,
+      "explanation": "0.003 < 0.05, so we reject \"β = 0\": the variable has a significant linear effect. The p-value is not R² and not the coefficient itself."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that the F test checks whether at least one input of the model has a linear relationship with y?",
+      "answer": true,
+      "explanation": "The F test tests the whole model at once (\"are all the slopes zero?\"), while each t test checks one coefficient."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A model is ŷ = 10 + 2x₁ + 4x₂, where x₂ = 1 on weekends and 0 on weekdays. Predict ŷ for x₁ = 3 on a weekend.",
+      "options": [
+        "16",
+        "24",
+        "14",
+        "20"
+      ],
+      "answer": 3,
+      "explanation": "ŷ = 10 + 2 × 3 + 4 × 1 = 20. 16 is the weekday prediction, where the dummy is 0."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "A categorical input with 4 categories is coded with _____ dummy variables.",
+      "answer": "3",
+      "accept": [
+        "three"
+      ],
+      "explanation": "k categories need k − 1 dummies. The category with all dummies at 0 is the reference; a 4th column would be redundant."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "The effect of advertising on sales depends on the price. Which term should you add to the regression?",
+      "options": [
+        "A squared term, advertising²",
+        "A knot for a piecewise model",
+        "An interaction term, advertising × price",
+        "A dummy variable for price"
+      ],
+      "answer": 2,
+      "explanation": "When the effect of one input depends on another, you add their product, an interaction term. A squared term models a curve in one input only."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "Which variable selection method starts with all the inputs and removes the least significant one at each step?",
+      "options": [
+        "Forward selection",
+        "Backward elimination",
+        "Best subsets",
+        "K-fold cross-validation"
+      ],
+      "answer": 1,
+      "explanation": "Backward elimination removes the input with the largest p-value each step. Forward selection does the opposite: it starts empty and adds inputs."
+    },
+    {
+      "id": "q17",
+      "type": "true_false",
+      "question": "Is it true that scikit-learn's LinearRegression expects the inputs X as a 2D table, even with one input?",
+      "answer": true,
+      "explanation": "X must be 2D (rows × columns), for example df[[\"temp\"]] with double brackets. A single column df[\"temp\"] is 1D and makes fit fail."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "In multiple regression, how do you interpret the coefficient b₁ of input x₁?",
+      "answer": "The average change in ŷ when x₁ increases by 1 while all the other inputs stay the same.",
+      "explanation": "b₁ is the average change in ŷ when x₁ increases by 1 while all the other inputs stay the same. The \"others held fixed\" part is what differs from simple regression."
+    }
+  ]
+}
