@@ -20,6 +20,16 @@
       "page": "chemistry/atomic-structure/atoms-and-elements.html"
     },
     {
+      "id": "cs/ai-ml/gradient-descent-and-logistic-regression",
+      "title": "Gradient descent and logistic regression",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/ai-ml/gradient-descent-and-logistic-regression.quiz.json",
+      "page": "cs/ai-ml/gradient-descent-and-logistic-regression.html"
+    },
+    {
       "id": "cs/ai-ml/linear-regression-least-squares",
       "title": "Linear regression and least squares",
       "subject": "cs",

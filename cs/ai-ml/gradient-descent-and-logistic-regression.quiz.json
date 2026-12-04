@@ -1,0 +1,186 @@
+{
+  "lesson": "cs/ai-ml/gradient-descent-and-logistic-regression",
+  "title": "Gradient descent and logistic regression",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "The quantity that gradient descent tries to make as small as possible is called the _____ function.",
+      "answer": "cost",
+      "accept": [
+        "loss",
+        "cost function",
+        "loss function"
+      ],
+      "explanation": "The cost (also called loss) is one number that measures how wrong the model is, such as the MSE."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Actual values are 2, 4, 6 and predictions are 3, 4, 4. What is the mean squared error?",
+      "options": [
+        "1",
+        "1.67",
+        "5",
+        "0.33"
+      ],
+      "answer": 1,
+      "explanation": "Errors are 1, 0, −2; squares 1, 0, 4; mean 5/3 = 1.67. 5 forgets to divide by n, 1 is the mean absolute error, 0.33 forgets to square and flips the sign of the errors (the plain mean of 1, 0, −2 is −0.33)."
+    },
+    {
+      "id": "q3",
+      "type": "open",
+      "question": "Why does the update rule subtract the learning rate times the gradient instead of adding it?",
+      "answer": "Because the gradient points uphill, towards a larger cost; subtracting it moves the parameter downhill, so the cost gets smaller.",
+      "explanation": "The gradient points uphill, towards a larger cost. Subtracting it moves the parameter downhill, so the cost gets smaller."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "With w = 3, ∂MSE/∂w = 4 and learning rate α = 0.25, one gradient descent step gives the new w = _____.",
+      "answer": "2",
+      "accept": [
+        "2.0",
+        "2.00",
+        "two"
+      ],
+      "explanation": "w = 3 − 0.25 × 4 = 3 − 1 = 2."
+    },
+    {
+      "id": "q5",
+      "type": "true_false",
+      "question": "Is it true that when the derivative of the cost for a parameter is negative, gradient descent increases that parameter?",
+      "answer": true,
+      "explanation": "Subtracting a negative number adds: w − α × (negative) is bigger than w. A negative slope means the cost goes down to the right."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "Model ŷ = wx + b with w = 1, b = 0, data points (1, 2) and (2, 3), α = 0.1, cost MSE. What is b after one gradient descent step?",
+      "answer": "b = 0.2",
+      "explanation": "Predictions 1 and 2, errors ŷ − y = −1, −1. ∂MSE/∂b = (2/2) × (−2) = −2, so b = 0 − 0.1 × (−2) = 0.2."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "What usually happens when the learning rate is much too big?",
+      "options": [
+        "Training becomes slow but always safe",
+        "The model turns into a classifier",
+        "The gradient becomes exactly zero",
+        "Steps jump over the minimum and the cost can grow"
+      ],
+      "answer": 3,
+      "explanation": "Big steps overshoot the bottom of the valley, bounce from side to side and can diverge. A describes a learning rate that is too small."
+    },
+    {
+      "id": "q8",
+      "type": "true_false",
+      "question": "Is it true that a smaller learning rate always reaches the minimum in fewer iterations?",
+      "answer": false,
+      "explanation": "Smaller steps need more iterations, and the algorithm may hit the maximum number of iterations before reaching the minimum."
+    },
+    {
+      "id": "q9",
+      "type": "open",
+      "question": "How does gradient descent decide when to stop?",
+      "answer": "It stops after a maximum number of iterations, or when the step (or the drop in cost) becomes smaller than a chosen tolerance.",
+      "explanation": "It stops after a maximum number of iterations, or when the step (or the drop in cost) becomes smaller than a chosen tolerance, meaning it is no longer improving."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "In stochastic gradient descent, how many training examples are used for one update?",
+      "options": [
+        "One, picked at random",
+        "All of them",
+        "Exactly half of them",
+        "None, it uses the test set"
+      ],
+      "answer": 0,
+      "explanation": "SGD updates after each single random example: fast but noisy. B is batch gradient descent."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that logistic regression is mainly used to predict numbers, such as a price?",
+      "answer": false,
+      "explanation": "Despite its name, it is a classification model: it predicts the probability of a class, then a class such as yes or no."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "The sigmoid function gives σ(0) = _____.",
+      "answer": "0.5",
+      "accept": [
+        "0.50",
+        "1/2",
+        ".5"
+      ],
+      "explanation": "σ(0) = 1 / (1 + e^0) = 1/2. A score of 0 sits exactly on the threshold."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "Why does logistic regression pass the straight-line score through a sigmoid instead of using it directly?",
+      "answer": "A straight line can give values below 0 or above 1, which cannot be probabilities; the sigmoid squashes any score into the range 0 to 1.",
+      "explanation": "A straight line can give values below 0 or above 1, which cannot be probabilities. The sigmoid squashes any score into the range 0 to 1."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "What is σ(2), the sigmoid of 2, rounded to 2 decimals?",
+      "options": [
+        "0.12",
+        "0.67",
+        "0.88",
+        "2.00"
+      ],
+      "answer": 2,
+      "explanation": "1 / (1 + e^−2) = 1 / 1.1353 = 0.88. 0.12 is σ(−2); a sigmoid output can never be 2."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "A logistic model gives z = −3 + 0.4x, where x is hours played per week. For x = 5 and threshold 0.5, what are the probability of class 1 and the predicted class?",
+      "answer": "p = 0.27, predicted class 0",
+      "explanation": "z = −3 + 2 = −1, so p = 1 / (1 + e^1) = 0.27. Since 0.27 < 0.5, the predicted class is 0."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that raising the threshold from 0.5 to 0.8 makes a logistic model predict class 1 less often?",
+      "answer": true,
+      "explanation": "A probability must now reach 0.8 to count as class 1, so fewer examples pass."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "In logistic regression, what does the linear part b + w·x equal?",
+      "options": [
+        "The probability p",
+        "The predicted class, 0 or 1",
+        "The mean squared error",
+        "The log-odds ln(p / (1 − p))"
+      ],
+      "answer": 3,
+      "explanation": "The line predicts the log-odds; the sigmoid then converts it into p. A is the common mix-up: p comes only after the sigmoid."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "question": "If a model gives a probability p = 0.8 of class 1, the odds p / (1 − p) are equal to _____.",
+      "answer": "4",
+      "accept": [
+        "4.0",
+        "4.00",
+        "four"
+      ],
+      "explanation": "0.8 / 0.2 = 4: class 1 is four times as likely as class 0."
+    }
+  ]
+}
