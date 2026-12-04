@@ -100,6 +100,16 @@
       "page": "cs/ai-ml/ml-workflow-and-data-preparation.html"
     },
     {
+      "id": "cs/ai-ml/overfitting-and-cross-validation",
+      "title": "Overfitting and cross-validation",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/ai-ml/overfitting-and-cross-validation.quiz.json",
+      "page": "cs/ai-ml/overfitting-and-cross-validation.html"
+    },
+    {
       "id": "cs/algorithms/algorithms-and-data-structures-basics",
       "title": "Algorithms and data structures basics",
       "subject": "cs",

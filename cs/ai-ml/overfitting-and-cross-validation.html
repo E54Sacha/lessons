@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overfitting and cross-validation · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="overfitting-and-cross-validation.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">🧪</span>Overfitting and cross-validation</h1>
+    <p class="lede">How to tell a model that learned the pattern from one that learned its examples by heart, and how to measure that honestly.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A model is only useful if it predicts <strong>new</strong> data well. A model that is too simple misses the pattern: it <strong>underfits</strong>. A model that is too complex also learns the random noise of its examples: it <strong>overfits</strong>. Both show up when you compare the score on the training data with the score on unseen data. <strong>Cross-validation</strong> is a fair way to get that unseen score: test the model several times, each time on data it did not train on, and average.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A student who memorises last year's exam scores 100% on it, then fails a new one. A fair teacher tests with questions the student has never seen, and more than once, so one lucky test does not decide.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 600 200" role="img" aria-label="Three plots of the same points: a flat line that misses them, a straight line that follows the trend, and a wiggly line through every point">
+        <rect class="svg-box" x="10" y="10" width="180" height="150" rx="10"/>
+        <rect class="svg-box" x="210" y="10" width="180" height="150" rx="10"/>
+        <rect class="svg-box" x="410" y="10" width="180" height="150" rx="10"/>
+        <line x1="20" y1="88" x2="180" y2="88" stroke="#e8792b" stroke-width="3"/>
+        <line x1="222" y1="138" x2="380" y2="40" stroke="#1f9d63" stroke-width="3"/>
+        <polyline points="420,130 445,110 470,115 495,80 520,85 545,50 565,45" fill="none" stroke="#d64545" stroke-width="3"/>
+        <g fill="#5b7fe0">
+          <circle cx="30" cy="130" r="5"/><circle cx="55" cy="110" r="5"/><circle cx="80" cy="115" r="5"/><circle cx="105" cy="80" r="5"/><circle cx="130" cy="85" r="5"/><circle cx="155" cy="50" r="5"/><circle cx="175" cy="45" r="5"/>
+          <circle cx="230" cy="130" r="5"/><circle cx="255" cy="110" r="5"/><circle cx="280" cy="115" r="5"/><circle cx="305" cy="80" r="5"/><circle cx="330" cy="85" r="5"/><circle cx="355" cy="50" r="5"/><circle cx="375" cy="45" r="5"/>
+          <circle cx="420" cy="130" r="5"/><circle cx="445" cy="110" r="5"/><circle cx="470" cy="115" r="5"/><circle cx="495" cy="80" r="5"/><circle cx="520" cy="85" r="5"/><circle cx="545" cy="50" r="5"/><circle cx="565" cy="45" r="5"/>
+        </g>
+        <text class="svg-text" x="100" y="185" text-anchor="middle">Underfit</text>
+        <text class="svg-text" x="300" y="185" text-anchor="middle">Good fit</text>
+        <text class="svg-text" x="500" y="185" text-anchor="middle">Overfit</text>
+      </svg>
+      <figcaption>Same data, three models. The good fit follows the trend, not every point.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-orange"><i class="fa-solid fa-arrow-down"></i><div><strong>Underfitting · too simple</strong><span>Training score bad, test score bad. High bias.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-check"></i><div><strong>Good fit</strong><span>Training score good, test score good.</span></div></div>
+        <div class="layer c-red"><i class="fa-solid fa-xmark"></i><div><strong>Overfitting · too complex</strong><span>Training score excellent, test score bad. High variance.</span></div></div>
+      </div>
+      <figcaption>Read the two scores together to diagnose the model.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Bias</dt><dd>Error from a model that is too simple; it is wrong in the same way whatever data it gets.</dd></div>
+      <div><dt>Variance</dt><dd>How much the model changes when trained on a different sample; high variance means it follows noise.</dd></div>
+      <div><dt>Holdout</dt><dd>One single split into training data and test (or validation) data.</dd></div>
+      <div><dt>k-fold cross-validation</dt><dd>Cut the training data into k equal parts (folds); each fold is the validation set once.</dd></div>
+      <div><dt>MAE, MSE, RMSE</dt><dd>Regression errors: mean absolute error, mean squared error, and its square root.</dd></div>
+    </dl>
+    <p>More complexity lowers bias but raises variance. This <strong>bias-variance trade-off</strong> means the best model sits in the middle.</p>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Holdout first:</strong> split the data, often 80% training and 20% test. Put the test set away.</li>
+      <li><strong>Cut the training data into k folds</strong> (often k = 5 or 10), after shuffling.</li>
+      <li><strong>Run k rounds:</strong> train on k − 1 folds, score on the remaining fold. Each fold validates once.</li>
+      <li><strong>Average</strong> the k scores (and look at their spread). That is the cross-validation score.</li>
+      <li><strong>Grid search:</strong> repeat steps 3–4 for each hyperparameter value you want to try (a <em>hyperparameter</em> is a setting you choose, like k in KNN). Keep the best average.</li>
+      <li><strong>Retrain</strong> the best setting on all the training data, then score it <strong>once</strong> on the test set.</li>
+    </ol>
+    <figure class="illus">
+      <svg viewBox="0 0 620 190" role="img" aria-label="3-fold cross-validation: in each of three rounds a different fold is the validation fold and the other two are used for training">
+        <text class="svg-label" x="175" y="20" text-anchor="middle">Fold 1</text>
+        <text class="svg-label" x="315" y="20" text-anchor="middle">Fold 2</text>
+        <text class="svg-label" x="455" y="20" text-anchor="middle">Fold 3</text>
+        <text class="svg-text" x="10" y="55">Round 1</text>
+        <text class="svg-text" x="10" y="105">Round 2</text>
+        <text class="svg-text" x="10" y="155">Round 3</text>
+        <rect class="svg-accent" x="110" y="30" width="130" height="40" rx="8"/><text class="svg-strong" x="175" y="56" text-anchor="middle">validate</text>
+        <rect class="svg-box" x="250" y="30" width="130" height="40" rx="8"/><text class="svg-label" x="315" y="55" text-anchor="middle">train</text>
+        <rect class="svg-box" x="390" y="30" width="130" height="40" rx="8"/><text class="svg-label" x="455" y="55" text-anchor="middle">train</text>
+        <rect class="svg-box" x="110" y="80" width="130" height="40" rx="8"/><text class="svg-label" x="175" y="105" text-anchor="middle">train</text>
+        <rect class="svg-accent" x="250" y="80" width="130" height="40" rx="8"/><text class="svg-strong" x="315" y="106" text-anchor="middle">validate</text>
+        <rect class="svg-box" x="390" y="80" width="130" height="40" rx="8"/><text class="svg-label" x="455" y="105" text-anchor="middle">train</text>
+        <rect class="svg-box" x="110" y="130" width="130" height="40" rx="8"/><text class="svg-label" x="175" y="155" text-anchor="middle">train</text>
+        <rect class="svg-box" x="250" y="130" width="130" height="40" rx="8"/><text class="svg-label" x="315" y="155" text-anchor="middle">train</text>
+        <rect class="svg-accent" x="390" y="130" width="130" height="40" rx="8"/><text class="svg-strong" x="455" y="156" text-anchor="middle">validate</text>
+        <text class="svg-text" x="535" y="55">score 1</text>
+        <text class="svg-text" x="535" y="105">score 2</text>
+        <text class="svg-text" x="535" y="155">score 3</text>
+      </svg>
+      <figcaption>3-fold cross-validation: every fold is the validation fold exactly once. The final score is the mean of the 3 scores.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray active"><i class="fa-solid fa-scissors"></i>Split train / test</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-table-cells"></i>k-fold on train<small>for each setting</small></div>
+        <div class="stop c-purple active"><i class="fa-solid fa-trophy"></i>Keep best average</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-rotate"></i>Retrain on all train</div>
+        <div class="stop c-green active"><i class="fa-solid fa-flag-checkered"></i>Test once</div>
+      </div>
+      <figcaption>The test set is touched only at the very end.</figcaption>
+    </figure>
+    <p><strong>Leave-one-out</strong> is the extreme case k = n: each round leaves out a single row, so n models are trained. The regression errors, for true values \( y_i \) and predictions \( \hat{y}_i \):</p>
+    <div class="math">$$\text{MAE} = \frac{1}{n}\sum |y_i - \hat{y}_i| \qquad \text{MSE} = \frac{1}{n}\sum (y_i - \hat{y}_i)^2 \qquad \text{RMSE} = \sqrt{\text{MSE}}$$</div>
+    <p>MSE squares errors, so big errors weigh much more. RMSE is back in the unit of \( y \).</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Choosing hyperparameters by looking at the test score. The test set then helped build the model, and its score becomes too optimistic. Choose with validation or cross-validation.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Six plants: \( x \) = hours of sun per day, \( y \) = growth in cm. The model is <strong>1-nearest-neighbour regression</strong>: predict the growth of the training plant with the closest \( x \). We use 3-fold cross-validation and MSE.</p>
+    <div class="math">$$\begin{array}{c|cccccc} \text{plant} & A & B & C & D & E & F \\ \hline x & 1 & 3 & 4 & 6 & 7 & 9 \\ y & 2 & 5 & 4 & 8 & 7 & 10 \end{array}$$</div>
+    <h3>Step 1: folds (after shuffling)</h3>
+    <p>Fold 1 = {A, D}, Fold 2 = {B, E}, Fold 3 = {C, F}. Each round trains on 4 plants and validates on 2.</p>
+    <h3>Step 2: round 1 (validate on A and D, train on B, C, E, F)</h3>
+    <p>A (\( x = 1 \)): nearest training \( x \) is 3 (B), so \( \hat{y} = 5 \), error \( 2 - 5 = -3 \). D (\( x = 6 \)): nearest is 7 (E), so \( \hat{y} = 7 \), error \( 8 - 7 = 1 \).</p>
+    <div class="math">$$\text{MAE}_1 = \frac{3 + 1}{2} = 2 \qquad \text{MSE}_1 = \frac{9 + 1}{2} = 5 \qquad \text{RMSE}_1 = \sqrt{5} \approx 2.24\ \text{cm}$$</div>
+    <h3>Step 3: rounds 2 and 3</h3>
+    <p>Round 2 (train A, C, D, F): B → nearest 4 (C), \( \hat{y} = 4 \), error 1; E → nearest 6 (D), \( \hat{y} = 8 \), error −1. \( \text{MSE}_2 = (1 + 1)/2 = 1 \).</p>
+    <p>Round 3 (train A, B, D, E): C → nearest 3 (B), \( \hat{y} = 5 \), error −1; F → nearest 7 (E), \( \hat{y} = 7 \), error 3. \( \text{MSE}_3 = (1 + 9)/2 = 5 \).</p>
+    <h3>Step 4: average</h3>
+    <div class="math">$$\text{CV MSE} = \frac{5 + 1 + 5}{3} = \frac{11}{3} \approx 3.67 \qquad \text{RMSE} \approx \sqrt{3.67} \approx 1.91\ \text{cm}$$</div>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-red"><div class="value">0</div><div class="label">training MSE (each plant is its own neighbour)</div></div>
+        <div class="stat c-blue"><div class="value">3.67</div><div class="label">CV MSE, 1 neighbour</div></div>
+        <div class="stat c-purple"><div class="value">4.83</div><div class="label">CV MSE, 2 neighbours</div></div>
+      </div>
+      <figcaption>The training error says "perfect". Cross-validation tells the truth.</figcaption>
+    </figure>
+    <p><strong>Step 5, grid search:</strong> redo the 3 rounds with 2 neighbours (predict the mean of the 2 closest). The fold MSEs are 6.25, 4 and 4.25, so the CV MSE is 14.5 / 3 ≈ 4.83. Lower is better, so we keep 1 neighbour, retrain on all the training data and test once.</p>
+    <p>The same thing in scikit-learn:</p>
+<pre><code>import numpy as np
+from sklearn.model_selection import KFold, cross_val_score, GridSearchCV
+from sklearn.neighbors import KNeighborsRegressor
+
+X = np.array([[1], [3], [4], [6], [7], [9]])   <span class="comment"># hours of sun (2D)</span>
+y = np.array([2, 5, 4, 8, 7, 10])               <span class="comment"># growth in cm</span>
+kf = KFold(n_splits=3, shuffle=True, random_state=0)  <span class="comment"># its folds may differ from ours</span>
+
+scores = cross_val_score(KNeighborsRegressor(n_neighbors=1), X, y,
+                         cv=kf, scoring="neg_mean_squared_error")
+print(-scores, -scores.mean())   <span class="comment"># sklearn returns negative errors: bigger = better</span>
+
+grid = GridSearchCV(KNeighborsRegressor(), {"n_neighbors": [1, 2]}, cv=kf,
+                    scoring="neg_mean_squared_error")
+grid.fit(X, y); print(grid.best_params_)</code></pre>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>More reliable than one holdout: one lucky or unlucky split cannot decide alone.</li>
+        <li>Every row is used for both training and validation, which matters on small datasets.</li>
+        <li>Gives a fair way to compare models and hyperparameters.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Trains k models, so it costs about k times more computing time.</li>
+        <li>Plain shuffling breaks data ordered in time.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Holdout:</strong> one split only; fast, fine for very large datasets, but the score depends on luck.</div>
+      <div><strong>Leave-one-out:</strong> k = n; uses almost all the data each round, but needs n trainings.</div>
+      <div><strong>Stratified k-fold:</strong> each fold keeps the same share of each class, useful for imbalanced classification.</div>
+      <div><strong>Time-series split:</strong> always validate on a period after the training period, without shuffling.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">A model scores badly on its training data and badly on new data. What is the problem?</p>
+        <ol class="options"><li>Overfitting</li><li>Data leakage</li><li>A good fit</li><li>Underfitting</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> A model that cannot even fit the data it learned from is too simple: it underfits (high bias). Overfitting would give a good training score and a bad test score.</p></details></li>
+      <li><p class="q">Is it true that a training error of zero proves a model is good?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A model can learn its training rows by heart, noise included, and score perfectly on them. Only data it has not seen, like a validation fold or a test set, shows how well it generalises.</p></details></li>
+      <li><p class="q">A model that changes a lot when trained on a different sample of data has high _____.</p>
+        <details><summary>Answer</summary><p><strong>Variance.</strong> High variance is the mark of overfitting: the model follows the noise of its particular sample. High bias is the opposite problem: the model is too simple.</p></details></li>
+      <li><p class="q">Making a model more complex, like a higher polynomial degree, usually does what?</p>
+        <ol class="options"><li>Raises both bias and variance</li><li>Raises bias and lowers variance</li><li>Lowers bias and raises variance</li><li>Lowers both bias and variance</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A more flexible model fits the data more closely (less bias) but becomes more sensitive to noise (more variance). This is the bias-variance trade-off; D would be ideal, but complexity alone does not give it.</p></details></li>
+      <li><p class="q">Which change is most likely to fix underfitting?</p>
+        <ol class="options"><li>Make the model simpler</li><li>Use a more flexible model, for example add useful features</li><li>Test the model on its training data</li><li>Use a smaller training set</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Underfitting means the model is too simple to capture the pattern, so it needs more flexibility. Making it simpler (A) would make the problem worse.</p></details></li>
+      <li><p class="q">Why can a single train/test split give a misleading score?</p>
+        <details><summary>Answer</summary><p>Because the score depends on which rows happened to land in the test set: a lucky split looks too good and an unlucky one too bad. With one split you measure the model only once. Cross-validation repeats the measurement on several splits and averages, which gives a more stable estimate.</p></details></li>
+      <li><p class="q">Is it true that in k-fold cross-validation, each observation is used for validation exactly once?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Each observation belongs to one fold. Each fold is the validation fold in one round, and part of the training data in the other k − 1 rounds.</p></details></li>
+      <li><p class="q">A dataset of 500 rows is evaluated with 5-fold cross-validation. Each model trains on _____ rows.</p>
+        <details><summary>Answer</summary><p><strong>400.</strong> 500 / 5 = 100 rows per fold. Each round validates on 1 fold (100 rows) and trains on the other 4 folds: 4 × 100 = 400 rows.</p></details></li>
+      <li><p class="q">A 4-fold cross-validation gives accuracies 0.82, 0.78, 0.86 and 0.74. What is the cross-validation score?</p>
+        <ol class="options"><li>0.74</li><li>0.86</li><li>0.80</li><li>3.20</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The score is the mean of the fold scores: (0.82 + 0.78 + 0.86 + 0.74) / 4 = 3.20 / 4 = 0.80. 3.20 is the sum, not the mean.</p></details></li>
+      <li><p class="q">With 50 observations, leave-one-out cross-validation trains _____ models.</p>
+        <details><summary>Answer</summary><p><strong>50.</strong> Leave-one-out is k-fold with k = n: each observation is the validation set once, so there are 50 rounds, each training on 49 observations.</p></details></li>
+      <li><p class="q">Is it true that k-fold cross-validation takes more computing time than a single holdout split?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> It trains k models instead of one, so it costs about k times more. That is why a simple holdout is still used on very large datasets.</p></details></li>
+      <li><p class="q">What is the validation set used for?</p>
+        <ol class="options"><li>Choosing hyperparameters by comparing settings</li><li>Learning the model's parameters</li><li>Giving the final, one-time score</li><li>Making the training set bigger</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The model is scored on the validation set to compare settings, but it never learns from it. Learning parameters (B) is the job of the training set, and the final score (C) is the job of the test set.</p></details></li>
+      <li><p class="q">Is it true that you can check many hyperparameter settings on the test set and keep the best one?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> If you choose using the test set, the test set has helped build the model, so its score becomes too optimistic. Choose with validation or cross-validation, and use the test set once at the end.</p></details></li>
+      <li><p class="q">How does grid search use cross-validation to choose a hyperparameter?</p>
+        <details><summary>Answer</summary><p>For each candidate value, it runs k-fold cross-validation on the training data and averages the scores. It keeps the value with the best average, retrains on all the training data, then tests once. Each candidate gets a fair, averaged score, and the test set stays untouched until the very end.</p></details></li>
+      <li><p class="q">True values are 11, 15 and 9; a model predicts 10, 12 and 9. The MAE is _____ (2 decimals).</p>
+        <details><summary>Answer</summary><p><strong>1.33.</strong> Absolute errors: |11 − 10| = 1, |15 − 12| = 3, |9 − 9| = 0. MAE = (1 + 3 + 0) / 3 = 4 / 3 ≈ 1.33.</p></details></li>
+      <li><p class="q">True values are 4, 6, 8 and 10; a model predicts 5, 6, 6 and 10. What is the MSE?</p>
+        <ol class="options"><li>1.25</li><li>0.75</li><li>1.12</li><li>5.00</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Errors: −1, 0, 2, 0. Squares: 1, 0, 4, 0. MSE = 5 / 4 = 1.25. 0.75 is the MAE, 1.12 is the RMSE and 5.00 is the sum of squares.</p></details></li>
+      <li><p class="q">A model's MSE on test data is 16 minutes². Its RMSE is _____ minutes.</p>
+        <details><summary>Answer</summary><p><strong>4.</strong> RMSE = √MSE = √16 = 4. Taking the root brings the error back to the unit of y (minutes), which is easier to read.</p></details></li>
+      <li><p class="q">Is it true that MAE punishes one large error more strongly than MSE does?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> MSE squares each error, so an error of 10 counts 100 while an error of 1 counts 1. MAE counts it only 10. MSE (and RMSE) punish big errors more.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>scikit-learn scores are "bigger = better", so errors come back negative (<code>neg_mean_squared_error</code>): flip the sign.</li>
+      <li>Older tutorials write <code>KFold(3, True, 1)</code>. Recent scikit-learn versions refuse this: write <code>KFold(n_splits=3, shuffle=True, random_state=1)</code>.</li>
+      <li>Averaging the RMSE of each fold (1.82 here) is not the same as taking the root of the mean MSE (1.91). Say which one you use.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Classification metrics (confusion matrix, precision, recall) to use as fold scores</li>
+      <li>Choosing k in KNN with cross-validation</li>
+      <li>Data leakage, and why scaling must be refit inside each fold (pipelines)</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="overfitting-and-cross-validation.quiz.json">overfitting-and-cross-validation.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
