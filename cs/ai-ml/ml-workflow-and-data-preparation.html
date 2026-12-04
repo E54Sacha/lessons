@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The ML workflow and data preparation · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="ml-workflow-and-data-preparation.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and ML</nav>
+    <h1><span class="icon">🧹</span>The ML workflow and data preparation</h1>
+    <p class="lede">Which kind of learning a problem needs, the steps of an ML project, and how to clean a table before any model sees it.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Every machine learning (ML) project starts with two questions. <strong>What kind of learning is it?</strong> That depends on whether the data has the right answers in it. <strong>Is the data ready?</strong> Real tables have empty cells and text columns, and models only understand complete numbers. So a lot of the work happens before any model is trained: you look at the data, fill the gaps, turn words into numbers and split the rows.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Cooking: first choose the dish (the type of learning), then wash and cut the vegetables (preparation). Nobody throws muddy potatoes into the pan.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">Does the data contain the right answers?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-tags"></i><span class="tag">Supervised</span>Answer is a number → regression<small>answer is a category → classification</small></div></div>
+        <div class="branch"><span class="chip c-purple">no</span><div class="node c-purple"><i class="fa-solid fa-object-group"></i><span class="tag">Unsupervised</span>Find groups alone<small>e.g. clustering</small></div></div>
+        <div class="branch"><span class="chip c-orange">rewards</span><div class="node c-orange"><i class="fa-solid fa-robot"></i><span class="tag">Reinforcement</span>Learn by trial and error<small>points for good actions</small></div></div>
+      </div>
+      <figcaption>The three types of learning. Supervised learning splits again by the kind of answer.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Features (X) and target (y)</dt><dd>Features are the input columns used to predict; the target is the one column we want to predict.</dd></div>
+      <div><dt>Parameter vs hyperparameter</dt><dd>A parameter is learned from the data (the slope of a line); a hyperparameter is chosen by you before training (the k of KNN, a learning rate).</dd></div>
+      <div><dt>Parametric vs non-parametric</dt><dd>A parametric model has a fixed formula with a fixed number of parameters (a straight line has 2); a non-parametric model has no fixed formula and keeps using the data itself (KNN).</dd></div>
+      <div><dt>Missing value (NaN)</dt><dd>An empty cell; pandas shows it as <code>NaN</code> ("not a number").</dd></div>
+      <div><dt>Train / validation / test sets</dt><dd>Train teaches the parameters, validation helps choose hyperparameters, test gives the final score once, on unseen rows.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Define and collect:</strong> what do we predict, and from which columns? This picks the type of learning.</li>
+      <li><strong>Explore:</strong> <code>df.describe()</code> gives count, mean, standard deviation, min, quartiles and max; <code>df.isnull().sum()</code> counts empty cells per column.</li>
+      <li><strong>Prepare:</strong> drop rows with gaps (<code>dropna</code>) if there are very few, or fill them (<code>fillna</code>) with the mean or median. Turn categories into 0/1 columns. Scaling comes later (lesson 5).</li>
+      <li><strong>Split:</strong> often 80% train / 20% test, or 60/20/20 with a validation set. <code>random_state</code> fixes the shuffle, so the split is the same every run.</li>
+      <li><strong>Choose and train</strong> a model with <code>fit</code>.</li>
+      <li><strong>Evaluate, tune, deploy:</strong> score it on unseen data, adjust hyperparameters, then use it for real.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-database"></i>Collect</div>
+        <div class="stop c-blue active"><i class="fa-solid fa-magnifying-glass"></i>Explore</div>
+        <div class="stop c-green active"><i class="fa-solid fa-broom"></i>Prepare</div>
+        <div class="stop c-purple active"><i class="fa-solid fa-scissors"></i>Split</div>
+        <div class="stop c-orange active"><i class="fa-solid fa-gears"></i>Train</div>
+        <div class="stop c-orange active"><i class="fa-solid fa-chart-line"></i>Evaluate and tune</div>
+      </div>
+      <figcaption>The steps of an ML project. Deployment comes after the last one.</figcaption>
+    </figure>
+    <p>Three Python libraries share the work: <strong>NumPy</strong> for arrays and maths, <strong>pandas</strong> for tables (reading a CSV, cleaning, summaries), <strong>scikit-learn</strong> for models, splits and metrics. Matplotlib draws the plots.</p>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-orange"><div class="value">60%</div><div class="label">train: learns the parameters</div></div>
+        <div class="stat c-blue"><div class="value">20%</div><div class="label">validation: picks hyperparameters</div></div>
+        <div class="stat c-green"><div class="value">20%</div><div class="label">test: final score, used once</div></div>
+      </div>
+      <figcaption>A common three-way split. With only train and test, 80/20 is typical.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Coding categories as 1, 2, 3 (clay = 1, loam = 2, sandy = 3) invents an order and a distance that do not exist. Use one 0/1 column per category instead (one-hot encoding). For k categories, k − 1 columns are enough: the dropped one is "all zeros".</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">wrong</span><p>soil = 1, 2, 3<br>The model thinks "sandy" is three times "clay".</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">right</span><p>soil_loam = 0/1, soil_sandy = 0/1<br>Clay is the row with both at 0.</p></div>
+      </div>
+      <figcaption>Label numbers versus one-hot columns for a category with no natural order.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>We want to predict the <strong>height of a plant after 4 weeks</strong> (cm) from its daily water (ml), hours of sun and soil type. Height is a number, so this is <strong>supervised regression</strong>. Features: water, sun, soil. Target: height.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 500 230" role="img" aria-label="Table of 6 plants with water, sun, soil and height. Plant P3 has no water value.">
+        <rect class="svg-box" x="10" y="10" width="480" height="210" rx="6"/>
+        <rect class="svg-accent" x="390" y="10" width="100" height="210"/>
+        <rect class="svg-hl" x="80" y="100" width="110" height="30"/>
+        <line class="svg-line" x1="10" y1="40" x2="490" y2="40"/>
+        <text class="svg-label" x="45" y="30" text-anchor="middle">plant</text>
+        <text class="svg-label" x="135" y="30" text-anchor="middle">water (ml)</text>
+        <text class="svg-label" x="235" y="30" text-anchor="middle">sun (h)</text>
+        <text class="svg-label" x="335" y="30" text-anchor="middle">soil</text>
+        <text class="svg-strong" x="440" y="30" text-anchor="middle">height (y)</text>
+        <text class="svg-text" x="45" y="60" text-anchor="middle">P1</text><text class="svg-text" x="135" y="60" text-anchor="middle">90</text><text class="svg-text" x="235" y="60" text-anchor="middle">6</text><text class="svg-text" x="335" y="60" text-anchor="middle">clay</text><text class="svg-text" x="440" y="60" text-anchor="middle">16</text>
+        <text class="svg-text" x="45" y="90" text-anchor="middle">P2</text><text class="svg-text" x="135" y="90" text-anchor="middle">80</text><text class="svg-text" x="235" y="90" text-anchor="middle">4</text><text class="svg-text" x="335" y="90" text-anchor="middle">sandy</text><text class="svg-text" x="440" y="90" text-anchor="middle">11</text>
+        <text class="svg-text" x="45" y="120" text-anchor="middle">P3</text><text class="svg-strong" x="135" y="120" text-anchor="middle">NaN</text><text class="svg-text" x="235" y="120" text-anchor="middle">7</text><text class="svg-text" x="335" y="120" text-anchor="middle">loam</text><text class="svg-text" x="440" y="120" text-anchor="middle">20</text>
+        <text class="svg-text" x="45" y="150" text-anchor="middle">P4</text><text class="svg-text" x="135" y="150" text-anchor="middle">100</text><text class="svg-text" x="235" y="150" text-anchor="middle">5</text><text class="svg-text" x="335" y="150" text-anchor="middle">clay</text><text class="svg-text" x="440" y="150" text-anchor="middle">15</text>
+        <text class="svg-text" x="45" y="180" text-anchor="middle">P5</text><text class="svg-text" x="135" y="180" text-anchor="middle">220</text><text class="svg-text" x="235" y="180" text-anchor="middle">8</text><text class="svg-text" x="335" y="180" text-anchor="middle">loam</text><text class="svg-text" x="440" y="180" text-anchor="middle">23</text>
+        <text class="svg-text" x="45" y="210" text-anchor="middle">P6</text><text class="svg-text" x="135" y="210" text-anchor="middle">60</text><text class="svg-text" x="235" y="210" text-anchor="middle">3</text><text class="svg-text" x="335" y="210" text-anchor="middle">sandy</text><text class="svg-text" x="440" y="210" text-anchor="middle">9</text>
+      </svg>
+      <figcaption>Six plants. The target column is tinted; P3 is missing its water value.</figcaption>
+    </figure>
+
+    <h3>Step 1: count the gaps</h3>
+    <p><code>isnull().sum()</code> gives water = 1, all other columns = 0. Dropping P3 would lose 1 row out of 6 (17%): too much for so little data. We fill it instead.</p>
+
+    <h3>Step 2: describe the water column</h3>
+    <p><code>describe()</code> skips the NaN, so it works on 5 values: 60, 80, 90, 100, 220.</p>
+    <div class="math">$$\bar{x} = \frac{60 + 80 + 90 + 100 + 220}{5} = \frac{550}{5} = 110$$</div>
+    <p>Standard deviation (pandas divides by \( n - 1 \)): the gaps to the mean are −50, −30, −20, −10, +110.</p>
+    <div class="math">$$s = \sqrt{\frac{2500 + 900 + 400 + 100 + 12100}{5 - 1}} = \sqrt{\frac{16000}{4}} = \sqrt{4000} \approx 63.25$$</div>
+    <p>Sorted values: 60, 80, <strong>90</strong>, 100, 220, so the median (the "50%" row) is 90. The quartiles: 25% = 80, 75% = 100.</p>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-gray"><div class="value">5</div><div class="label">count (NaN skipped)</div></div>
+        <div class="stat c-orange"><div class="value">110</div><div class="label">mean</div></div>
+        <div class="stat c-green"><div class="value">90</div><div class="label">median (50%)</div></div>
+        <div class="stat c-blue"><div class="value">63.25</div><div class="label">std</div></div>
+        <div class="stat c-gray"><div class="value">60 / 220</div><div class="label">min / max</div></div>
+      </div>
+      <figcaption>What <code>describe()</code> reports for the water column.</figcaption>
+    </figure>
+
+    <h3>Step 3: fill the gap</h3>
+    <p>Mean = 110, median = 90. The single value 220 pulls the mean up; four of the five plants get 100 ml or less. The median ignores that extreme value, so we fill P3 with <strong>90</strong>.</p>
+
+    <h3>Step 4: encode the soil</h3>
+    <p>Three categories → 3 − 1 = 2 columns: soil_loam and soil_sandy (clay is dropped). P3 (loam) becomes loam = 1, sandy = 0; P1 (clay) becomes 0, 0.</p>
+
+    <h3>Step 5: split</h3>
+    <p>With a 20% test size: \( 6 \times 0.2 = 1.2 \). scikit-learn rounds the test part up, so 2 rows for test and 4 for training. With 500 rows it would simply be 100 and 400.</p>
+
+    <pre><code>import pandas as pd
+from sklearn.model_selection import train_test_split
+df = pd.read_csv("plants.csv")
+print(df.isnull().sum())                 <span class="comment"># water 1, others 0</span>
+print(df["water"].describe())            <span class="comment"># count 5, mean 110, std ≈ 63.25, 50% 90</span>
+df["water"] = df["water"].fillna(df["water"].median())   <span class="comment"># NaN -&gt; 90</span>
+<span class="comment"># df = df.dropna()                       # the other option: drop the row</span>
+df = pd.get_dummies(df, columns=["soil"], drop_first=True, dtype=int)
+X = df.drop(["plant", "height"], axis=1)   <span class="comment"># features (drop the ID too)</span>
+y = df["height"]                         <span class="comment"># target</span>
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42)
+print(len(X_train), len(X_test))         <span class="comment"># 4 2</span></code></pre>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Models get complete numbers, so they can train at all.</li>
+        <li>Filling keeps rows that dropping would waste.</li>
+        <li>A held-out test set gives an honest score; a fixed <code>random_state</code> makes it repeatable.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>A filled value is a guess: it hides the real spread of the data.</li>
+        <li>One-hot encoding adds a column per category, which grows fast with many categories.</li>
+        <li>A fixed seed makes a result repeatable, not better: one lucky split can still mislead.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Most frequent value or a fixed word:</strong> for text columns, fill with the commonest category or with "Unknown".</div>
+      <div><strong>SimpleImputer:</strong> scikit-learn's tool for mean, median or most-frequent filling, which can be fitted on the training set only.</div>
+      <div><strong>Ordinal encoding:</strong> fine when categories have a real order, like S &lt; M &lt; L.</div>
+      <div><strong>Cross-validation:</strong> repeats the split several times instead of trusting one (lesson 8).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Predicting how many customers a café will have tomorrow is which kind of task?</p>
+        <ol class="options"><li>Classification</li><li>Regression</li><li>Clustering</li><li>Reinforcement learning</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The answer is a number and past days give the right answers, so it is supervised regression. Classification would need a category as the answer.</p></details></li>
+      <li><p class="q">Is it true that predicting whether an email is spam is regression, because the answer can be coded as 0 or 1?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> 0 and 1 are only labels for two categories (spam, not spam), so it is classification. Regression predicts a real quantity.</p></details></li>
+      <li><p class="q">A robot vacuum gains points for cleaning and loses points when it bumps into furniture. Which type of learning is this?</p>
+        <ol class="options"><li>Supervised learning</li><li>Unsupervised learning</li><li>Clustering</li><li>Reinforcement learning</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> There is no table of right answers: an agent acts and learns from rewards and penalties, which is reinforcement learning.</p></details></li>
+      <li><p class="q">In scikit-learn code, the table of features is usually called X and the target column is called _____.</p>
+        <details><summary>Answer</summary><p><strong>y.</strong> X holds the input columns; y holds what the model must predict, for example <code>y = df["height"]</code>.</p></details></li>
+      <li><p class="q">Which of these is a hyperparameter?</p>
+        <ol class="options"><li>The slope learned by a linear regression</li><li>The intercept learned by a linear regression</li><li>The number of neighbours k in KNN</li><li>A value predicted by the model</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> You choose k before training. The slope and intercept are parameters: the model learns them from the data.</p></details></li>
+      <li><p class="q">What is the difference between a parametric and a non-parametric model?</p>
+        <details><summary>Answer</summary><p>A parametric model assumes a fixed formula with a fixed number of parameters, like a straight line with 2. A non-parametric model assumes no fixed formula and relies on the data itself, like KNN, which keeps all training points.</p></details></li>
+      <li><p class="q">Is it true that KNN is non-parametric because it keeps the training points instead of fitting a fixed formula?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> KNN learns no formula; it compares each new point with the stored points. Choosing k does not make it parametric: k is a hyperparameter.</p></details></li>
+      <li><p class="q">Which Python library provides the DataFrame used to read a CSV file and fill missing values?</p>
+        <ol class="options"><li>pandas</li><li>NumPy</li><li>scikit-learn</li><li>Matplotlib</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> pandas handles tables: <code>read_csv</code>, <code>fillna</code>, <code>describe</code>. NumPy is for arrays and maths, scikit-learn for models.</p></details></li>
+      <li><p class="q">A column has 200 rows and 14 of them are empty. What percentage of its values is missing? _____ %</p>
+        <details><summary>Answer</summary><p><strong>7.</strong> \( 14 / 200 = 0.07 = 7\% \). The count of empty cells is what <code>isnull().sum()</code> gives.</p></details></li>
+      <li><p class="q">A column holds 4, 5, 6, 7, 28 and one empty cell. If you fill the gap with the median, what value goes in?</p>
+        <ol class="options"><li>10</li><li>5.5</li><li>28</li><li>6</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Sorted: 4, 5, <strong>6</strong>, 7, 28; the middle value is 6. A (10) is the mean, \( 50 / 5 \), pulled up by 28.</p></details></li>
+      <li><p class="q">A column holds 3, 8, 10, 9 and one empty cell. If you fill the gap with the mean, the value is _____.</p>
+        <details><summary>Answer</summary><p><strong>7.5.</strong> The mean uses only the known values: \( (3 + 8 + 10 + 9) / 4 = 30 / 4 = 7.5 \).</p></details></li>
+      <li><p class="q">Is it true that pandas' describe() ignores missing values when it computes the count and the mean?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The count is the number of non-empty cells, and the mean is computed on those cells only.</p></details></li>
+      <li><p class="q">For the values 2, 4 and 6, pandas reports a standard deviation (dividing by n − 1) of _____.</p>
+        <details><summary>Answer</summary><p><strong>2.</strong> Mean 4; gaps −2, 0, 2; squares 4, 0, 4. \( \sqrt{8 / (3 - 1)} = \sqrt{4} = 2 \).</p></details></li>
+      <li><p class="q">Is it true that coding colours as red = 1, green = 2, blue = 3 is a safe way to give them to most models?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The model would think blue is "bigger" than red and that green sits between them. Colours have no order, so use one-hot (0/1) columns.</p></details></li>
+      <li><p class="q">One-hot encoding a column with 4 categories, dropping the first one, gives how many 0/1 columns?</p>
+        <ol class="options"><li>3</li><li>4</li><li>2</li><li>5</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> k categories need k − 1 columns: \( 4 - 1 = 3 \). The dropped category is the row where all three are 0.</p></details></li>
+      <li><p class="q">A dataset has 500 rows. With a test size of 20%, how many rows go to the training set?</p>
+        <details><summary>Answer</summary><p><strong>400.</strong> Test: \( 500 \times 0.2 = 100 \) rows; training: \( 500 - 100 = 400 \).</p></details></li>
+      <li><p class="q">Which part of the data is used to choose hyperparameters?</p>
+        <ol class="options"><li>The training set</li><li>The test set</li><li>The validation set</li><li>The whole dataset</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Models with different hyperparameters are compared on the validation set. The test set (B) must stay unseen until the final score.</p></details></li>
+      <li><p class="q">Is it true that random_state=42 gives a more accurate model than random_state=0?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The number is just a seed: each value gives a different but repeatable shuffle. It makes results reproducible, not better.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li><code>describe()</code> divides by \( n - 1 \) for the standard deviation (sample std). scikit-learn's StandardScaler divides by \( n \) (lesson 5).</li>
+      <li>Old code like <code>df["col"].fillna(value, inplace=True)</code> may not change <code>df</code> in recent pandas versions. Write <code>df["col"] = df["col"].fillna(value)</code> instead.</li>
+      <li>Strictly, the median used for filling should come from the training rows only, the same rule as for scaling (lesson 5). The example fills before splitting to keep the hand calculation short.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Linear regression and least squares (lesson 2)</li>
+      <li>Feature scaling and data leakage (lesson 5)</li>
+      <li>Overfitting and cross-validation (lesson 8)</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="ml-workflow-and-data-preparation.quiz.json">ml-workflow-and-data-preparation.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

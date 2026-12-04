@@ -1,0 +1,196 @@
+{
+  "lesson": "cs/ai-ml/ml-workflow-and-data-preparation",
+  "title": "The ML workflow and data preparation",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "question": "Predicting how many customers a café will have tomorrow is which kind of task?",
+      "options": [
+        "Classification",
+        "Regression",
+        "Clustering",
+        "Reinforcement learning"
+      ],
+      "answer": 1,
+      "explanation": "The answer is a number and past days give the right answers, so it is supervised regression. Classification would need a category as the answer."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that predicting whether an email is spam is regression, because the answer can be coded as 0 or 1?",
+      "answer": false,
+      "explanation": "0 and 1 are only labels for two categories (spam, not spam), so it is classification. Regression predicts a real quantity."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "A robot vacuum gains points for cleaning and loses points when it bumps into furniture. Which type of learning is this?",
+      "options": [
+        "Supervised learning",
+        "Unsupervised learning",
+        "Clustering",
+        "Reinforcement learning"
+      ],
+      "answer": 3,
+      "explanation": "There is no table of right answers: an agent acts and learns from rewards and penalties, which is reinforcement learning."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "In scikit-learn code, the table of features is usually called X and the target column is called _____.",
+      "answer": "y",
+      "accept": [
+        "Y"
+      ],
+      "explanation": "X holds the input columns; y holds what the model must predict, for example y = df[\"height\"]."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Which of these is a hyperparameter?",
+      "options": [
+        "The slope learned by a linear regression",
+        "The intercept learned by a linear regression",
+        "The number of neighbours k in KNN",
+        "A value predicted by the model"
+      ],
+      "answer": 2,
+      "explanation": "You choose k before training. The slope and intercept are parameters: the model learns them from the data."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "What is the difference between a parametric and a non-parametric model?",
+      "answer": "A parametric model assumes a fixed formula with a fixed number of parameters, like a straight line with 2. A non-parametric model assumes no fixed formula and relies on the data itself, like KNN, which keeps all training points.",
+      "explanation": "The question is whether the shape of the model is decided in advance (parametric) or follows the data (non-parametric)."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that KNN is non-parametric because it keeps the training points instead of fitting a fixed formula?",
+      "answer": true,
+      "explanation": "KNN learns no formula; it compares each new point with the stored points. Choosing k does not make it parametric: k is a hyperparameter."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "Which Python library provides the DataFrame used to read a CSV file and fill missing values?",
+      "options": [
+        "pandas",
+        "NumPy",
+        "scikit-learn",
+        "Matplotlib"
+      ],
+      "answer": 0,
+      "explanation": "pandas handles tables: read_csv, fillna, describe. NumPy is for arrays and maths, scikit-learn for models."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "A column has 200 rows and 14 of them are empty. What percentage of its values is missing? _____ %",
+      "answer": "7",
+      "accept": [
+        "7%",
+        "7.0",
+        "7.00",
+        "7 %"
+      ],
+      "explanation": "\\( 14 / 200 = 0.07 = 7\\% \\). The count of empty cells is what isnull().sum() gives."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "A column holds 4, 5, 6, 7, 28 and one empty cell. If you fill the gap with the median, what value goes in?",
+      "options": [
+        "10",
+        "5.5",
+        "28",
+        "6"
+      ],
+      "answer": 3,
+      "explanation": "Sorted: 4, 5, 6, 7, 28; the middle value is 6. 10 is the mean, \\( 50 / 5 \\), pulled up by 28."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "A column holds 3, 8, 10, 9 and one empty cell. If you fill the gap with the mean, the value is _____.",
+      "answer": "7.5",
+      "accept": [
+        "7.50",
+        "7,5",
+        "15/2"
+      ],
+      "explanation": "The mean uses only the known values: \\( (3 + 8 + 10 + 9) / 4 = 30 / 4 = 7.5 \\)."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that pandas' describe() ignores missing values when it computes the count and the mean?",
+      "answer": true,
+      "explanation": "The count is the number of non-empty cells, and the mean is computed on those cells only."
+    },
+    {
+      "id": "q13",
+      "type": "fill_blank",
+      "question": "For the values 2, 4 and 6, pandas reports a standard deviation (dividing by n − 1) of _____.",
+      "answer": "2",
+      "accept": [
+        "2.0",
+        "2.00"
+      ],
+      "explanation": "Mean 4; gaps −2, 0, 2; squares 4, 0, 4. \\( \\sqrt{8 / (3 - 1)} = \\sqrt{4} = 2 \\)."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that coding colours as red = 1, green = 2, blue = 3 is a safe way to give them to most models?",
+      "answer": false,
+      "explanation": "The model would think blue is \"bigger\" than red and that green sits between them. Colours have no order, so use one-hot (0/1) columns."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "One-hot encoding a column with 4 categories, dropping the first one, gives how many 0/1 columns?",
+      "options": [
+        "3",
+        "4",
+        "2",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "k categories need k − 1 columns: \\( 4 - 1 = 3 \\). The dropped category is the row where all three are 0."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "A dataset has 500 rows. With a test size of 20%, how many rows go to the training set?",
+      "answer": "400",
+      "explanation": "Test: \\( 500 \\times 0.2 = 100 \\) rows; training: \\( 500 - 100 = 400 \\)."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "Which part of the data is used to choose hyperparameters?",
+      "options": [
+        "The training set",
+        "The test set",
+        "The validation set",
+        "The whole dataset"
+      ],
+      "answer": 2,
+      "explanation": "Models with different hyperparameters are compared on the validation set. The test set must stay unseen until the final score."
+    },
+    {
+      "id": "q18",
+      "type": "true_false",
+      "question": "Is it true that random_state=42 gives a more accurate model than random_state=0?",
+      "answer": false,
+      "explanation": "The number is just a seed: each value gives a different but repeatable shuffle. It makes results reproducible, not better."
+    }
+  ]
+}
