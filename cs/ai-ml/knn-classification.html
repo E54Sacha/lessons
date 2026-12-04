@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K-nearest neighbours (KNN) classification · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="knn-classification.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">📍</span>K-nearest neighbours (KNN) classification</h1>
+    <p class="lede">Classify a new point by looking at the k labelled points closest to it and letting them vote.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p><strong>KNN</strong> (k-nearest neighbours) is a <strong>supervised</strong> method: it learns from examples that already have the right answer (a <strong>label</strong>). To classify a new point, it measures how far the point is from every training example. It keeps the <strong>k</strong> closest ones and gives the new point the class that most of them have. For <strong>regression</strong> (predicting a number), it takes the <strong>mean</strong> of the k neighbours' values instead.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You move to a new street and wonder which football team people support. You ask your 3 closest neighbours. Two say "Blue", one says "Red". Your best guess for the street is "Blue".</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 330 365" role="img" aria-label="Scatter plot of two lemons and three oranges around a new fruit. The small circle (k = 1) contains one orange. The big circle (k = 3) contains one orange and two lemons.">
+        <line class="svg-line" x1="10" y1="345" x2="320" y2="345"/>
+        <line class="svg-line" x1="10" y1="345" x2="10" y2="5"/>
+        <text class="svg-label" x="320" y="361" text-anchor="end">acidity →</text>
+        <text class="svg-label" x="16" y="16">sweetness ↑</text>
+        <circle cx="150" cy="210" r="129" fill="none" stroke="#9b6be0" stroke-width="2" stroke-dasharray="6 5"/>
+        <circle cx="150" cy="210" r="72" fill="none" stroke="#8a94a3" stroke-width="2" stroke-dasharray="3 4"/>
+        <text x="246" y="112" font-family="system-ui,sans-serif" font-size="13" font-weight="700" fill="#9b6be0">k = 3</text>
+        <text x="204" y="152" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#8a94a3">k = 1</text>
+        <circle cx="210" cy="270" r="6" fill="#5b7fe0"/><text class="svg-label" x="220" y="285">A</text>
+        <circle cx="270" cy="210" r="6" fill="#5b7fe0"/><text class="svg-label" x="282" y="215">B</text>
+        <circle cx="90" cy="210" r="6" fill="#e8792b"/><text class="svg-label" x="66" y="215">C</text>
+        <circle cx="90" cy="90" r="6" fill="#e8792b"/><text class="svg-label" x="66" y="95">D</text>
+        <circle cx="150" cy="30" r="6" fill="#e8792b"/><text class="svg-label" x="162" y="35">E</text>
+        <rect x="143" y="203" width="14" height="14" fill="#1f9d63"/><text class="svg-label" x="136" y="238">new</text>
+        <circle cx="236" cy="25" r="6" fill="#5b7fe0"/><text class="svg-label" x="246" y="30">lemon</text>
+        <circle cx="236" cy="47" r="6" fill="#e8792b"/><text class="svg-label" x="246" y="52">orange</text>
+      </svg>
+      <figcaption>With k = 1 the only neighbour is an orange. With k = 3 the circle holds 2 lemons and 1 orange, so the vote says lemon. The choice of k can change the answer.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>k</dt><dd>How many nearest training points vote. You choose it before training, so it is a hyperparameter.</dd></div>
+      <div><dt>Distance</dt><dd>A number that says how far apart two points are. Euclidean distance is the straight line. Manhattan distance follows a grid of streets.</dd></div>
+      <div><dt>Majority vote</dt><dd>The class that appears most often among the k neighbours wins.</dd></div>
+      <div><dt>Lazy learner</dt><dd>A model that does almost nothing during training. It just stores the data and does the work when asked to predict.</dd></div>
+      <div><dt>Non-parametric</dt><dd>The model does not assume a shape (like a straight line) for the data, and it has no fixed list of learned numbers.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Choose k.</strong> With two classes, pick an <strong>odd</strong> k (3, 5, 7…) so the vote can never be a tie.</li>
+      <li><strong>Compute the distance</strong> from the new point to <em>every</em> training point.</li>
+      <li><strong>Sort</strong> the distances from smallest to largest and keep the first k.</li>
+      <li><strong>Vote</strong> (classification) or <strong>average</strong> (regression) over those k neighbours.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-green"><i class="fa-solid fa-location-dot"></i><span class="tag">Input</span>New point</div>
+        <div class="arrow"></div>
+        <div class="node c-gray"><i class="fa-solid fa-ruler"></i><span class="tag">Step 2</span>Distance to all</div>
+        <div class="arrow"></div>
+        <div class="node c-gray"><i class="fa-solid fa-arrow-down-short-wide"></i><span class="tag">Step 3</span>Keep k closest</div>
+        <div class="arrow"></div>
+        <div class="node c-purple"><i class="fa-solid fa-check-to-slot"></i><span class="tag">Step 4</span>Majority vote</div>
+      </div>
+      <figcaption>The four steps run again for every new point you want to classify.</figcaption>
+    </figure>
+    <h3>The distances</h3>
+    <p>For two points \( x = (x_1, x_2, \dots) \) and \( y = (y_1, y_2, \dots) \):</p>
+    <div class="math">$$\text{Euclidean: } d = \sqrt{(x_1-y_1)^2 + (x_2-y_2)^2 + \dots} \qquad \text{Manhattan: } d = |x_1-y_1| + |x_2-y_2| + \dots$$</div>
+    <div class="math">$$\text{Minkowski: } d = \Big(\sum_i |x_i - y_i|^p\Big)^{1/p} \quad (p = 1 \Rightarrow \text{Manhattan},\ p = 2 \Rightarrow \text{Euclidean})$$</div>
+    <p><strong>Cosine distance</strong> = 1 − cosine similarity. It looks only at the <em>angle</em> between two vectors, not their length, which is handy for text. Exams sometimes use the <strong>squared</strong> Euclidean distance: it skips the square root but gives the same ranking of neighbours.</p>
+    <h3>Choosing k</h3>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-red"><i class="fa-solid fa-magnifying-glass"></i><div><strong>Small k (like 1) · overfitting</strong><span>Follows every noisy point. One mislabelled neighbour flips the answer.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-check"></i><div><strong>Middle k · good fit</strong><span>Picked with cross-validation.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-water"></i><div><strong>Large k · underfitting</strong><span>Too smooth. With k = all points, it always predicts the biggest class.</span></div></div>
+      </div>
+      <figcaption>k controls how "local" the decision is.</figcaption>
+    </figure>
+    <p>To choose k, try several values (1, 3, 5… 19) with <strong>cross-validation</strong> (scoring the model on several different held-out parts of the training data) and keep the k with the best average score.</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Forgetting to <strong>scale</strong> the features. If one feature is in thousands and another between 0 and 1, the big one decides the whole distance. Scale first: see <a href="feature-scaling-and-data-leakage.html">feature scaling and data leakage</a>.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A fruit-sorting robot measures <strong>acidity</strong> and <strong>sweetness</strong> (both on a 0–10 scale). It knows 5 fruits. Classify the new fruit Q = (7, 6) with <strong>k = 3</strong> and Euclidean distance.</p>
+    <h3>Step 1: distance to every training point</h3>
+    <table border="1" cellpadding="8" style="border-collapse:collapse;width:100%;text-align:center">
+      <tr><th>Fruit</th><th>(acidity, sweetness)</th><th>Class</th><th>Squared distance to (7, 6)</th><th>Distance</th><th>Rank</th></tr>
+      <tr><td>A</td><td>(8, 5)</td><td>lemon</td><td>1² + 1² = 2</td><td>1.41</td><td>2</td></tr>
+      <tr><td>B</td><td>(9, 6)</td><td>lemon</td><td>2² + 0² = 4</td><td>2.00</td><td>3</td></tr>
+      <tr><td>C</td><td>(6, 6)</td><td>orange</td><td>1² + 0² = 1</td><td>1.00</td><td>1</td></tr>
+      <tr><td>D</td><td>(6, 8)</td><td>orange</td><td>1² + 2² = 5</td><td>2.24</td><td>4</td></tr>
+      <tr><td>E</td><td>(7, 9)</td><td>orange</td><td>0² + 3² = 9</td><td>3.00</td><td>5</td></tr>
+    </table>
+    <p>For example, for A: \( d = \sqrt{(8-7)^2 + (5-6)^2} = \sqrt{2} \approx 1.41 \).</p>
+    <h3>Step 2: keep the 3 nearest and vote</h3>
+    <p>The 3 nearest are C (orange), A (lemon), B (lemon). Vote: 2 lemons against 1 orange, so <strong>Q is a lemon</strong>.</p>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-orange"><div class="value">k = 1</div><div class="label">C only → orange</div></div>
+        <div class="stat c-blue"><div class="value">k = 3</div><div class="label">2 lemons, 1 orange → lemon</div></div>
+        <div class="stat c-orange"><div class="value">k = 5</div><div class="label">2 lemons, 3 oranges → orange</div></div>
+      </div>
+      <figcaption>Same data, three different k, two different answers.</figcaption>
+    </figure>
+    <p>With <strong>Manhattan</strong> distance: A = 1 + 1 = 2, B = 2 + 0 = 2, C = 1, D = 1 + 2 = 3, E = 3. The 3 nearest are still C, A, B, so the answer is still lemon.</p>
+    <h3>The same thing in scikit-learn</h3>
+<pre><code>import pandas as pd
+from sklearn.neighbors import KNeighborsClassifier
+
+df = pd.DataFrame({"acidity":   [8, 9, 6, 6, 7],
+                   "sweetness": [5, 6, 6, 8, 9],
+                   "fruit": ["lemon", "lemon", "orange", "orange", "orange"]})
+X = df[["acidity", "sweetness"]]   <span class="comment"># features (a 2D table)</span>
+y = df["fruit"]                    <span class="comment"># labels</span>
+
+knn = KNeighborsClassifier(n_neighbors=3)  <span class="comment"># default: Minkowski p=2 = Euclidean</span>
+knn.fit(X, y)                      <span class="comment"># lazy: it only stores the data</span>
+new = pd.DataFrame({"acidity": [7], "sweetness": [6]})
+print(knn.predict(new))            <span class="comment"># ['lemon']</span>
+<span class="comment"># Manhattan: KNeighborsClassifier(n_neighbors=3, metric="manhattan")</span></code></pre>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Very easy to understand and to compute by hand.</li>
+        <li>No training time, and new data can be added at once.</li>
+        <li>Makes no assumption about the shape of the classes, so it can follow curvy borders.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Slow to predict on big datasets: it measures the distance to every stored point each time.</li>
+        <li>Needs scaled features, and gets worse with many useless features.</li>
+        <li>Sensitive to noise when k is small.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Logistic regression:</strong> learns a formula once, then predicts very fast, but assumes a simple (straight) border between classes.</div>
+      <div><strong>Decision trees:</strong> learn a series of yes/no questions on the features and need no scaling.</div>
+      <div><strong>Weighted KNN:</strong> closer neighbours get a bigger vote (<code>weights="distance"</code> in scikit-learn).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In KNN classification, a new point gets the class that is most common among its k nearest _____.</p>
+        <details><summary>Answer</summary><p><strong>Neighbours.</strong> KNN finds the k closest training points and takes a majority vote of their labels.</p></details></li>
+      <li><p class="q">What does k mean in KNN?</p>
+        <ol class="options"><li>The number of groups the data is split into</li><li>The number of nearest labelled training points that vote</li><li>The number of features in each point</li><li>The number of training rounds</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> k is how many nearest neighbours vote on the class. A describes the k of K-Means, which is a different, unsupervised method.</p></details></li>
+      <li><p class="q">Is it true that KNN is an unsupervised learning method?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> KNN needs labelled training data: the neighbours' labels are what vote. That makes it supervised.</p></details></li>
+      <li><p class="q">What is the Euclidean distance between the points (2, 1) and (5, 5)?</p>
+        <ol class="options"><li>3.5</li><li>7</li><li>25</li><li>5</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> \( \sqrt{(5-2)^2 + (5-1)^2} = \sqrt{9 + 16} = \sqrt{25} = 5 \). 25 is the squared distance (the root was forgotten) and 7 is the Manhattan distance.</p></details></li>
+      <li><p class="q">The Manhattan distance between the points (1, 6) and (4, 2) is _____.</p>
+        <details><summary>Answer</summary><p><strong>7.</strong> Add the absolute differences: \( |4-1| + |2-6| = 3 + 4 = 7 \).</p></details></li>
+      <li><p class="q">In the Minkowski distance, which distance do you get with p = 1?</p>
+        <ol class="options"><li>Euclidean distance</li><li>Cosine distance</li><li>Manhattan distance</li><li>Squared Euclidean distance</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> With p = 1 the formula is the sum of absolute differences, which is Manhattan. Euclidean is p = 2.</p></details></li>
+      <li><p class="q">Two vectors point in exactly the same direction. Their cosine distance (1 − cosine similarity) is _____.</p>
+        <details><summary>Answer</summary><p><strong>0.</strong> The angle is 0°, so the cosine similarity is 1, and 1 − 1 = 0. Cosine distance ignores length and only looks at direction.</p></details></li>
+      <li><p class="q">Why do we usually pick an odd k when there are two classes?</p>
+        <details><summary>Answer</summary><p>To avoid a tie in the vote. With two classes and an odd number of voters, one class always has more votes.</p></details></li>
+      <li><p class="q">A new point's distances to five training points are 1.2 (A), 3.0 (B), 0.8 (A), 2.5 (B) and 1.9 (B). With k = 3, which class is predicted?</p>
+        <ol class="options"><li>Class A</li><li>Class B</li><li>It is a tie</li><li>It cannot be decided without the coordinates</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The 3 smallest distances are 0.8 (A), 1.2 (A) and 1.9 (B): 2 votes against 1 for A. B is tempting because B has more points overall, but only the 3 nearest vote.</p></details></li>
+      <li><p class="q">Is it true that KNN is called a lazy learner because it does almost no work during training and computes distances only when predicting?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Training just stores the data. All the distance work happens at prediction time, which is why predictions can be slow on big datasets.</p></details></li>
+      <li><p class="q">KNN makes no assumption about the shape of the data, so it is called a non-_____ model.</p>
+        <details><summary>Answer</summary><p><strong>Parametric.</strong> Unlike linear regression, KNN does not learn a fixed set of numbers describing a shape. It keeps the data itself.</p></details></li>
+      <li><p class="q">What usually happens when you use k = 1?</p>
+        <ol class="options"><li>The model underfits and misses local patterns</li><li>The model trains much faster than with a larger k</li><li>The model overfits: a single noisy neighbour can decide the prediction</li><li>The model always gives the best test accuracy</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> With k = 1 the prediction copies the closest point, noise included, so it fits the training data perfectly but generalises badly. A describes a very large k.</p></details></li>
+      <li><p class="q">Is it true that if k equals the total number of training points, KNN predicts the most common class for every new point?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Every training point votes every time, so the biggest class always wins. This is extreme underfitting.</p></details></li>
+      <li><p class="q">How do you choose a good value of k in practice?</p>
+        <details><summary>Answer</summary><p>Try several values of k (for example 1, 3, 5… 19), score each one with cross-validation, and keep the k with the best average score.</p></details></li>
+      <li><p class="q">Is it true that KNN works well without scaling when one feature is in the thousands and another is between 0 and 1?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The feature with big numbers dominates the distance, so the other feature is almost ignored. Features must be scaled first.</p></details></li>
+      <li><p class="q">With KNN regression and k = 3, the 3 nearest past days of a café sold 40, 46 and 55 coffees. The predicted number of coffees is _____.</p>
+        <details><summary>Answer</summary><p><strong>47.</strong> KNN regression takes the mean of the neighbours: \( (40 + 46 + 55) / 3 = 141 / 3 = 47 \).</p></details></li>
+      <li><p class="q">Training points: (2, 2) Red, (3, 5) Blue, (6, 3) Blue, (1, 4) Red. Using Euclidean distance and k = 3, how is the new point (4, 4) classified?</p>
+        <details><summary>Answer</summary><p><strong>Blue.</strong> Squared distances: (3, 5) → 1 + 1 = 2, (6, 3) → 4 + 1 = 5, (2, 2) → 4 + 4 = 8, (1, 4) → 9 + 0 = 9. The 3 nearest are Blue, Blue, Red, so Blue wins 2 to 1.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>The k of KNN (how many neighbours vote) has nothing to do with the k of K-Means (how many groups to make).</li>
+      <li>If two neighbours are at exactly the same distance for the last place, state how you break the tie in an exam answer.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Feature scaling (standardisation, min-max) and data leakage</li>
+      <li>k-fold cross-validation, step by step</li>
+      <li>Measuring a classifier: confusion matrix, precision and recall</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="knn-classification.quiz.json">knn-classification.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

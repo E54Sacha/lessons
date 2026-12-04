@@ -30,6 +30,16 @@
       "page": "cs/ai-ml/gradient-descent-and-logistic-regression.html"
     },
     {
+      "id": "cs/ai-ml/knn-classification",
+      "title": "K-nearest neighbours (KNN) classification",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-12-04",
+      "questions": 17,
+      "quiz": "cs/ai-ml/knn-classification.quiz.json",
+      "page": "cs/ai-ml/knn-classification.html"
+    },
+    {
       "id": "cs/ai-ml/linear-regression-least-squares",
       "title": "Linear regression and least squares",
       "subject": "cs",

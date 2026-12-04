@@ -1,0 +1,139 @@
+{
+  "lesson": "cs/ai-ml/knn-classification",
+  "title": "K-nearest neighbours (KNN) classification",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In KNN classification, a new point gets the class that is most common among its k nearest _____.",
+      "answer": "neighbours",
+      "accept": ["neighbors", "neighbour", "neighbor"],
+      "explanation": "KNN finds the k closest training points and takes a majority vote of their labels."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What does k mean in KNN?",
+      "options": ["The number of groups the data is split into", "The number of nearest labelled training points that vote", "The number of features in each point", "The number of training rounds"],
+      "answer": 1,
+      "explanation": "k is how many nearest neighbours vote on the class. The first option describes the k of K-Means, which is a different, unsupervised method."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that KNN is an unsupervised learning method?",
+      "answer": false,
+      "explanation": "KNN needs labelled training data: the neighbours' labels are what vote. That makes it supervised."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "What is the Euclidean distance between the points (2, 1) and (5, 5)?",
+      "options": ["3.5", "7", "25", "5"],
+      "answer": 3,
+      "explanation": "sqrt((5-2)² + (5-1)²) = sqrt(9 + 16) = sqrt(25) = 5. 25 is the squared distance (the root was forgotten) and 7 is the Manhattan distance."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "The Manhattan distance between the points (1, 6) and (4, 2) is _____.",
+      "answer": "7",
+      "accept": ["seven", "7.0"],
+      "explanation": "Add the absolute differences: |4-1| + |2-6| = 3 + 4 = 7."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "In the Minkowski distance, which distance do you get with p = 1?",
+      "options": ["Euclidean distance", "Cosine distance", "Manhattan distance", "Squared Euclidean distance"],
+      "answer": 2,
+      "explanation": "With p = 1 the formula is the sum of absolute differences, which is Manhattan. Euclidean is p = 2."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "Two vectors point in exactly the same direction. Their cosine distance (1 − cosine similarity) is _____.",
+      "answer": "0",
+      "accept": ["zero", "0.0", "0.00"],
+      "explanation": "The angle is 0°, so the cosine similarity is 1, and 1 − 1 = 0. Cosine distance ignores length and only looks at direction."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Why do we usually pick an odd k when there are two classes?",
+      "answer": "To avoid a tie in the vote.",
+      "explanation": "With two classes and an odd number of voters, one class always has more votes, so there is never a tie."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "A new point's distances to five training points are 1.2 (A), 3.0 (B), 0.8 (A), 2.5 (B) and 1.9 (B). With k = 3, which class is predicted?",
+      "options": ["Class A", "Class B", "It is a tie", "It cannot be decided without the coordinates"],
+      "answer": 0,
+      "explanation": "The 3 smallest distances are 0.8 (A), 1.2 (A) and 1.9 (B): 2 votes against 1 for A. Class B is tempting because B has more points overall, but only the 3 nearest vote."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that KNN is called a lazy learner because it does almost no work during training and computes distances only when predicting?",
+      "answer": true,
+      "explanation": "Training just stores the data. All the distance work happens at prediction time, which is why predictions can be slow on big datasets."
+    },
+    {
+      "id": "q11",
+      "type": "fill_blank",
+      "question": "KNN makes no assumption about the shape of the data, so it is called a non-_____ model.",
+      "answer": "parametric",
+      "accept": ["Parametric"],
+      "explanation": "Unlike linear regression, KNN does not learn a fixed set of numbers describing a shape. It keeps the data itself."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "What usually happens when you use k = 1?",
+      "options": ["The model underfits and misses local patterns", "The model trains much faster than with a larger k", "The model overfits: a single noisy neighbour can decide the prediction", "The model always gives the best test accuracy"],
+      "answer": 2,
+      "explanation": "With k = 1 the prediction copies the closest point, noise included, so it fits the training data perfectly but generalises badly. Underfitting describes a very large k."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that if k equals the total number of training points, KNN predicts the most common class for every new point?",
+      "answer": true,
+      "explanation": "Every training point votes every time, so the biggest class always wins. This is extreme underfitting."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "How do you choose a good value of k in practice?",
+      "answer": "Try several values of k (for example 1, 3, 5… 19), score each one with cross-validation, and keep the k with the best average score.",
+      "explanation": "Cross-validation scores each k on data the model did not train on, so the chosen k is the one that generalises best, not the one that just fits the training data."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that KNN works well without scaling when one feature is in the thousands and another is between 0 and 1?",
+      "answer": false,
+      "explanation": "The feature with big numbers dominates the distance, so the other feature is almost ignored. Features must be scaled first."
+    },
+    {
+      "id": "q16",
+      "type": "fill_blank",
+      "question": "With KNN regression and k = 3, the 3 nearest past days of a café sold 40, 46 and 55 coffees. The predicted number of coffees is _____.",
+      "answer": "47",
+      "accept": ["47.0", "47.00", "forty-seven"],
+      "explanation": "KNN regression takes the mean of the neighbours: (40 + 46 + 55) / 3 = 141 / 3 = 47."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Training points: (2, 2) Red, (3, 5) Blue, (6, 3) Blue, (1, 4) Red. Using Euclidean distance and k = 3, how is the new point (4, 4) classified?",
+      "answer": "Blue.",
+      "explanation": "Squared distances: (3, 5) → 1 + 1 = 2, (6, 3) → 4 + 1 = 5, (2, 2) → 4 + 4 = 8, (1, 4) → 9 + 0 = 9. The 3 nearest are Blue, Blue, Red, so Blue wins 2 to 1."
+    }
+  ]
+}
