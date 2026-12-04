@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classification metrics: confusion matrix, precision, recall and ROC · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="classification-metrics-confusion-matrix-roc.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">🎯</span>Classification metrics: confusion matrix, precision, recall and ROC</h1>
+    <p class="lede">How to measure how good a yes/no model really is, by counting its four kinds of right and wrong answers.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A <strong>classification metric</strong> is a number that tells how well a model sorts things into classes. For a yes/no (binary) model, one class is called <strong>positive</strong> (the thing we look for: spam, a bruised apple, a bot) and the other <strong>negative</strong>. Every prediction lands in one of four boxes: right or wrong, positive or negative. We put these four counts in a 2×2 table, the <strong>confusion matrix</strong>, and every metric is a fraction built from it.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A smoke alarm can ring for a real fire (good), ring for burnt toast (false alarm), stay quiet during a fire (missed fire), or stay quiet when all is fine (good). A "percent correct" alone can't tell false alarms from missed fires, and those two mistakes don't cost the same.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 420 250" role="img" aria-label="Confusion matrix: rows are the actual class, columns the predicted class. Top left TP, top right FN (type II error), bottom left FP (type I error), bottom right TN.">
+        <text x="205" y="30" text-anchor="middle" class="svg-label">predicted positive</text>
+        <text x="335" y="30" text-anchor="middle" class="svg-label">predicted negative</text>
+        <text x="70" y="95" text-anchor="middle" class="svg-label">actual positive</text>
+        <text x="70" y="190" text-anchor="middle" class="svg-label">actual negative</text>
+        <rect x="140" y="45" width="130" height="95" rx="10" fill="#1f9d63" fill-opacity="0.18" stroke="#1f9d63" stroke-width="2"/>
+        <rect x="275" y="45" width="130" height="95" rx="10" fill="#e8792b" fill-opacity="0.18" stroke="#e8792b" stroke-width="2"/>
+        <rect x="140" y="145" width="130" height="95" rx="10" fill="#d64545" fill-opacity="0.18" stroke="#d64545" stroke-width="2"/>
+        <rect x="275" y="145" width="130" height="95" rx="10" fill="#1f9d63" fill-opacity="0.18" stroke="#1f9d63" stroke-width="2"/>
+        <text x="205" y="90" text-anchor="middle" class="svg-strong">TP</text>
+        <text x="205" y="114" text-anchor="middle" class="svg-label">true positive</text>
+        <text x="340" y="90" text-anchor="middle" class="svg-strong">FN</text>
+        <text x="340" y="114" text-anchor="middle" class="svg-label">missed · type II</text>
+        <text x="205" y="190" text-anchor="middle" class="svg-strong">FP</text>
+        <text x="205" y="214" text-anchor="middle" class="svg-label">false alarm · type I</text>
+        <text x="340" y="190" text-anchor="middle" class="svg-strong">TN</text>
+        <text x="340" y="214" text-anchor="middle" class="svg-label">true negative</text>
+      </svg>
+      <figcaption>Rows = what is really true, columns = what the model said. Green = right, red = false alarm, orange = missed.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>TP, FP, FN, TN</dt><dd>The second letter is what the model <em>said</em> (Positive/Negative); the first says if it was <em>right</em> (True/False).</dd></div>
+      <div><dt>Type I / type II error</dt><dd>Type I = false positive (false alarm); type II = false negative (a miss).</dd></div>
+      <div><dt>Precision</dt><dd>Of everything the model called positive, the share that really is positive.</dd></div>
+      <div><dt>Recall (sensitivity, TPR)</dt><dd>Of everything that really is positive, the share the model found.</dd></div>
+      <div><dt>Threshold</dt><dd>The cut-off on the model's score (often 0.5) above which it answers "positive".</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Predict:</strong> the model gives each case a score (a probability). If the score is at or above the threshold, it says "positive".</li>
+      <li><strong>Count:</strong> compare each prediction with the truth and fill the confusion matrix (TP, FN, FP, TN).</li>
+      <li><strong>Compute the metrics:</strong>
+        accuracy \( = \frac{TP+TN}{\text{total}} \);
+        precision \( = \frac{TP}{TP+FP} \) (bottom: predicted positives);
+        recall \( = \frac{TP}{TP+FN} \) (bottom: actual positives);
+        specificity \( = \frac{TN}{TN+FP} \);
+        FPR \( = \frac{FP}{FP+TN} = 1 - \text{specificity} \);
+        F1 \( = \frac{2 \times P \times R}{P + R} \), a balance of precision and recall.</li>
+      <li><strong>Pick the metric that matches the cost of mistakes</strong> (see the decision below).</li>
+      <li><strong>Move the threshold:</strong> a lower threshold says "positive" more often, so recall goes up and precision usually goes down.</li>
+      <li><strong>ROC curve:</strong> plot TPR (y) against FPR (x) for every threshold. The <strong>AUC</strong> (area under the curve) sums it up: 1 = perfect, 0.5 = random guessing.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-gauge-high"></i><span class="tag">Score</span>0 to 1</div>
+        <div class="arrow">≥ threshold?</div>
+        <div class="node c-purple"><i class="fa-solid fa-check"></i><span class="tag">Prediction</span>yes / no</div>
+        <div class="arrow">vs truth</div>
+        <div class="node c-gray"><i class="fa-solid fa-table-cells"></i><span class="tag">Matrix</span>TP FN FP TN</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-calculator"></i><span class="tag">Metrics</span>precision, recall…</div>
+      </div>
+      <figcaption>From scores to metrics. Change the threshold and every count changes.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">Which mistake costs more?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-red">false alarm (FP)</span><div class="node c-red"><i class="fa-solid fa-envelope"></i><span class="tag">Favour precision</span>spam filter<small>don't bin a real email</small></div></div>
+        <div class="branch"><span class="chip c-orange">miss (FN)</span><div class="node c-orange"><i class="fa-solid fa-fire"></i><span class="tag">Favour recall</span>smoke alarm<small>never miss a fire</small></div></div>
+      </div>
+      <figcaption>Precision punishes false alarms; recall punishes misses.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ The accuracy trap</strong>
+      <p>On imbalanced data, accuracy lies. A game has 200 players and 4 cheaters. A model that always says "not a cheater" scores 196/200 = 98% accuracy, yet its recall is 0: it catches nobody. Check precision, recall or F1 instead.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A fruit-sorting camera gives each apple a "bruised" score. Positive = bruised (B), negative = healthy (H). Threshold = 0.5.</p>
+    <h3>Step 1: label each prediction</h3>
+    <div class="math">$$\begin{array}{l|cccccccccc} \text{Apple} & 1&2&3&4&5&6&7&8&9&10\\ \hline \text{Score} & 0.95&0.80&0.70&0.65&0.55&0.40&0.30&0.20&0.15&0.05\\ \text{Actual} & B&B&H&B&H&B&H&H&H&H\\ \text{Predicted} & B&B&B&B&B&H&H&H&H&H\\ \text{Cell} & TP&TP&FP&TP&FP&FN&TN&TN&TN&TN \end{array}$$</div>
+    <h3>Step 2: fill the matrix (rows = actual, columns = predicted)</h3>
+    <div class="math">$$\begin{array}{l|cc} & \text{pred. B} & \text{pred. H}\\ \hline \text{actual B} & TP = 3 & FN = 1\\ \text{actual H} & FP = 2 & TN = 4 \end{array}$$</div>
+    <p>Check: 3 + 1 + 2 + 4 = 10 apples.</p>
+    <h3>Step 3: compute the metrics</h3>
+    <div class="math">$$\text{Accuracy} = \frac{3+4}{10} = 0.70 \qquad \text{Precision} = \frac{3}{3+2} = 0.60 \qquad \text{Recall} = \frac{3}{3+1} = 0.75$$</div>
+    <div class="math">$$\text{Specificity} = \frac{4}{4+2} = 0.67 \qquad \text{FPR} = \frac{2}{6} = 0.33 \qquad F1 = \frac{2 \times 0.60 \times 0.75}{0.60 + 0.75} = \frac{0.90}{1.35} = 0.67$$</div>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-gray"><div class="value">0.70</div><div class="label">accuracy</div></div>
+        <div class="stat c-red"><div class="value">0.60</div><div class="label">precision</div></div>
+        <div class="stat c-orange"><div class="value">0.75</div><div class="label">recall</div></div>
+        <div class="stat c-green"><div class="value">0.67</div><div class="label">F1</div></div>
+      </div>
+      <figcaption>Results at threshold 0.5.</figcaption>
+    </figure>
+    <h3>Step 4: move the threshold, draw the ROC curve</h3>
+    <p>At <strong>0.35</strong>, apple 6 becomes a TP: recall = 4/4 = 1.00, precision = 4/6 = 0.67, FPR still 0.33. At <strong>0.75</strong>, only apples 1 and 2 are flagged: precision = 2/2 = 1.00, recall = 2/4 = 0.50, FPR = 0. Each threshold gives one point (FPR, TPR).</p>
+    <figure class="illus">
+      <svg viewBox="0 0 330 310" role="img" aria-label="ROC curve of the apple example: a staircase from (0,0) up to (0,0.5), across to (0.17,0.5), up to (0.17,0.75), across to (0.33,0.75), up to (0.33,1), then across to (1,1), well above the diagonal of random guessing. Area under it 0.875.">
+        <polygon points="50,260 50,140 90,140 90,80 130,80 130,20 290,20 290,260" class="svg-hl"/>
+        <line x1="50" y1="260" x2="290" y2="260" class="svg-line"/>
+        <line x1="50" y1="260" x2="50" y2="20" class="svg-line"/>
+        <line x1="50" y1="260" x2="290" y2="20" class="svg-line" stroke-dasharray="6 5"/>
+        <polyline points="50,260 50,140 90,140 90,80 130,80 130,20 290,20" class="svg-arrow"/>
+        <circle cx="50" cy="140" r="5" fill="#5b7fe0"/>
+        <circle cx="130" cy="80" r="5" fill="#5b7fe0"/>
+        <circle cx="130" cy="20" r="5" fill="#5b7fe0"/>
+        <text x="58" y="160" class="svg-label">t = 0.75</text>
+        <text x="138" y="98" class="svg-label">t = 0.5</text>
+        <text x="138" y="40" class="svg-label">t = 0.35</text>
+        <text x="200" y="200" class="svg-label">random (AUC 0.5)</text>
+        <text x="180" y="130" class="svg-strong">AUC = 0.875</text>
+        <text x="50" y="280" text-anchor="middle" class="svg-label">0</text>
+        <text x="290" y="280" text-anchor="middle" class="svg-label">1</text>
+        <text x="40" y="264" text-anchor="end" class="svg-label">0</text>
+        <text x="40" y="26" text-anchor="end" class="svg-label">1</text>
+        <text x="170" y="302" text-anchor="middle" class="svg-text">FPR (false alarms)</text>
+        <text x="16" y="140" text-anchor="middle" class="svg-text" transform="rotate(-90 16 140)">TPR (recall)</text>
+      </svg>
+      <figcaption>The curve hugs the top-left corner: good. The shaded area, \( \frac{1}{6}(0.5) + \frac{1}{6}(0.75) + \frac{4}{6}(1) = 0.875 \), is the AUC.</figcaption>
+    </figure>
+    <h3>The same in scikit-learn</h3>
+<pre><code>from sklearn.metrics import confusion_matrix, classification_report, roc_auc_score
+
+y_true  = [1, 1, 0, 1, 0, 1, 0, 0, 0, 0]          <span class="comment"># 1 = bruised</span>
+y_score = [0.95, 0.80, 0.70, 0.65, 0.55, 0.40, 0.30, 0.20, 0.15, 0.05]
+<span class="comment"># with a real model: y_score = model.predict_proba(X_test)[:, 1]</span>
+y_pred  = [1 if s &gt;= 0.5 else 0 for s in y_score]
+
+print(confusion_matrix(y_true, y_pred))
+<span class="comment"># [[4 2]   row 0 = actual 0: TN FP</span>
+<span class="comment">#  [1 3]]  row 1 = actual 1: FN TP</span>
+print(classification_report(y_true, y_pred))   <span class="comment"># precision, recall, f1 per class</span>
+print(roc_auc_score(y_true, y_score))          <span class="comment"># 0.875 (needs scores, not 0/1)</span></code></pre>
+    <aside class="callout warning">
+      <strong>⚠️ Watch the layout</strong>
+      <p>scikit-learn also puts actual in rows and predicted in columns, but sorts the classes 0 then 1, so <strong>TN is top-left</strong> and TP bottom-right. Many textbooks put the positive class first (TP top-left). Always check which layout you are reading.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>The matrix shows <em>which</em> mistakes the model makes, not just how many.</li>
+        <li>Precision, recall and F1 stay honest on imbalanced data.</li>
+        <li>ROC and AUC judge a model across all thresholds at once.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>No single number is "the best": the right metric depends on the cost of each mistake.</li>
+        <li>Raising precision usually lowers recall, and the other way round.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Precision-recall curve:</strong> plots precision against recall for every threshold; often clearer than ROC when positives are very rare.</div>
+      <div><strong>Regression metrics (MAE, MSE, RMSE):</strong> used instead when the model predicts a number, not a class.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">A model predicts "positive" for a case that is actually negative. This is called a false _____.</p>
+        <details><summary>Answer</summary><p><strong>Positive.</strong> The second word is what the model said (positive); "false" means it was wrong. It is a false alarm, also called a type I error.</p></details></li>
+      <li><p class="q">A spam filter (spam = positive) lets a real spam email into the inbox. Which cell of the confusion matrix is this?</p>
+        <ol class="options"><li>True positive</li><li>False positive</li><li>False negative</li><li>True negative</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The model said "negative" (not spam) and was wrong, so it is a false negative, a miss. B is tempting, but a false positive would be a real email sent to the spam folder.</p></details></li>
+      <li><p class="q">Is it true that a false negative is a type I error?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A false negative (a miss) is a type II error. Type I is the false positive (a false alarm).</p></details></li>
+      <li><p class="q">In plain words, what is the difference between precision and recall?</p>
+        <details><summary>Answer</summary><p>Precision looks at what the model called positive and asks how many were really positive: TP / (TP + FP). Recall looks at what really is positive and asks how many the model found: TP / (TP + FN). They differ only in the bottom of the fraction.</p></details></li>
+      <li><p class="q">Confusion matrix (rows = actual, columns = predicted): TP = 30, FN = 10, FP = 20, TN = 140. What is the accuracy?</p>
+        <div class="q-figure"><svg viewBox='0 0 320 190' role='img' aria-label='Confusion matrix with rows actual and columns predicted: TP 30, FN 10, FP 20, TN 140' xmlns='http://www.w3.org/2000/svg'><text x='170' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>predicted +</text><text x='260' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>predicted −</text><text x='62' y='76' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>actual +</text><text x='62' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>actual −</text><rect x='126' y='36' width='88' height='68' rx='8' fill='#1f9d63' fill-opacity='0.18' stroke='#1f9d63' stroke-width='2'/><rect x='216' y='36' width='88' height='68' rx='8' fill='#e8792b' fill-opacity='0.18' stroke='#e8792b' stroke-width='2'/><rect x='126' y='106' width='88' height='68' rx='8' fill='#d64545' fill-opacity='0.18' stroke='#d64545' stroke-width='2'/><rect x='216' y='106' width='88' height='68' rx='8' fill='#1f9d63' fill-opacity='0.18' stroke='#1f9d63' stroke-width='2'/><text x='170' y='76' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>TP = 30</text><text x='260' y='76' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>FN = 10</text><text x='170' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>FP = 20</text><text x='260' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>TN = 140</text></svg></div>
+        <ol class="options"><li>0.15</li><li>0.60</li><li>0.75</li><li>0.85</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Accuracy = (TP + TN) / total = (30 + 140) / 200 = 0.85. B (0.60) is the precision and C (0.75) is the recall, not the accuracy.</p></details></li>
+      <li><p class="q">Confusion matrix (rows = actual, columns = predicted): TP = 45, FN = 15, FP = 5, TN = 135. What is the precision?</p>
+        <details><summary>Answer</summary><p><strong>0.90.</strong> Precision = TP / (TP + FP) = 45 / (45 + 5) = 45 / 50 = 0.90. The bottom of the fraction is everything the model predicted positive.</p></details></li>
+      <li><p class="q">Confusion matrix (rows = actual, columns = predicted): TP = 24, FN = 8, FP = 6, TN = 62. The recall, to 2 decimals, is _____.</p>
+        <details><summary>Answer</summary><p><strong>0.75.</strong> Recall = TP / (TP + FN) = 24 / (24 + 8) = 24 / 32 = 0.75. The bottom is every case that is actually positive.</p></details></li>
+      <li><p class="q">Confusion matrix (rows = actual, columns = predicted): TP = 18, FN = 2, FP = 12, TN = 48. What is the specificity?</p>
+        <ol class="options"><li>0.80</li><li>0.90</li><li>0.60</li><li>0.20</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Specificity = TN / (TN + FP) = 48 / (48 + 12) = 48 / 60 = 0.80. B (0.90) is the recall, C (0.60) the precision, D (0.20) the false positive rate.</p></details></li>
+      <li><p class="q">A model has precision 0.80 and recall 0.50. What is its F1 score, to 2 decimals?</p>
+        <details><summary>Answer</summary><p><strong>0.62.</strong> F1 = 2 × 0.80 × 0.50 / (0.80 + 0.50) = 0.80 / 1.30 ≈ 0.62. It is not the simple average (0.65): F1 is pulled towards the lower of the two values.</p></details></li>
+      <li><p class="q">A model's specificity is 0.85. Its false positive rate is _____.</p>
+        <details><summary>Answer</summary><p><strong>0.15.</strong> FPR = FP / (FP + TN) = 1 − specificity = 1 − 0.85 = 0.15. Both look at the actual negatives: one counts the right answers, the other the false alarms.</p></details></li>
+      <li><p class="q">Is it true that a model with 98% accuracy is always a good model?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> If positives are rare, a model that always says "negative" can reach 98% accuracy while finding no positive at all. Check precision and recall too.</p></details></li>
+      <li><p class="q">Among 300 users, 6 are bots (positive). A model predicts "not a bot" for everyone. What are its accuracy and its recall?</p>
+        <details><summary>Answer</summary><p><strong>Accuracy 0.98, recall 0.</strong> Accuracy = 294 / 300 = 0.98, because all 294 humans are TN. Recall = TP / (TP + FN) = 0 / 6 = 0: it catches no bot. This is the accuracy trap on imbalanced data.</p></details></li>
+      <li><p class="q">A smoke detector must never miss a real fire. Which metric matters most?</p>
+        <ol class="options"><li>Precision</li><li>Recall</li><li>Specificity</li><li>Accuracy</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> A missed fire is a false negative, and recall = TP / (TP + FN) is the metric that punishes misses. A is tempting, but precision punishes false alarms, which are the cheaper mistake here.</p></details></li>
+      <li><p class="q">In general, when should you favour precision over recall?</p>
+        <details><summary>Answer</summary><p>When a false positive (false alarm) costs more than a miss. Example: a spam filter, where sending a real email to the spam folder is worse than letting one spam through.</p></details></li>
+      <li><p class="q">What usually happens if you lower the decision threshold from 0.5 to 0.3?</p>
+        <ol class="options"><li>Precision goes up and recall goes down</li><li>Both precision and recall go up</li><li>Recall goes up and precision usually goes down</li><li>Nothing changes, the model is the same</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> With a lower threshold, the model says "positive" more often: it finds more real positives (recall up) but also makes more false alarms (precision usually down). A describes raising the threshold.</p></details></li>
+      <li><p class="q">Is it true that an ROC curve plots the true positive rate against the false positive rate for many thresholds?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Each threshold gives one point: FPR on the x-axis, TPR (recall) on the y-axis. Joining the points gives the curve.</p></details></li>
+      <li><p class="q">A model has an AUC of 0.5. What does this mean?</p>
+        <ol class="options"><li>The model is perfect</li><li>The model has 50% accuracy at every threshold</li><li>The model is always wrong</li><li>The model separates the classes no better than random guessing</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> AUC 0.5 is the diagonal line of random guessing; AUC 1 is perfect. B is tempting, but AUC is an area under the TPR-FPR curve, not an accuracy.</p></details></li>
+      <li><p class="q">With rows = actual and columns = predicted, a model makes 10 more false positives while TP, FN and TN stay the same. Which metric does not change?</p>
+        <ol class="options"><li>Accuracy</li><li>Recall</li><li>Precision</li><li>Specificity</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Recall = TP / (TP + FN) uses only the actual-positive row, which did not change. Precision, specificity and accuracy all include FP, so they all drop.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Overfitting and cross-validation: how to get metrics you can trust</li>
+      <li>Logistic regression: where the scores and the 0.5 threshold come from</li>
+      <li>Metrics for more than two classes (macro and weighted averages in the report)</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="classification-metrics-confusion-matrix-roc.quiz.json">classification-metrics-confusion-matrix-roc.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

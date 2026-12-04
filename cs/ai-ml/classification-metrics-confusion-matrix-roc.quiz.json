@@ -1,0 +1,194 @@
+{
+  "lesson": "cs/ai-ml/classification-metrics-confusion-matrix-roc",
+  "title": "Classification metrics: confusion matrix, precision, recall and ROC",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "A model predicts \"positive\" for a case that is actually negative. This is called a false _____.",
+      "answer": "positive",
+      "accept": [
+        "Positive",
+        "positive (FP)"
+      ],
+      "explanation": "The second word is what the model said (positive); \"false\" means it was wrong. It is a false alarm, also called a type I error."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "A spam filter (spam = positive) lets a real spam email into the inbox. Which cell of the confusion matrix is this?",
+      "options": [
+        "True positive",
+        "False positive",
+        "False negative",
+        "True negative"
+      ],
+      "answer": 2,
+      "explanation": "The model said \"negative\" (not spam) and was wrong, so it is a false negative, a miss. B is tempting, but a false positive would be a real email sent to the spam folder."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that a false negative is a type I error?",
+      "answer": false,
+      "explanation": "A false negative (a miss) is a type II error. Type I is the false positive (a false alarm)."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "In plain words, what is the difference between precision and recall?",
+      "answer": "Precision: of everything the model called positive, the share that really is positive, TP / (TP + FP). Recall: of everything that really is positive, the share the model found, TP / (TP + FN).",
+      "explanation": "Precision looks at what the model called positive and asks how many were really positive: TP / (TP + FP). Recall looks at what really is positive and asks how many the model found: TP / (TP + FN). They differ only in the bottom of the fraction."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Confusion matrix (rows = actual, columns = predicted): TP = 30, FN = 10, FP = 20, TN = 140. What is the accuracy?",
+      "figure": "<svg viewBox='0 0 320 190' role='img' aria-label='Confusion matrix with rows actual and columns predicted: TP 30, FN 10, FP 20, TN 140' xmlns='http://www.w3.org/2000/svg'><text x='170' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>predicted +</text><text x='260' y='24' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>predicted −</text><text x='62' y='76' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>actual +</text><text x='62' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>actual −</text><rect x='126' y='36' width='88' height='68' rx='8' fill='#1f9d63' fill-opacity='0.18' stroke='#1f9d63' stroke-width='2'/><rect x='216' y='36' width='88' height='68' rx='8' fill='#e8792b' fill-opacity='0.18' stroke='#e8792b' stroke-width='2'/><rect x='126' y='106' width='88' height='68' rx='8' fill='#d64545' fill-opacity='0.18' stroke='#d64545' stroke-width='2'/><rect x='216' y='106' width='88' height='68' rx='8' fill='#1f9d63' fill-opacity='0.18' stroke='#1f9d63' stroke-width='2'/><text x='170' y='76' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>TP = 30</text><text x='260' y='76' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>FN = 10</text><text x='170' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>FP = 20</text><text x='260' y='146' text-anchor='middle' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>TN = 140</text></svg>",
+      "options": [
+        "0.15",
+        "0.60",
+        "0.75",
+        "0.85"
+      ],
+      "answer": 3,
+      "explanation": "Accuracy = (TP + TN) / total = (30 + 140) / 200 = 0.85. B (0.60) is the precision and C (0.75) is the recall, not the accuracy."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "Confusion matrix (rows = actual, columns = predicted): TP = 45, FN = 15, FP = 5, TN = 135. What is the precision?",
+      "answer": "0.90",
+      "explanation": "Precision = TP / (TP + FP) = 45 / (45 + 5) = 45 / 50 = 0.90. The bottom of the fraction is everything the model predicted positive."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "Confusion matrix (rows = actual, columns = predicted): TP = 24, FN = 8, FP = 6, TN = 62. The recall, to 2 decimals, is _____.",
+      "answer": "0.75",
+      "accept": [
+        ".75",
+        "0,75",
+        "75%",
+        "3/4"
+      ],
+      "explanation": "Recall = TP / (TP + FN) = 24 / (24 + 8) = 24 / 32 = 0.75. The bottom is every case that is actually positive."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "Confusion matrix (rows = actual, columns = predicted): TP = 18, FN = 2, FP = 12, TN = 48. What is the specificity?",
+      "options": [
+        "0.80",
+        "0.90",
+        "0.60",
+        "0.20"
+      ],
+      "answer": 0,
+      "explanation": "Specificity = TN / (TN + FP) = 48 / (48 + 12) = 48 / 60 = 0.80. B (0.90) is the recall, C (0.60) the precision, D (0.20) the false positive rate."
+    },
+    {
+      "id": "q9",
+      "type": "open",
+      "question": "A model has precision 0.80 and recall 0.50. What is its F1 score, to 2 decimals?",
+      "answer": "0.62",
+      "explanation": "F1 = 2 × 0.80 × 0.50 / (0.80 + 0.50) = 0.80 / 1.30 ≈ 0.62. It is not the simple average (0.65): F1 is pulled towards the lower of the two values."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "A model's specificity is 0.85. Its false positive rate is _____.",
+      "answer": "0.15",
+      "accept": [
+        ".15",
+        "0,15",
+        "15%"
+      ],
+      "explanation": "FPR = FP / (FP + TN) = 1 − specificity = 1 − 0.85 = 0.15. Both look at the actual negatives: one counts the right answers, the other the false alarms."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that a model with 98% accuracy is always a good model?",
+      "answer": false,
+      "explanation": "If positives are rare, a model that always says \"negative\" can reach 98% accuracy while finding no positive at all. Check precision and recall too."
+    },
+    {
+      "id": "q12",
+      "type": "open",
+      "question": "Among 300 users, 6 are bots (positive). A model predicts \"not a bot\" for everyone. What are its accuracy and its recall?",
+      "answer": "Accuracy 0.98, recall 0.",
+      "explanation": "Accuracy = 294 / 300 = 0.98, because all 294 humans are TN. Recall = TP / (TP + FN) = 0 / 6 = 0: it catches no bot. This is the accuracy trap on imbalanced data."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A smoke detector must never miss a real fire. Which metric matters most?",
+      "options": [
+        "Precision",
+        "Recall",
+        "Specificity",
+        "Accuracy"
+      ],
+      "answer": 1,
+      "explanation": "A missed fire is a false negative, and recall = TP / (TP + FN) is the metric that punishes misses. A is tempting, but precision punishes false alarms, which are the cheaper mistake here."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "In general, when should you favour precision over recall?",
+      "answer": "When a false positive (false alarm) costs more than a miss (false negative).",
+      "explanation": "When a false positive (false alarm) costs more than a miss. Example: a spam filter, where sending a real email to the spam folder is worse than letting one spam through."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "What usually happens if you lower the decision threshold from 0.5 to 0.3?",
+      "options": [
+        "Precision goes up and recall goes down",
+        "Both precision and recall go up",
+        "Recall goes up and precision usually goes down",
+        "Nothing changes, the model is the same"
+      ],
+      "answer": 2,
+      "explanation": "With a lower threshold, the model says \"positive\" more often: it finds more real positives (recall up) but also makes more false alarms (precision usually down). A describes raising the threshold."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that an ROC curve plots the true positive rate against the false positive rate for many thresholds?",
+      "answer": true,
+      "explanation": "Each threshold gives one point: FPR on the x-axis, TPR (recall) on the y-axis. Joining the points gives the curve."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "A model has an AUC of 0.5. What does this mean?",
+      "options": [
+        "The model is perfect",
+        "The model has 50% accuracy at every threshold",
+        "The model is always wrong",
+        "The model separates the classes no better than random guessing"
+      ],
+      "answer": 3,
+      "explanation": "AUC 0.5 is the diagonal line of random guessing; AUC 1 is perfect. B is tempting, but AUC is an area under the TPR-FPR curve, not an accuracy."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "With rows = actual and columns = predicted, a model makes 10 more false positives while TP, FN and TN stay the same. Which metric does not change?",
+      "options": [
+        "Accuracy",
+        "Recall",
+        "Precision",
+        "Specificity"
+      ],
+      "answer": 1,
+      "explanation": "Recall = TP / (TP + FN) uses only the actual-positive row, which did not change. Precision, specificity and accuracy all include FP, so they all drop."
+    }
+  ]
+}
