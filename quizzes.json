@@ -20,6 +20,16 @@
       "page": "chemistry/atomic-structure/atoms-and-elements.html"
     },
     {
+      "id": "cs/ai-ml/feature-scaling-and-data-leakage",
+      "title": "Feature scaling and data leakage",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-12-04",
+      "questions": 16,
+      "quiz": "cs/ai-ml/feature-scaling-and-data-leakage.quiz.json",
+      "page": "cs/ai-ml/feature-scaling-and-data-leakage.html"
+    },
+    {
       "id": "cs/ai-ml/gradient-descent-and-logistic-regression",
       "title": "Gradient descent and logistic regression",
       "subject": "cs",

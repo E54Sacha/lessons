@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feature scaling and data leakage · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="feature-scaling-and-data-leakage.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">📏</span>Feature scaling and data leakage</h1>
+    <p class="lede">Put every feature on the same scale so no column shouts louder than the others, and learn that scale from the training data only.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Features often live on very different scales: hours played (2 to 8) and coins collected (900 to 1500). Distance-based models like KNN and K-Means add up the differences between features. A difference of 100 coins then swamps a difference of 3 hours, just because the numbers are bigger. <strong>Feature scaling</strong> rewrites every column on a common scale so each one counts fairly.</p>
+    <p>There is one trap. The scaler learns numbers (a mean, a standard deviation) from data. If it learns them from the test set too, the test is no longer a surprise. That is <strong>data leakage</strong>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>Comparing a height in millimetres with a weight in tonnes: the millimetres always "win". Scaling converts both into the same unit: "how far from usual is this value?"</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">raw data</span><p>Hours differ by 3, coins by 100.<br>Distance² = 9 + 10 000.<br>Hours give <strong>0.1 %</strong> of it.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">standardized</span><p>Hours differ by 1.5, coins by 0.5.<br>Distance² = 2.25 + 0.25.<br>Hours give <strong>90 %</strong> of it.</p></div>
+      </div>
+      <figcaption>Same two players, before and after scaling: unscaled, the hours feature is almost ignored.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Standardization (z-score)</dt><dd>\( z = (x - \mu)/\sigma \): how many standard deviations a value is from the mean. Result: mean 0, standard deviation 1, no fixed range.</dd></div>
+      <div><dt>Min-max scaling</dt><dd>\( x' = (x - x_{min})/(x_{max} - x_{min}) \): squeezes training values into [0, 1].</dd></div>
+      <div><dt>fit / transform</dt><dd><code>fit</code> learns the scaling numbers from data; <code>transform</code> applies the formula with them; <code>fit_transform</code> does both at once.</dd></div>
+      <div><dt>Data leakage</dt><dd>Information from the test set sneaks into training, so the test score looks better than it really is.</dd></div>
+      <div><dt>inverse_transform</dt><dd>Undoes the scaling: \( x = z\sigma + \mu \), back to the original units.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Split first</strong> into train and test sets.</li>
+      <li><strong>Fit on train only:</strong> compute \( \mu \) and \( \sigma \) of each feature (or min and max) from the training rows.</li>
+      <li><strong>Transform train</strong> with those numbers (<code>fit_transform</code>).</li>
+      <li><strong>Transform test</strong> with the <em>same</em> training numbers (<code>transform</code>, never <code>fit</code> again).</li>
+      <li>Train and evaluate the model on the scaled data. Use <code>inverse_transform</code> to read results (like K-Means centroids) in real units.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-table-cells"></i><span class="tag">Train set</span>fit<small>learn μ, σ</small></div>
+        <div class="arrow c-blue">μ, σ</div>
+        <div class="node c-purple"><i class="fa-solid fa-gears"></i><span class="tag">Scaler</span>stores μ, σ</div>
+        <div class="arrow c-purple">transform</div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">Train + test</span>both scaled the same way</div>
+      </div>
+      <figcaption>The scaler learns from the training set only, then applies the same recipe to both sets.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">leakage</span><p><code>fit</code> on all the data (or on the test set). The test values shape μ and σ: the score is too optimistic.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">correct</span><p><code>fit</code> on train only, then <code>transform</code> the test set. The test stays truly unseen.</p></div>
+      </div>
+      <figcaption>The test set plays the role of future data: the model must not peek at it, not even through the scaler.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>StandardScaler uses the <strong>population</strong> standard deviation (divide by \( n \)). pandas <code>.std()</code> divides by \( n-1 \) by default and gives a slightly bigger number.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Five video-game players form the training set: hours played per week and coins collected. A new test player T has 7 hours and 1000 coins.</p>
+    <h3>Step 1: means (training rows only)</h3>
+    <p>Hours: 2, 4, 5, 6, 8. Coins: 1100, 900, 1300, 1500, 1200 (players A to E).</p>
+    <div class="math">$$\mu_h = \frac{2+4+5+6+8}{5} = 5 \qquad \mu_c = \frac{6000}{5} = 1200$$</div>
+    <h3>Step 2: population standard deviations</h3>
+    <div class="math">$$\sigma_h = \sqrt{\frac{(-3)^2+(-1)^2+0^2+1^2+3^2}{5}} = \sqrt{\frac{20}{5}} = 2$$</div>
+    <div class="math">$$\sigma_c = \sqrt{\frac{100^2+300^2+100^2+300^2+0^2}{5}} = \sqrt{40\,000} = 200$$</div>
+    <h3>Step 3: standardize</h3>
+    <p>Player B (4 h, 900 coins): \( z_h = (4-5)/2 = -0.5 \), \( z_c = (900-1200)/200 = -1.5 \). Player E (8 h, 1200 coins): \( (1.5,\ 0) \). Test player T, <strong>with the training μ and σ</strong>: \( z_h = (7-5)/2 = 1 \), \( z_c = (1000-1200)/200 = -1 \).</p>
+    <h3>Step 4: who is T's nearest neighbour?</h3>
+    <div class="math">$$\text{raw: } d(T,B) = \sqrt{3^2 + 100^2} \approx 100.04 \qquad d(T,E) = \sqrt{1^2 + 200^2} \approx 200.00$$</div>
+    <div class="math">$$\text{scaled: } d(T,B) = \sqrt{1.5^2 + 0.5^2} \approx 1.58 \qquad d(T,E) = \sqrt{0.5^2 + 1^2} \approx 1.12$$</div>
+    <p>Raw data picks B; scaled data picks E, who really plays almost as much as T. Scaling changed the answer.</p>
+    <h3>Step 5: min-max and inverse</h3>
+    <p>Min-max for T's hours: \( (7-2)/(8-2) \approx 0.83 \). Inverse of \( z_h = 1 \): \( x = 1 \times 2 + 5 = 7 \) hours.</p>
+    <div class="stats">
+      <div class="stat c-blue"><div class="value">μ = 5, σ = 2</div><div class="label">hours (train)</div></div>
+      <div class="stat c-purple"><div class="value">μ = 1200, σ = 200</div><div class="label">coins (train)</div></div>
+      <div class="stat c-green"><div class="value">(1, −1)</div><div class="label">T after scaling</div></div>
+    </div>
+    <pre><code>import numpy as np
+from sklearn.preprocessing import StandardScaler, MinMaxScaler
+X_train = np.array([[2, 1100], [4, 900], [5, 1300], [6, 1500], [8, 1200]])
+X_test = np.array([[7, 1000]])
+
+scaler = StandardScaler()
+Z_train = scaler.fit_transform(X_train)  <span class="comment"># learn mu, sigma on train, then scale it</span>
+Z_test = scaler.transform(X_test)        <span class="comment"># reuse the TRAIN mu and sigma</span>
+print(scaler.mean_, scaler.scale_)       <span class="comment"># [   5. 1200.] [  2. 200.]</span>
+print(Z_test)                            <span class="comment"># [[ 1. -1.]]</span>
+print(scaler.inverse_transform(Z_test))  <span class="comment"># [[   7. 1000.]]</span>
+
+mm = MinMaxScaler().fit(X_train)
+print(mm.transform(X_test))              <span class="comment"># [[0.83333333 0.16666667]]</span></code></pre>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>KNN and K-Means treat every feature fairly.</li>
+        <li>Gradient descent converges faster and more smoothly.</li>
+        <li>Fitting on train only gives an honest test score.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Scaled numbers are harder to read: use <code>inverse_transform</code>.</li>
+        <li>Min-max is very sensitive to outliers: one extreme value squashes all the others.</li>
+        <li>Not needed for decision trees, which compare one feature to a threshold.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>RobustScaler:</strong> \( (x - \text{median})/(Q_3 - Q_1) \), less affected by outliers.</div>
+      <div><strong>Pipeline:</strong> scikit-learn's <code>make_pipeline(StandardScaler(), model)</code> refits the scaler on the training part only, even inside cross-validation, which prevents leakage automatically.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Rewriting features so they all lie on a comparable range is called feature _____.</p>
+        <details><summary>Answer</summary><p><strong>Scaling.</strong> Standardization and min-max are the two most common kinds of feature scaling.</p></details></li>
+      <li><p class="q">Which of these models is most affected by features being on different scales?</p>
+        <ol class="options"><li>A decision tree</li><li>K-nearest neighbours (KNN)</li><li>A random forest</li><li>Gaussian Naive Bayes</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> KNN compares points with distances, so features with big numbers dominate. A decision tree compares one feature at a time to a threshold, so scale does not matter to it.</p></details></li>
+      <li><p class="q">Why does a feature measured in thousands dominate a Euclidean distance over a feature measured in units?</p>
+        <details><summary>Answer</summary><p>The distance adds squared differences. A difference of 100 gives 10 000, a difference of 3 gives only 9, so the big-number feature decides almost the whole distance, whatever its real importance.</p></details></li>
+      <li><p class="q">Is it true that after standardization every value lies between 0 and 1?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Standardized values have mean 0 and standard deviation 1, and can be negative or above 1 (like −1.5). Min-max scaling is the one that gives [0, 1] on the training data.</p></details></li>
+      <li><p class="q">After standardization, each feature of the training set has a mean of _____.</p>
+        <details><summary>Answer</summary><p><strong>0.</strong> Subtracting the mean centres the values on 0; dividing by σ makes the standard deviation 1.</p></details></li>
+      <li><p class="q">A feature has training mean 50 and standard deviation 10. What is the standardized value of x = 65? Answer: _____</p>
+        <details><summary>Answer</summary><p><strong>1.5.</strong> \( z = (65 - 50)/10 = 15/10 = 1.5 \): the value is 1.5 standard deviations above the mean.</p></details></li>
+      <li><p class="q">A feature has training minimum 20 and maximum 70. What is the min-max scaled value of 45?</p>
+        <ol class="options"><li>0.64</li><li>0.36</li><li>0.5</li><li>25</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> \( (45 - 20)/(70 - 20) = 25/50 = 0.5 \). B divides by the maximum (70) instead of the range (50).</p></details></li>
+      <li><p class="q">Which standard deviation does StandardScaler compute for the values 1, 3, 5, 7 (rounded to 2 decimals)?</p>
+        <ol class="options"><li>2.58</li><li>5</li><li>1.12</li><li>2.24</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Mean 4, squared deviations 9 + 1 + 1 + 9 = 20, divided by n = 4 gives 5, and \( \sqrt{5} \approx 2.24 \). A (2.58) divides by n − 1 = 3, which StandardScaler does not do; B forgets the square root.</p></details></li>
+      <li><p class="q">Is it true that StandardScaler divides by n − 1 when it computes the standard deviation?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It uses the population standard deviation and divides by n. pandas <code>.std()</code> divides by n − 1 by default, so the two can give slightly different numbers.</p></details></li>
+      <li><p class="q">What does calling fit on a scaler do?</p>
+        <ol class="options"><li>It learns the scaling numbers, like the mean and standard deviation, from the data</li><li>It applies the scaling formula to the data</li><li>It trains the prediction model</li><li>It splits the data into train and test sets</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>fit</code> only learns and stores the parameters. B is what <code>transform</code> does; <code>fit_transform</code> does both.</p></details></li>
+      <li><p class="q">Why do we call only transform, and not fit, on the test set?</p>
+        <details><summary>Answer</summary><p>The test set must be scaled with the training mean and standard deviation, so both sets use the same recipe and the test stays unseen. Fitting on the test set would let its values influence the preprocessing.</p></details></li>
+      <li><p class="q">When information from the test set sneaks into the training process, it is called data _____.</p>
+        <details><summary>Answer</summary><p><strong>Leakage.</strong> Leakage makes the model look better on the test set than it will be on truly new data.</p></details></li>
+      <li><p class="q">Is it true that fitting a scaler on the whole dataset before splitting can make the test score too optimistic?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The test rows then help choose the mean and standard deviation, so the model indirectly "sees" the test set. That is data leakage.</p></details></li>
+      <li><p class="q">Training values are 2, 4, 6 and the test value is 12. If you wrongly fit the scaler on all four values, what mean does it learn?</p>
+        <details><summary>Answer</summary><p><strong>6.</strong> \( (2 + 4 + 6 + 12)/4 = 24/4 = 6 \), instead of the correct training mean \( (2 + 4 + 6)/3 = 4 \). The test value has leaked into the scaler.</p></details></li>
+      <li><p class="q">A scaler learned mean 30 and standard deviation 5. Which original value does inverse_transform return for z = −2?</p>
+        <details><summary>Answer</summary><p><strong>20.</strong> \( x = z\sigma + \mu = -2 \times 5 + 30 = 20 \). inverse_transform simply undoes \( z = (x - \mu)/\sigma \).</p></details></li>
+      <li><p class="q">Feature A has σ = 2 and feature B has σ = 200. Two points differ by 6 in A and 400 in B. What is their Euclidean distance after standardization?</p>
+        <details><summary>Answer</summary><p><strong>About 3.61.</strong> Scaled differences: 6/2 = 3 and 400/200 = 2 (the means cancel out). \( \sqrt{3^2 + 2^2} = \sqrt{13} \approx 3.61 \). Unscaled, the distance would be about 400.04, almost all from B.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>With only two different training points, standardization always gives −1 and +1: the mean sits in the middle and σ is half the gap.</li>
+      <li>Test values can fall outside [0, 1] after min-max scaling, because the min and max come from the training set.</li>
+      <li>Scale the features (X), not the class labels of a classifier.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>KNN classification, where scaling changes which neighbours are chosen</li>
+      <li>K-Means, and reading scaled centroids with inverse_transform</li>
+      <li>Cross-validation and pipelines, to avoid leakage inside each fold</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="feature-scaling-and-data-leakage.quiz.json">feature-scaling-and-data-leakage.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
