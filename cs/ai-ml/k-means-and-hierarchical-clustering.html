@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K-Means and hierarchical clustering · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="ai-ml">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-04">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="k-means-and-hierarchical-clustering.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › AI and machine learning</nav>
+    <h1><span class="icon">🧩</span>K-Means and hierarchical clustering</h1>
+    <p class="lede">How a computer sorts unlabelled data into groups of similar points, and how to check that the groups are good.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-04</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p><strong>Clustering</strong> means grouping data points so that points in the same group are similar and points in different groups are not. Nobody gives the right answers: there are no labels. That makes it <strong>unsupervised</strong> learning. <strong>K-Means</strong> makes exactly k groups, each with a centre. <strong>Hierarchical clustering</strong> builds a whole family tree of groups instead.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>You pour a bag of mixed sweets on a table and push them into piles by colour and size. Nobody told you the pile names. You just put look-alikes together.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-gray"><i class="fa-solid fa-table-cells"></i><span class="tag">Input</span>Points, no labels</div>
+        <div class="arrow">K-Means, k = 2</div>
+        <div class="node c-blue"><i class="fa-solid fa-layer-group"></i><span class="tag">Output</span>2 groups + 2 centres</div>
+      </div>
+      <figcaption>The algorithm only sees numbers. The groups it finds are its own invention.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-blue"><span class="chip c-blue">K-Means</span><p>Unsupervised. <strong>k = number of groups</strong> to create.</p></div>
+        <div class="arrow both"></div>
+        <div class="side c-purple"><span class="chip c-purple">KNN</span><p>Supervised (needs labels). <strong>k = number of neighbours</strong> that vote.</p></div>
+      </div>
+      <figcaption>Same letter, two different meanings. Do not mix them up.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Centroid</dt><dd>The centre of a group: the mean of all its points, coordinate by coordinate.</dd></div>
+      <div><dt>Convergence</dt><dd>The moment the groups stop changing, so the algorithm can stop.</dd></div>
+      <div><dt>Inertia (WCSS)</dt><dd>The sum of squared distances from each point to its own centroid. Smaller means tighter groups.</dd></div>
+      <div><dt>Silhouette</dt><dd>A score from −1 to 1 saying how well a point fits its group compared with the nearest other group.</dd></div>
+      <div><dt>Dendrogram</dt><dd>The tree drawing of hierarchical clustering. The height of each join is the distance at which two groups merged.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <h3>K-Means in 4 steps</h3>
+    <ol class="steps">
+      <li><strong>Initialise:</strong> choose k and place k starting centroids (often k random data points).</li>
+      <li><strong>Assign:</strong> each point joins its nearest centroid (usually Euclidean distance, \( d=\sqrt{(x_1-x_2)^2+(y_1-y_2)^2} \)). If there is a tie, use a fixed rule, for example "the cluster with the smaller number".</li>
+      <li><strong>Update:</strong> move each centroid to the mean of the points in its group.</li>
+      <li><strong>Repeat</strong> steps 2 and 3 until no point changes group (convergence) or a maximum number of rounds is reached.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-gray"><i class="fa-solid fa-location-dot"></i>1. Place k centroids</div>
+        <div class="arrow"></div>
+        <div class="node c-blue"><i class="fa-solid fa-arrows-to-dot"></i>2. Assign each point to nearest</div>
+        <div class="arrow"></div>
+        <div class="node c-blue"><i class="fa-solid fa-calculator"></i>3. Centroid = mean of its points</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Did any point change group?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-orange">yes</span><div class="node c-orange"><i class="fa-solid fa-rotate"></i>Go back to step 2</div></div>
+        <div class="branch"><span class="chip c-green">no</span><div class="node c-green"><i class="fa-solid fa-check"></i>Converged: stop</div></div>
+      </div>
+      <figcaption>The assign-update loop. A round never raises the inertia, and there are only finitely many groupings, so it always stops.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Local minimum</strong>
+      <p>K-Means finds a <em>good</em> answer, not always the <em>best</em> one. Bad starting centroids can trap it in a worse grouping (a local minimum). Fix: run it several times from different starts and keep the run with the smallest inertia. That is <code>n_init=10</code> in scikit-learn.</p>
+    </aside>
+
+    <h3>Choosing k</h3>
+    <p><strong>Elbow method:</strong> run K-Means for k = 1, 2, 3… and plot the inertia. It always goes down (with k = number of points it is 0), so never just pick the smallest. Pick the "elbow", where the drop suddenly becomes small.</p>
+    <p><strong>Silhouette:</strong> for one point, a = mean distance to the other points of its own group, b = mean distance to the points of the nearest other group.</p>
+    <div class="math">$$s=\frac{b-a}{\max(a,b)}\qquad\text{(when } a&lt;b,\ s=1-\tfrac{a}{b}\text{)}$$</div>
+    <p>Near 1: well placed. Near 0: on the border. Negative: probably in the wrong group. Average s over all points, and choose the k with the highest average.</p>
+
+    <h3>Hierarchical clustering</h3>
+    <p><strong>Agglomerative</strong> (bottom-up, the common one): every point starts alone, then the two closest groups merge, again and again, until one group is left. <strong>Divisive</strong> (top-down) does the opposite: start with one group and split it. You choose the number of groups afterwards, by cutting the dendrogram at a height. The distance between two groups needs a rule (the <em>linkage</em>): single = closest pair, complete = farthest pair, average, or Ward.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 330 260" role="img" aria-label="Dendrogram of the points 3, 4, 8, 10 and 17 with single linkage. 3 and 4 merge at height 1, 8 and 10 at 2, these two groups at 4, and 17 joins at 7. A dashed cut at height 5 crosses two branches.">
+        <line class="svg-line" x1="30" y1="20" x2="30" y2="220"/>
+        <text class="svg-label" x="22" y="199" text-anchor="end">1</text>
+        <text class="svg-label" x="22" y="174" text-anchor="end">2</text>
+        <text class="svg-label" x="22" y="124" text-anchor="end">4</text>
+        <text class="svg-label" x="22" y="49" text-anchor="end">7</text>
+        <path d="M50 220 V195 H100 V220" fill="none" stroke="#5b7fe0" stroke-width="3"/>
+        <path d="M160 220 V170 H210 V220" fill="none" stroke="#5b7fe0" stroke-width="3"/>
+        <path d="M75 195 V120 H185 V170" fill="none" stroke="#5b7fe0" stroke-width="3"/>
+        <path d="M130 120 V45 H280 V220" fill="none" stroke="#9b6be0" stroke-width="3"/>
+        <line x1="34" y1="95" x2="320" y2="95" stroke="#d94848" stroke-width="2" stroke-dasharray="7 5"/>
+        <text x="318" y="88" text-anchor="end" font-size="13" font-weight="700" fill="#d94848">cut at 5</text>
+        <text class="svg-text" x="50" y="242" text-anchor="middle">3</text>
+        <text class="svg-text" x="100" y="242" text-anchor="middle">4</text>
+        <text class="svg-text" x="160" y="242" text-anchor="middle">8</text>
+        <text class="svg-text" x="210" y="242" text-anchor="middle">10</text>
+        <text class="svg-text" x="280" y="242" text-anchor="middle">17</text>
+      </svg>
+      <figcaption>Points 3, 4, 8, 10, 17 with single linkage: merges at heights 1, 2, 4 (gap 4 to 8) and 7 (gap 10 to 17). The cut at height 5 crosses 2 branches, so 2 clusters: {3, 4, 8, 10} and {17}.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Six video-game players, described by (hours played per week, achievements unlocked): A(1, 2), B(2, 1), C(2, 3), D(6, 5), E(7, 7), F(8, 6). We want k = 2 groups. Start: c₁ = B(2, 1), c₂ = C(2, 3). Distance: Euclidean. Tie rule: a tie goes to cluster 1.</p>
+    <h3>Iteration 1: assign</h3>
+    <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;text-align:center">
+      <tr><th>Player</th><th>d to c₁ (2, 1)</th><th>d to c₂ (2, 3)</th><th>Group</th></tr>
+      <tr><td>A(1, 2)</td><td>√2 = 1.41</td><td>√2 = 1.41</td><td>1 (tie)</td></tr>
+      <tr><td>B(2, 1)</td><td>0</td><td>2</td><td>1</td></tr>
+      <tr><td>C(2, 3)</td><td>2</td><td>0</td><td>2</td></tr>
+      <tr><td>D(6, 5)</td><td>√32 = 5.66</td><td>√20 = 4.47</td><td>2</td></tr>
+      <tr><td>E(7, 7)</td><td>√61 = 7.81</td><td>√41 = 6.40</td><td>2</td></tr>
+      <tr><td>F(8, 6)</td><td>√61 = 7.81</td><td>√45 = 6.71</td><td>2</td></tr>
+    </table>
+    <h3>Iteration 1: update</h3>
+    <div class="math">$$c_1=\left(\tfrac{1+2}{2},\tfrac{2+1}{2}\right)=(1.5,\ 1.5)\qquad c_2=\left(\tfrac{2+6+7+8}{4},\tfrac{3+5+7+6}{4}\right)=(5.75,\ 5.25)$$</div>
+    <h3>Iteration 2: assign again</h3>
+    <table border="1" cellpadding="6" style="border-collapse:collapse;width:100%;text-align:center">
+      <tr><th>Player</th><th>d to c₁ (1.5, 1.5)</th><th>d to c₂ (5.75, 5.25)</th><th>Group</th></tr>
+      <tr><td>A</td><td>0.71</td><td>5.76</td><td>1</td></tr>
+      <tr><td>B</td><td>0.71</td><td>5.67</td><td>1</td></tr>
+      <tr><td><strong>C</strong></td><td><strong>1.58</strong></td><td>4.37</td><td><strong>1 (moved!)</strong></td></tr>
+      <tr><td>D</td><td>5.70</td><td>0.35</td><td>2</td></tr>
+      <tr><td>E</td><td>7.78</td><td>2.15</td><td>2</td></tr>
+      <tr><td>F</td><td>7.91</td><td>2.37</td><td>2</td></tr>
+    </table>
+    <p>Update: \( c_1=\left(\tfrac{1+2+2}{3},\tfrac{2+1+3}{3}\right)=(1.67,\ 2) \) and \( c_2=\left(\tfrac{6+7+8}{3},\tfrac{5+7+6}{3}\right)=(7,\ 6) \).</p>
+    <h3>Iteration 3: check</h3>
+    <p>With these centroids every player stays in the same group (for example C: 1.05 to c₁ against 5.83 to c₂). Nothing changes: <strong>converged</strong>.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 320 260" role="img" aria-label="Scatter plot of the six players. A, B and C sit bottom left around centroid (1.67, 2). D, E and F sit top right around centroid (7, 6).">
+        <line class="svg-line" x1="40" y1="230" x2="310" y2="230"/>
+        <line class="svg-line" x1="40" y1="230" x2="40" y2="20"/>
+        <text class="svg-label" x="310" y="250" text-anchor="end">hours per week</text>
+        <text class="svg-label" x="46" y="18">achievements</text>
+        <circle cx="70" cy="180" r="7" fill="#5b7fe0"/><text class="svg-label" x="58" y="172" text-anchor="end">A</text>
+        <circle cx="100" cy="205" r="7" fill="#5b7fe0"/><text class="svg-label" x="112" y="218">B</text>
+        <circle cx="100" cy="155" r="7" fill="#5b7fe0"/><text class="svg-label" x="112" y="152">C</text>
+        <circle cx="220" cy="105" r="7" fill="#9b6be0"/><text class="svg-label" x="208" y="100" text-anchor="end">D</text>
+        <circle cx="250" cy="55" r="7" fill="#9b6be0"/><text class="svg-label" x="250" y="40" text-anchor="middle">E</text>
+        <circle cx="280" cy="80" r="7" fill="#9b6be0"/><text class="svg-label" x="292" y="84">F</text>
+        <path d="M84 174 l12 12 M96 174 l-12 12" stroke="#5b7fe0" stroke-width="3"/>
+        <path d="M244 74 l12 12 M256 74 l-12 12" stroke="#9b6be0" stroke-width="3"/>
+        <circle cx="88" cy="180" r="42" fill="none" stroke="#5b7fe0" stroke-dasharray="5 4"/>
+        <circle cx="250" cy="80" r="44" fill="none" stroke="#9b6be0" stroke-dasharray="5 4"/>
+      </svg>
+      <figcaption>Final result: two groups (blue, purple). The crosses are the centroids (1.67, 2) and (7, 6).</figcaption>
+    </figure>
+    <h3>Inertia and the elbow</h3>
+    <p>Inertia at k = 2: group 1 gives 0.44 + 1.11 + 1.11 = 2.67, group 2 gives 2 + 1 + 1 = 4, total <strong>6.67</strong>. For the same six players, k = 1 gives 73.33, k = 3 gives 3.67 and k = 4 gives 2.00. The big drop stops after k = 2: that is the elbow.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 320 250" role="img" aria-label="Elbow curve: inertia 73.33 at k = 1, 6.67 at k = 2, 3.67 at k = 3, 2.00 at k = 4. The curve bends sharply at k = 2.">
+        <line class="svg-line" x1="40" y1="220" x2="300" y2="220"/>
+        <line class="svg-line" x1="40" y1="220" x2="40" y2="20"/>
+        <polyline points="60,37 130,203 200,211 270,215" fill="none" stroke="#5b7fe0" stroke-width="3"/>
+        <circle cx="60" cy="37" r="5" fill="#5b7fe0"/><circle cx="130" cy="203" r="7" fill="#1f9d63"/><circle cx="200" cy="211" r="5" fill="#5b7fe0"/><circle cx="270" cy="215" r="5" fill="#5b7fe0"/>
+        <text class="svg-label" x="70" y="40">73.33</text>
+        <text class="svg-label" x="130" y="190" text-anchor="middle">6.67 ← elbow</text>
+        <text class="svg-label" x="60" y="240" text-anchor="middle">k=1</text><text class="svg-label" x="130" y="240" text-anchor="middle">k=2</text><text class="svg-label" x="200" y="240" text-anchor="middle">k=3</text><text class="svg-label" x="270" y="240" text-anchor="middle">k=4</text>
+        <text class="svg-label" x="46" y="16">inertia</text>
+      </svg>
+      <figcaption>Inertia always falls as k grows. The best k is where the fall suddenly slows down.</figcaption>
+    </figure>
+    <h3>Silhouette of player C</h3>
+    <div class="math">$$a=\frac{d(C,A)+d(C,B)}{2}=\frac{\sqrt2+2}{2}=1.71\qquad b=\frac{\sqrt{20}+\sqrt{41}+\sqrt{45}}{3}=\frac{4.47+6.40+6.71}{3}=5.86$$</div>
+    <div class="math">$$s=\frac{5.86-1.71}{5.86}=1-\frac{1.71}{5.86}=0.71$$</div>
+    <div class="stats">
+      <div class="stat c-blue"><div class="value">3</div><div class="label">iterations to converge</div></div>
+      <div class="stat c-purple"><div class="value">6.67</div><div class="label">inertia, k = 2</div></div>
+      <div class="stat c-green"><div class="value">0.71</div><div class="label">silhouette of C: well placed</div></div>
+    </div>
+    <h3>The same in scikit-learn</h3>
+<pre><code>import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.metrics import silhouette_score, silhouette_samples
+
+X = np.array([[1, 2], [2, 1], [2, 3], [6, 5], [7, 7], [8, 6]])
+km = KMeans(n_clusters=2, init=X[[1, 2]], n_init=1)  <span class="comment"># start at B and C</span>
+km.fit(X)                     <span class="comment"># no y: unsupervised</span>
+print(km.cluster_centers_)    <span class="comment"># [[1.67 2.] [7. 6.]]</span>
+print(km.labels_)             <span class="comment"># [0 0 0 1 1 1]  (groups start at 0)</span>
+print(km.inertia_)            <span class="comment"># 6.67</span>
+print(silhouette_samples(X, km.labels_)[2])  <span class="comment"># 0.71, player C</span>
+print(silhouette_score(X, km.labels_))       <span class="comment"># mean over all players</span>
+<span class="comment"># Usually: KMeans(n_clusters=2, n_init=10, random_state=0)</span></code></pre>
+    <aside class="callout tip">
+      <strong>✅ Scale first</strong>
+      <p>K-Means uses distances, so a feature with big numbers (like income in euros) would drown a small one (like age). On real data, standardise the features before clustering (see the lesson on feature scaling).</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>K-Means is simple and fast, even on big datasets.</li>
+        <li>No labels needed: it finds structure (customer types, player styles) by itself.</li>
+        <li>Hierarchical clustering does not need k in advance and shows every level of grouping.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>K-Means needs k in advance and can stop in a local minimum.</li>
+        <li>Sensitive to outliers (one extreme point pulls a mean) and to unscaled features.</li>
+        <li>Expects round, compact groups. Fails on long or overlapping shapes.</li>
+        <li>Hierarchical clustering is slow on large datasets (it compares all pairs).</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>K-Medoids:</strong> the centre must be a real data point, so outliers pull it less.</div>
+      <div><strong>DBSCAN:</strong> groups points by density and handles odd shapes and noise, with no k to choose.</div>
+      <div><strong>Gaussian mixtures:</strong> each point gets a probability of belonging to each group instead of a single group.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">K-Means is called _____ learning because the data it groups has no labels.</p>
+        <details><summary>Answer</summary><p><strong>Unsupervised.</strong> Nobody gives K-Means the right answers. It only looks at how close the points are to each other.</p></details></li>
+      <li><p class="q">In K-Means, what is a centroid?</p>
+        <ol class="options"><li>A data point chosen at random that never moves</li><li>The mean of all the points in a cluster</li><li>The point of the cluster farthest from the others</li><li>The most common label in the cluster</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The centroid is the average point of its cluster, coordinate by coordinate. A is tempting because centroids often start at random data points, but they move to the mean at every update.</p></details></li>
+      <li><p class="q">Is it true that the k in K-Means and the k in KNN mean the same thing?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> In K-Means, k is the number of clusters to create (no labels). In KNN, k is the number of labelled neighbours that vote on a new point's class.</p></details></li>
+      <li><p class="q">Which list gives the K-Means algorithm in the right order?</p>
+        <ol class="options"><li>Update the centroids, choose k, then assign the points</li><li>Give each point a label, then train a classifier on the labels</li><li>Place k centroids, assign each point to the nearest, move each centroid to its cluster's mean, repeat</li><li>Choose k, sort the points by distance from the origin, cut them into k equal groups</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Initialise, assign, update, repeat until nothing changes. A has the right ingredients in the wrong order: you cannot update centroids before points are assigned.</p></details></li>
+      <li><p class="q">Centroids are c1 = (1, 1) and c2 = (5, 4). Using Euclidean distance, which centroid does the point (3, 3) join? Give both distances.</p>
+        <details><summary>Answer</summary><p>To c1: \( \sqrt{2^2+2^2}=\sqrt8=2.83 \). To c2: \( \sqrt{2^2+1^2}=\sqrt5=2.24 \). The point joins <strong>c2</strong>, the nearer centroid.</p></details></li>
+      <li><p class="q">After assignment, a cluster contains the points (2, 4), (4, 6) and (6, 2). Where does its centroid move?</p>
+        <ol class="options"><li>(4, 4)</li><li>(6, 6)</li><li>(3, 4)</li><li>(4, 6)</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Take the mean of each coordinate: x = (2 + 4 + 6) / 3 = 4 and y = (4 + 6 + 2) / 3 = 4. B divides the sums by 2 instead of by the number of points (3).</p></details></li>
+      <li><p class="q">Is it true that K-Means has converged when the centroids and the point assignments stop changing?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> If no point changes cluster, the means stay the same, so another round would change nothing. Inertia does not need to reach 0, and clusters do not need equal sizes.</p></details></li>
+      <li><p class="q">Why can two runs of K-Means on the same data give different clusters, and how does n_init help?</p>
+        <details><summary>Answer</summary><p>The result depends on the random starting centroids, and a bad start can get stuck in a local minimum. n_init runs K-Means several times from different starts and keeps the run with the smallest inertia.</p></details></li>
+      <li><p class="q">A cluster has centroid (3, 2) and points (2, 2), (3, 4) and (4, 0). Its inertia (sum of squared distances to the centroid) is _____.</p>
+        <details><summary>Answer</summary><p><strong>10.</strong> Squared distances: (1² + 0²) = 1, (0² + 2²) = 4, (1² + 2²) = 5. Total 1 + 4 + 5 = 10. Inertia uses squared distances, so no square roots.</p></details></li>
+      <li><p class="q">Is it true that the best number of clusters is the k with the smallest inertia?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Inertia always falls as k grows, and with one cluster per point it is 0. That is useless. The elbow method picks the k where the fall suddenly slows down.</p></details></li>
+      <li><p class="q">K-Means inertia for k = 1 to 6 is 200, 90, 40, 34, 30, 27. Using the elbow method, which k should you choose?</p>
+        <div class="q-figure"><svg viewBox="0 0 320 230" role="img" aria-label="Line chart of inertia against k: 200 at k=1, 90 at k=2, 40 at k=3, 34 at k=4, 30 at k=5, 27 at k=6." xmlns="http://www.w3.org/2000/svg"><line x1="35" y1="200" x2="300" y2="200" stroke="#8a94a3" stroke-width="2"/><line x1="35" y1="200" x2="35" y2="20" stroke="#8a94a3" stroke-width="2"/><polyline points="50,40 95,128 140,168 185,172.8 230,176 275,178.4" fill="none" stroke="#5b7fe0" stroke-width="3"/><circle cx="50" cy="40" r="4" fill="#5b7fe0"/><circle cx="95" cy="128" r="4" fill="#5b7fe0"/><circle cx="140" cy="168" r="4" fill="#5b7fe0"/><circle cx="185" cy="172.8" r="4" fill="#5b7fe0"/><circle cx="230" cy="176" r="4" fill="#5b7fe0"/><circle cx="275" cy="178.4" r="4" fill="#5b7fe0"/><text x="58" y="38" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">200</text><text x="103" y="124" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">90</text><text x="140" y="158" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">40</text><text x="50" y="218" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">1</text><text x="95" y="218" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">2</text><text x="140" y="218" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">3</text><text x="185" y="218" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">4</text><text x="230" y="218" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">5</text><text x="275" y="218" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="middle">6</text><text x="300" y="194" font-family="system-ui,sans-serif" font-size="12" fill="currentColor" text-anchor="end">k</text><text x="40" y="16" font-family="system-ui,sans-serif" font-size="12" fill="currentColor">inertia</text></svg></div>
+        <ol class="options"><li>1</li><li>2</li><li>6</li><li>3</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The drops are 110, 50, then only 6, 4 and 3. The curve bends at k = 3: more clusters after that barely help. C (6) has the smallest inertia, but inertia always falls as k grows.</p></details></li>
+      <li><p class="q">A point has a = 2 (mean distance to its own cluster) and b = 8 (mean distance to the nearest other cluster). Its silhouette s = (b − a) / max(a, b) is _____.</p>
+        <details><summary>Answer</summary><p><strong>0.75.</strong> s = (8 − 2) / 8 = 6 / 8 = 0.75, the same as 1 − a/b because a &lt; b. Close to 1, so the point is well placed.</p></details></li>
+      <li><p class="q">A point has a = 6 (own cluster) and b = 4 (nearest other cluster). What is its silhouette, and what does it mean?</p>
+        <ol class="options"><li>0.33: the point is well placed</li><li>−0.33: the point is probably in the wrong cluster</li><li>−0.50: the point is on the border between clusters</li><li>1.50: the point is very well placed</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> s = (4 − 6) / max(6, 4) = −2 / 6 = −0.33. Negative means the point is closer, on average, to another cluster. C uses 1 − a/b, which is only valid when a &lt; b.</p></details></li>
+      <li><p class="q">Is it true that a silhouette close to 0 means the point lies near the border between two clusters?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> s ≈ 0 means a ≈ b: the point is about as close to the other cluster as to its own, so it sits on the border.</p></details></li>
+      <li><p class="q">How does agglomerative hierarchical clustering build its groups?</p>
+        <ol class="options"><li>Every point starts alone, and the two closest clusters merge again and again</li><li>All points start in one cluster, which is split again and again</li><li>k centroids are placed, then moved to the mean of their points</li><li>Each point takes the majority label of its nearest neighbours</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Agglomerative means bottom-up merging until one cluster is left. B describes the divisive (top-down) method, the opposite direction.</p></details></li>
+      <li><p class="q">Points 1, 3, 9, 10 and 20 on a line are clustered with single linkage. Cutting the dendrogram at height 5 gives _____ clusters.</p>
+        <details><summary>Answer</summary><p><strong>3.</strong> Merges: 9 and 10 at height 1, 1 and 3 at 2, then {1, 3} with {9, 10} at 6 (gap 3 to 9), then 20 at 10. Only the first two merges are below 5, so the clusters are {1, 3}, {9, 10} and {20}.</p></details></li>
+      <li><p class="q">Why should features be scaled before running K-Means?</p>
+        <details><summary>Answer</summary><p>K-Means groups points by distance. A feature with large numbers (like income) would dominate the distance and a small-range feature (like age) would be ignored. Scaling gives every feature a fair weight.</p></details></li>
+      <li><p class="q">In scikit-learn, after fitting KMeans, the cluster number of each point is stored in the attribute _____.</p>
+        <details><summary>Answer</summary><p><strong>labels_.</strong> labels_ holds one cluster number per point (starting at 0), cluster_centers_ holds the centroids and inertia_ the inertia.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>In the example, player A was exactly as far from both starting centroids. Always state your tie rule on a paper exam.</li>
+      <li>Comparing squared distances gives the same assignments as comparing distances, and saves square roots.</li>
+      <li>Cluster numbers have no meaning: "cluster 0" is not better or first in any way.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>k-means++, the smarter way scikit-learn picks starting centroids</li>
+      <li>Single, complete, average and Ward linkage on the same data</li>
+      <li>Feature scaling and data leakage</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="k-means-and-hierarchical-clustering.quiz.json">k-means-and-hierarchical-clustering.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

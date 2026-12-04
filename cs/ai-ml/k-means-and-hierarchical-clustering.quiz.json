@@ -1,0 +1,197 @@
+{
+  "lesson": "cs/ai-ml/k-means-and-hierarchical-clustering",
+  "title": "K-Means and hierarchical clustering",
+  "subject": "cs",
+  "topic": "ai-ml",
+  "difficulty": "beginner",
+  "created": "2026-12-04",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "K-Means is called _____ learning because the data it groups has no labels.",
+      "answer": "unsupervised",
+      "accept": [
+        "Unsupervised",
+        "un-supervised"
+      ],
+      "explanation": "Nobody gives K-Means the right answers. It only looks at how close the points are to each other."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "In K-Means, what is a centroid?",
+      "options": [
+        "A data point chosen at random that never moves",
+        "The mean of all the points in a cluster",
+        "The point of the cluster farthest from the others",
+        "The most common label in the cluster"
+      ],
+      "answer": 1,
+      "explanation": "The centroid is the average point of its cluster, coordinate by coordinate. A is tempting because centroids often start at random data points, but they move to the mean at every update."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that the k in K-Means and the k in KNN mean the same thing?",
+      "answer": false,
+      "explanation": "In K-Means, k is the number of clusters to create (no labels). In KNN, k is the number of labelled neighbours that vote on a new point's class."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "Which list gives the K-Means algorithm in the right order?",
+      "options": [
+        "Update the centroids, choose k, then assign the points",
+        "Give each point a label, then train a classifier on the labels",
+        "Place k centroids, assign each point to the nearest, move each centroid to its cluster's mean, repeat",
+        "Choose k, sort the points by distance from the origin, cut them into k equal groups"
+      ],
+      "answer": 2,
+      "explanation": "Initialise, assign, update, repeat until nothing changes. A has the right ingredients in the wrong order: you cannot update centroids before points are assigned."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "Centroids are c1 = (1, 1) and c2 = (5, 4). Using Euclidean distance, which centroid does the point (3, 3) join? Give both distances.",
+      "answer": "c2: the distance to c1 is √8 = 2.83 and the distance to c2 is √5 = 2.24.",
+      "explanation": "To c1: √(2² + 2²) = √8 = 2.83. To c2: √(2² + 1²) = √5 = 2.24. The point joins c2, the nearer centroid."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "After assignment, a cluster contains the points (2, 4), (4, 6) and (6, 2). Where does its centroid move?",
+      "options": [
+        "(4, 4)",
+        "(6, 6)",
+        "(3, 4)",
+        "(4, 6)"
+      ],
+      "answer": 0,
+      "explanation": "Take the mean of each coordinate: x = (2 + 4 + 6) / 3 = 4 and y = (4 + 6 + 2) / 3 = 4. B divides the sums by 2 instead of by the number of points (3)."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that K-Means has converged when the centroids and the point assignments stop changing?",
+      "answer": true,
+      "explanation": "If no point changes cluster, the means stay the same, so another round would change nothing. Inertia does not need to reach 0, and clusters do not need equal sizes."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Why can two runs of K-Means on the same data give different clusters, and how does n_init help?",
+      "answer": "The result depends on the random starting centroids, and a bad start can get stuck in a local minimum. n_init runs K-Means several times from different starts and keeps the run with the smallest inertia.",
+      "explanation": "K-Means only improves its current grouping step by step, so where it starts decides where it ends. Several starts make a bad final grouping much less likely."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "A cluster has centroid (3, 2) and points (2, 2), (3, 4) and (4, 0). Its inertia (sum of squared distances to the centroid) is _____.",
+      "answer": "10",
+      "accept": [
+        "10.0",
+        "10.00",
+        "ten"
+      ],
+      "explanation": "Squared distances: (1² + 0²) = 1, (0² + 2²) = 4, (1² + 2²) = 5. Total 1 + 4 + 5 = 10. Inertia uses squared distances, so no square roots."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that the best number of clusters is the k with the smallest inertia?",
+      "answer": false,
+      "explanation": "Inertia always falls as k grows, and with one cluster per point it is 0. That is useless. The elbow method picks the k where the fall suddenly slows down."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "K-Means inertia for k = 1 to 6 is 200, 90, 40, 34, 30, 27. Using the elbow method, which k should you choose?",
+      "figure": "<svg viewBox=\"0 0 320 230\" role=\"img\" aria-label=\"Line chart of inertia against k: 200 at k=1, 90 at k=2, 40 at k=3, 34 at k=4, 30 at k=5, 27 at k=6.\" xmlns=\"http://www.w3.org/2000/svg\"><line x1=\"35\" y1=\"200\" x2=\"300\" y2=\"200\" stroke=\"#8a94a3\" stroke-width=\"2\"/><line x1=\"35\" y1=\"200\" x2=\"35\" y2=\"20\" stroke=\"#8a94a3\" stroke-width=\"2\"/><polyline points=\"50,40 95,128 140,168 185,172.8 230,176 275,178.4\" fill=\"none\" stroke=\"#5b7fe0\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"40\" r=\"4\" fill=\"#5b7fe0\"/><circle cx=\"95\" cy=\"128\" r=\"4\" fill=\"#5b7fe0\"/><circle cx=\"140\" cy=\"168\" r=\"4\" fill=\"#5b7fe0\"/><circle cx=\"185\" cy=\"172.8\" r=\"4\" fill=\"#5b7fe0\"/><circle cx=\"230\" cy=\"176\" r=\"4\" fill=\"#5b7fe0\"/><circle cx=\"275\" cy=\"178.4\" r=\"4\" fill=\"#5b7fe0\"/><text x=\"58\" y=\"38\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\">200</text><text x=\"103\" y=\"124\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\">90</text><text x=\"140\" y=\"158\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">40</text><text x=\"50\" y=\"218\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">1</text><text x=\"95\" y=\"218\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">2</text><text x=\"140\" y=\"218\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">3</text><text x=\"185\" y=\"218\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">4</text><text x=\"230\" y=\"218\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">5</text><text x=\"275\" y=\"218\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"middle\">6</text><text x=\"300\" y=\"194\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\" text-anchor=\"end\">k</text><text x=\"40\" y=\"16\" font-family=\"system-ui,sans-serif\" font-size=\"12\" fill=\"currentColor\">inertia</text></svg>",
+      "options": [
+        "1",
+        "2",
+        "6",
+        "3"
+      ],
+      "answer": 3,
+      "explanation": "The drops are 110, 50, then only 6, 4 and 3. The curve bends at k = 3: more clusters after that barely help. C (6) has the smallest inertia, but inertia always falls as k grows."
+    },
+    {
+      "id": "q12",
+      "type": "fill_blank",
+      "question": "A point has a = 2 (mean distance to its own cluster) and b = 8 (mean distance to the nearest other cluster). Its silhouette s = (b − a) / max(a, b) is _____.",
+      "answer": "0.75",
+      "accept": [
+        ".75",
+        "0.750",
+        "3/4",
+        "0,75"
+      ],
+      "explanation": "s = (8 − 2) / 8 = 6 / 8 = 0.75, the same as 1 − a/b because a < b. Close to 1, so the point is well placed."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A point has a = 6 (own cluster) and b = 4 (nearest other cluster). What is its silhouette, and what does it mean?",
+      "options": [
+        "0.33: the point is well placed",
+        "−0.33: the point is probably in the wrong cluster",
+        "−0.50: the point is on the border between clusters",
+        "1.50: the point is very well placed"
+      ],
+      "answer": 1,
+      "explanation": "s = (4 − 6) / max(6, 4) = −2 / 6 = −0.33. Negative means the point is closer, on average, to another cluster. C uses 1 − a/b, which is only valid when a < b."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that a silhouette close to 0 means the point lies near the border between two clusters?",
+      "answer": true,
+      "explanation": "s ≈ 0 means a ≈ b: the point is about as close to the other cluster as to its own, so it sits on the border."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "How does agglomerative hierarchical clustering build its groups?",
+      "options": [
+        "Every point starts alone, and the two closest clusters merge again and again",
+        "All points start in one cluster, which is split again and again",
+        "k centroids are placed, then moved to the mean of their points",
+        "Each point takes the majority label of its nearest neighbours"
+      ],
+      "answer": 0,
+      "explanation": "Agglomerative means bottom-up merging until one cluster is left. B describes the divisive (top-down) method, the opposite direction."
+    },
+    {
+      "id": "q16",
+      "type": "fill_blank",
+      "question": "Points 1, 3, 9, 10 and 20 on a line are clustered with single linkage. Cutting the dendrogram at height 5 gives _____ clusters.",
+      "answer": "3",
+      "accept": [
+        "three",
+        "Three"
+      ],
+      "explanation": "Merges: 9 and 10 at height 1, 1 and 3 at 2, then {1, 3} with {9, 10} at 6 (gap 3 to 9), then 20 at 10. Only the first two merges are below 5, so the clusters are {1, 3}, {9, 10} and {20}."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Why should features be scaled before running K-Means?",
+      "answer": "K-Means groups points by distance. A feature with large numbers (like income) would dominate the distance and a small-range feature (like age) would be ignored. Scaling gives every feature a fair weight.",
+      "explanation": "Distances add up the differences of every feature, so the feature with the biggest numbers decides almost everything unless all features are put on a similar scale."
+    },
+    {
+      "id": "q18",
+      "type": "fill_blank",
+      "question": "In scikit-learn, after fitting KMeans, the cluster number of each point is stored in the attribute _____.",
+      "answer": "labels_",
+      "accept": [
+        "kmeans.labels_",
+        "km.labels_",
+        ".labels_"
+      ],
+      "explanation": "labels_ holds one cluster number per point (starting at 0), cluster_centers_ holds the centroids and inertia_ the inertia."
+    }
+  ]
+}

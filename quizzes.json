@@ -40,6 +40,16 @@
       "page": "cs/ai-ml/gradient-descent-and-logistic-regression.html"
     },
     {
+      "id": "cs/ai-ml/k-means-and-hierarchical-clustering",
+      "title": "K-Means and hierarchical clustering",
+      "subject": "cs",
+      "topic": "ai-ml",
+      "created": "2026-12-04",
+      "questions": 18,
+      "quiz": "cs/ai-ml/k-means-and-hierarchical-clustering.quiz.json",
+      "page": "cs/ai-ml/k-means-and-hierarchical-clustering.html"
+    },
+    {
       "id": "cs/ai-ml/knn-classification",
       "title": "K-nearest neighbours (KNN) classification",
       "subject": "cs",
