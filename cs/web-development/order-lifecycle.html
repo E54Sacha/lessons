@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La vie d'une commande dans une boutique web · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="web-development">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-10">
+  <meta name="lesson-source" content="dragon-black-market">
+  <meta name="lesson-quiz" content="order-lifecycle.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Informatique › Développement web</nav>
+    <h1><span class="icon">📦</span>La vie d'une commande dans une boutique web</h1>
+    <p class="lede">Du clic sur « Ajouter au panier » jusqu'à « Mes commandes » : qui fait quoi entre le navigateur et le serveur.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-10</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>L'idée</h2>
+    <p>Une boutique web a deux moitiés. Le <strong>front-end</strong> (la partie qui tourne dans le navigateur, ici Vue + Pinia) montre les produits et garde le panier. Le <strong>back-end</strong> (le programme sur le serveur, ici Node.js + Express) a le dernier mot : il vérifie tout, calcule le prix et enregistre la commande. Règle d'or : <strong>le navigateur propose, le serveur décide</strong>, car n'importe qui peut modifier ce que son navigateur envoie.</p>
+    <aside class="callout">
+      <strong>💡 Pense à un comptoir</strong>
+      <p>Tu tends ta liste de courses au vendeur. Il ne croit pas les prix que tu as notés : il lit ses propres étiquettes, vérifie la réserve, puis te donne un ticket avec un numéro.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-display"></i><span class="tag">Navigateur</span>Vue + Pinia<small>panier, formulaire</small></div>
+        <div class="arrow both">/api/orders</div>
+        <div class="node c-gray"><i class="fa-solid fa-shuffle"></i><span class="tag">Proxy Vite</span>port 5173<small>fait suivre</small></div>
+        <div class="arrow both">:3001</div>
+        <div class="node c-purple"><i class="fa-solid fa-server"></i><span class="tag">Express</span>vérifie, calcule<small>routes/orders.js</small></div>
+        <div class="arrow both">lit / écrit</div>
+        <div class="node c-gray"><i class="fa-solid fa-file-lines"></i><span class="tag">Fichiers JSON</span>dragons, items, orders</div>
+      </div>
+      <figcaption>Chaque requête va de gauche à droite, et la réponse revient par le même chemin.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Mots clés</h2>
+    <dl class="terms">
+      <div><dt>localStorage</dt><dd>Un petit coffre dans le navigateur qui garde des données même après un rechargement de page.</dd></div>
+      <div><dt>Requête HTTP</dt><dd>Un message envoyé au serveur : GET pour lire, POST pour créer, PATCH pour modifier une partie.</dd></div>
+      <div><dt>Proxy</dt><dd>Un intermédiaire qui reçoit une requête et la transmet à un autre programme.</dd></div>
+      <div><dt>Validation</dt><dd>Vérifier que les données reçues sont complètes et correctes avant de les utiliser.</dd></div>
+      <div><dt>Code de statut</dt><dd>Un nombre dans la réponse : 201 = créé, 400 = données invalides, 401 = pas connecté, 409 = conflit (ex. stock insuffisant).</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>Comment ça marche</h2>
+    <ol class="steps">
+      <li><strong>Panier :</strong> chaque ajout crée une ligne (type <code>dragon</code> ou <code>item</code>, id, quantité), gardée dans le localStorage.</li>
+      <li><strong>Formulaire :</strong> nom, île, devise, carte. Le navigateur vérifie vite les champs pour aider l'utilisateur.</li>
+      <li><strong>Envoi :</strong> <code>POST /api/orders</code> avec seulement le type, l'id et la quantité de chaque ligne, <em>pas les prix</em>.</li>
+      <li><strong>Serveur :</strong> il revalide tout, puis vérifie le stock en « verrouillant » les fichiers (une seule requête à la fois les modifie). S'il manque un produit, il répond 409 et <strong>n'écrit rien</strong>.</li>
+      <li><strong>Prix :</strong> il calcule le total en or avec <em>ses</em> prix, le convertit dans la devise choisie (arrondi vers le haut), enregistre la commande et renvoie 201 avec son identifiant.</li>
+      <li><strong>Après :</strong> le navigateur garde cet identifiant, vide le panier et affiche « Mes commandes ». Le vendeur voit toutes les commandes dans son repaire.</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue"><i class="fa-solid fa-cart-shopping"></i>Panier</div>
+        <div class="stop c-blue"><i class="fa-solid fa-pen"></i>Formulaire</div>
+        <div class="stop c-purple active"><i class="fa-solid fa-paper-plane"></i>POST</div>
+        <div class="stop c-purple"><i class="fa-solid fa-boxes-stacked"></i>Stock + prix</div>
+        <div class="stop c-green"><i class="fa-solid fa-check"></i>Commande créée</div>
+        <div class="stop c-blue"><i class="fa-solid fa-list"></i>Mes commandes</div>
+      </div>
+      <figcaption>Bleu = navigateur, violet = serveur, vert = résultat.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-purple">Assez de stock pour chaque ligne ?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">oui</span><div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">201</span>Stock baissé, commande enregistrée</div></div>
+        <div class="branch"><span class="chip c-red">non</span><div class="node c-red"><i class="fa-solid fa-xmark"></i><span class="tag">409</span>Aucun fichier modifié</div></div>
+      </div>
+      <figcaption>Tout ou rien : jamais une commande à moitié passée.</figcaption>
+    </figure>
+    <p><strong>« Mes commandes » sans compte :</strong> le navigateur garde la liste de ses identifiants de commande et demande <code>GET /api/orders?ids=…</code>. Change de navigateur, et la liste est vide. Le vendeur, lui, envoie un jeton (<code>Bearer</code>) pour lire toutes les commandes et changer leur statut : <em>Smuggling in progress</em> → <em>Shipped by night</em> → <em>Delivered</em> (ou <em>Seized by Berk</em>).</p>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">jamais gardé</span><p>Numéro complet de la carte<br>Rune secrète (3 chiffres)</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">gardé</span><p>Titulaire<br>4 derniers chiffres<br>Date d'expiration</p></div>
+      </div>
+      <figcaption>Ce qui reste de la carte, sur le serveur comme dans « se souvenir de moi ».</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Erreur fréquente</strong>
+      <p>Croire que la vérification dans le navigateur protège la boutique. Elle aide seulement l'utilisateur ; quelqu'un peut envoyer une requête à la main. Le serveur doit tout revérifier.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Exemple</h2>
+    <p>Le cœur de la route <code>POST /api/orders</code> du serveur, raccourci :</p>
+<pre><code><span class="comment">// Pour chaque ligne : vérifier le stock, lire le prix du serveur</span>
+if (record.stock &lt; quantity) throw new HttpError(409, `Only ${record.stock} × ${record.name} left`);
+record.stock -= quantity;
+lines.push({ kind, productId: id, unitPrice: record.price, quantity });
+
+<span class="comment">// Total calculé par le serveur, jamais par le navigateur</span>
+const total = lines.reduce((sum, l) =&gt; sum + l.unitPrice * l.quantity, 0);
+const order = {
+  id: newId('ord'), items: lines, total,
+  totalInCurrency: convertFromGold(total, currency.code), <span class="comment">// arrondi vers le haut</span>
+  card: value.card,                <span class="comment">// titulaire, 4 derniers chiffres, expiration</span>
+  status: 'Smuggling in progress',
+};
+await update('orders', (orders) =&gt; ({ items: [...orders, order] }));
+res.status(201).json(order);</code></pre>
+    <p><code>update()</code> fait la queue pour chaque fichier, écrit dans un fichier temporaire puis le renomme : pas de fichier à moitié écrit si le serveur plante.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Pourquoi faire comme ça</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Avantages</h3><ul>
+        <li>Impossible de tricher sur le prix ou de vendre un stock qu'on n'a pas.</li>
+        <li>Pas de comptes à gérer pour les clients.</li>
+        <li>Aucune donnée de carte dangereuse n'est stockée.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limites</h3><ul>
+        <li>« Mes commandes » est liée à un seul navigateur.</li>
+        <li>Des fichiers JSON tiennent mal beaucoup de clients en même temps.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Autres façons</h2>
+    <div class="alternatives">
+      <div><strong>Comptes clients :</strong> les commandes sont liées à un utilisateur connecté, visibles sur tous ses appareils.</div>
+      <div><strong>Base de données (SQL) :</strong> les « transactions » font le tout-ou-rien et les verrous à ta place.</div>
+      <div><strong>Prestataire de paiement (Stripe…) :</strong> la carte ne passe jamais par ton serveur.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Le panier est gardé dans le _____ du navigateur, ce qui lui permet de survivre à un rechargement de page.</p>
+        <details><summary>Answer</summary><p><strong>localStorage.</strong> C'est un petit stockage du navigateur qui ne s'efface pas quand on recharge la page.</p></details></li>
+      <li><p class="q">Est-il vrai que la vérification du formulaire dans le navigateur suffit, sans revérifier sur le serveur ?</p>
+        <details><summary>Answer</summary><p><strong>Non, faux.</strong> La vérification du navigateur aide seulement l'utilisateur. N'importe qui peut envoyer une requête modifiée, donc le serveur doit tout revérifier.</p></details></li>
+      <li><p class="q">À quoi sert le proxy de Vite pendant le développement ?</p>
+        <ol class="options"><li>Il enregistre les commandes</li><li>Il transmet les appels /api du navigateur au serveur Express</li><li>Il calcule le prix total</li><li>Il chiffre le numéro de carte</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Le proxy est un intermédiaire : il reçoit les requêtes /api et les fait suivre au serveur Node.js. Il ne fait aucun calcul ni enregistrement lui-même.</p></details></li>
+      <li><p class="q">Pourquoi le serveur recalcule-t-il le prix au lieu d'utiliser celui du navigateur ?</p>
+        <details><summary>Answer</summary><p>Parce que le navigateur est sous le contrôle de l'utilisateur, qui peut modifier les données envoyées. Le serveur utilise ses propres prix, la seule source fiable.</p></details></li>
+      <li><p class="q">Est-il vrai qu'un code 409 signifie que la demande entre en conflit avec l'état actuel, par exemple un stock insuffisant ?</p>
+        <details><summary>Answer</summary><p><strong>Oui, vrai.</strong> La demande est bien formée, mais elle ne peut pas être réalisée avec l'état actuel des données, comme acheter 3 produits quand il en reste 1.</p></details></li>
+      <li><p class="q">Que se passe-t-il quand un seul article de la commande n'a plus assez de stock ?</p>
+        <ol class="options"><li>La commande est enregistrée sans cet article</li><li>Le stock devient négatif</li><li>Toute la commande est refusée et aucun stock ne change</li><li>Le serveur attend que le stock revienne</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> C'est du tout-ou-rien : le serveur lance une erreur avant d'écrire le moindre fichier. A est tentant, mais le client recevrait une commande différente de celle qu'il a demandée.</p></details></li>
+      <li><p class="q">Pourquoi une seule requête à la fois doit-elle modifier un fichier de stock ?</p>
+        <details><summary>Answer</summary><p>Sinon deux clients pourraient lire « 1 en stock » en même temps et acheter tous les deux le dernier produit. La file d'attente fait passer les requêtes l'une après l'autre.</p></details></li>
+      <li><p class="q">Sans comptes, « Mes commandes » retrouve les commandes grâce aux _____ de commande gardés dans le navigateur.</p>
+        <details><summary>Answer</summary><p><strong>Identifiants.</strong> Après chaque achat, le navigateur garde l'identifiant renvoyé par le serveur, puis demande ces commandes-là.</p></details></li>
+      <li><p class="q">Est-il vrai que « Mes commandes » montre les mêmes commandes si on ouvre la boutique dans un autre navigateur ?</p>
+        <details><summary>Answer</summary><p><strong>Non, faux.</strong> Les identifiants sont gardés dans le localStorage d'un seul navigateur. Un autre navigateur ne les connaît pas, donc sa liste est vide.</p></details></li>
+      <li><p class="q">Que peut garder une boutique sur une carte bancaire sans prendre de risque ?</p>
+        <ol class="options"><li>Le titulaire, les 4 derniers chiffres et la date d'expiration</li><li>Le numéro complet</li><li>Le code secret à 3 chiffres</li><li>Tout, si le fichier est privé</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Ces informations suffisent à reconnaître la carte mais pas à payer avec. D est tentant, mais un fichier « privé » peut fuiter un jour.</p></details></li>
+      <li><p class="q">Pourquoi seul le vendeur peut-il changer le statut d'une commande, et comment le serveur le vérifie-t-il ?</p>
+        <details><summary>Answer</summary><p>Sinon un client pourrait marquer sa commande « livrée ». Le navigateur du vendeur envoie un jeton (Bearer) ; sans jeton valide, le serveur répond 401.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>À remarquer</h2>
+    <ul>
+      <li><code>GET /api/orders?ids=…</code> et <code>GET /api/orders/:id</code> sont publics : quiconque connaît un identifiant peut lire la commande (nom, île, 4 derniers chiffres). Les identifiants sont difficiles à deviner, mais ce n'est pas une vraie protection.</li>
+      <li>Passer une commande à <em>Seized by Berk</em> ne remet pas les produits en stock : le PATCH change seulement le statut.</li>
+      <li>Le stock est baissé <em>avant</em> l'écriture de <code>orders.json</code> : si cette écriture échoue, le stock est perdu sans commande (rare).</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>Que demander ensuite</h2>
+    <ul>
+      <li>Comment fonctionne le jeton de connexion du vendeur (middleware <code>requireDealer</code>)</li>
+      <li>Les transactions dans une base de données SQL</li>
+      <li>Comment Pinia partage l'état entre les pages</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="order-lifecycle.quiz.json">order-lifecycle.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

@@ -470,6 +470,16 @@
       "page": "cs/web-development/nodejs-basics.html"
     },
     {
+      "id": "cs/web-development/order-lifecycle",
+      "title": "La vie d'une commande dans une boutique web",
+      "subject": "cs",
+      "topic": "web-development",
+      "created": "2026-12-10",
+      "questions": 11,
+      "quiz": "cs/web-development/order-lifecycle.quiz.json",
+      "page": "cs/web-development/order-lifecycle.html"
+    },
+    {
       "id": "cs/web-development/rate-limiting",
       "title": "Rate limiting",
       "subject": "cs",

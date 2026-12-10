@@ -1,0 +1,107 @@
+{
+  "lesson": "cs/web-development/order-lifecycle",
+  "title": "La vie d'une commande dans une boutique web",
+  "subject": "cs",
+  "topic": "web-development",
+  "difficulty": "beginner",
+  "created": "2026-12-10",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "Le panier est gardé dans le _____ du navigateur, ce qui lui permet de survivre à un rechargement de page.",
+      "answer": "localStorage",
+      "accept": ["local storage", "localstorage"],
+      "explanation": "C'est un petit stockage du navigateur qui ne s'efface pas quand on recharge la page."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Est-il vrai que la vérification du formulaire dans le navigateur suffit, sans revérifier sur le serveur ?",
+      "answer": false,
+      "explanation": "La vérification du navigateur aide seulement l'utilisateur. N'importe qui peut envoyer une requête modifiée, donc le serveur doit tout revérifier."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "À quoi sert le proxy de Vite pendant le développement ?",
+      "options": [
+        "Il enregistre les commandes",
+        "Il transmet les appels /api du navigateur au serveur Express",
+        "Il calcule le prix total",
+        "Il chiffre le numéro de carte"
+      ],
+      "answer": 1,
+      "explanation": "Le proxy est un intermédiaire : il reçoit les requêtes /api et les fait suivre au serveur Node.js. Il ne fait aucun calcul ni enregistrement lui-même."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "Pourquoi le serveur recalcule-t-il le prix au lieu d'utiliser celui du navigateur ?",
+      "answer": "Parce que le navigateur est sous le contrôle de l'utilisateur, qui peut modifier les données envoyées. Le serveur utilise ses propres prix, la seule source fiable.",
+      "explanation": "Parce que le navigateur est sous le contrôle de l'utilisateur, qui peut modifier les données envoyées. Le serveur utilise ses propres prix, la seule source fiable."
+    },
+    {
+      "id": "q5",
+      "type": "true_false",
+      "question": "Est-il vrai qu'un code 409 signifie que la demande entre en conflit avec l'état actuel, par exemple un stock insuffisant ?",
+      "answer": true,
+      "explanation": "La demande est bien formée, mais elle ne peut pas être réalisée avec l'état actuel des données, comme acheter 3 produits quand il en reste 1."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "Que se passe-t-il quand un seul article de la commande n'a plus assez de stock ?",
+      "options": [
+        "La commande est enregistrée sans cet article",
+        "Le stock devient négatif",
+        "Toute la commande est refusée et aucun stock ne change",
+        "Le serveur attend que le stock revienne"
+      ],
+      "answer": 2,
+      "explanation": "C'est du tout-ou-rien : le serveur lance une erreur avant d'écrire le moindre fichier. A est tentant, mais le client recevrait une commande différente de celle qu'il a demandée."
+    },
+    {
+      "id": "q7",
+      "type": "open",
+      "question": "Pourquoi une seule requête à la fois doit-elle modifier un fichier de stock ?",
+      "answer": "Sinon deux clients pourraient lire « 1 en stock » en même temps et acheter tous les deux le dernier produit.",
+      "explanation": "Sinon deux clients pourraient lire « 1 en stock » en même temps et acheter tous les deux le dernier produit. La file d'attente fait passer les requêtes l'une après l'autre."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "Sans comptes, « Mes commandes » retrouve les commandes grâce aux _____ de commande gardés dans le navigateur.",
+      "answer": "identifiants",
+      "accept": ["identifiant", "ids", "id", "numéros", "numeros"],
+      "explanation": "Après chaque achat, le navigateur garde l'identifiant renvoyé par le serveur, puis demande ces commandes-là."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Est-il vrai que « Mes commandes » montre les mêmes commandes si on ouvre la boutique dans un autre navigateur ?",
+      "answer": false,
+      "explanation": "Les identifiants sont gardés dans le localStorage d'un seul navigateur. Un autre navigateur ne les connaît pas, donc sa liste est vide."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "Que peut garder une boutique sur une carte bancaire sans prendre de risque ?",
+      "options": [
+        "Le titulaire, les 4 derniers chiffres et la date d'expiration",
+        "Le numéro complet",
+        "Le code secret à 3 chiffres",
+        "Tout, si le fichier est privé"
+      ],
+      "answer": 0,
+      "explanation": "Ces informations suffisent à reconnaître la carte mais pas à payer avec. D est tentant, mais un fichier « privé » peut fuiter un jour."
+    },
+    {
+      "id": "q11",
+      "type": "open",
+      "question": "Pourquoi seul le vendeur peut-il changer le statut d'une commande, et comment le serveur le vérifie-t-il ?",
+      "answer": "Sinon un client pourrait marquer sa commande « livrée ». Le navigateur du vendeur envoie un jeton (Bearer) ; sans jeton valide, le serveur répond 401.",
+      "explanation": "Sinon un client pourrait marquer sa commande « livrée ». Le navigateur du vendeur envoie un jeton (Bearer) ; sans jeton valide, le serveur répond 401."
+    }
+  ]
+}
