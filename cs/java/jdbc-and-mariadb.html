@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JDBC: connecting Java to a MariaDB database · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="java">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="jdbc-and-mariadb.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Java</nav>
+    <h1><span class="icon">🔌</span>JDBC: connecting Java to a MariaDB database</h1>
+    <p class="lede">How a Java program opens a connection to a database, sends SQL safely, reads the rows that come back, and cleans up after itself.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Java variables vanish when the program stops. To keep data, programs store it in a database such as <strong>MariaDB</strong>. <strong>JDBC</strong> (Java Database Connectivity) is the standard Java toolbox, in the package <code>java.sql</code>, for talking to such a database. Your code only uses the JDBC interfaces (<code>Connection</code>, <code>PreparedStatement</code>, <code>ResultSet</code>). A <strong>driver</strong>, a jar file made by the database vendor, translates those calls into the database's own network language.</p>
+    <p>This lesson is about the Java side. For the SQL itself (tables, <code>SELECT</code>, <code>WHERE</code>, joins), see <a href="../databases/relational-databases-and-sql.html">Relational databases and SQL</a>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>JDBC is a standard wall socket. The driver is the travel adapter for one country (MariaDB, PostgreSQL, Oracle…). Your program always plugs into the same socket; you only swap the adapter.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-mug-hot"></i><span class="tag">Your code</span>uses java.sql</div>
+        <div class="arrow">calls</div>
+        <div class="node c-purple"><i class="fa-solid fa-plug"></i><span class="tag">Driver jar</span>MariaDB Connector/J</div>
+        <div class="arrow both">network</div>
+        <div class="node c-green"><i class="fa-solid fa-database"></i><span class="tag">Server</span>MariaDB, port 3306</div>
+      </div>
+      <figcaption>Your code never talks to the server directly: the driver does the translation.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-link"></i><div><strong>Connection</strong><span>An open session with one database.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-file-lines"></i><div><strong>Statement / PreparedStatement</strong><span>Carries one SQL command to the server.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-table-cells"></i><div><strong>ResultSet</strong><span>The rows a SELECT sends back, read one at a time.</span></div></div>
+      </div>
+      <figcaption>Three objects, each made by the one above it.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Driver</dt><dd>A jar (for MariaDB: <code>mariadb-java-client-3.x.jar</code>) that must be on the classpath, the list of places Java searches for classes.</dd></div>
+      <div><dt>Connection URL</dt><dd>A string that says which driver, host, port and database to use: <code>jdbc:mariadb://localhost:3306/shop</code>.</dd></div>
+      <div><dt>PreparedStatement</dt><dd>SQL with <code>?</code> placeholders whose values the driver always handles as pure data, never as SQL code.</dd></div>
+      <div><dt>ResultSet</dt><dd>A table of results with a cursor (a pointer to the current row) that starts <em>before</em> the first row.</dd></div>
+      <div><dt>SQLException</dt><dd>The checked exception thrown by almost every JDBC method when something goes wrong.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Add the driver jar</strong> to the project (in Eclipse: Build Path › Add External JARs). Without it the code compiles but fails at run time with "No suitable driver found".</li>
+      <li><strong>Connect:</strong> <code>DriverManager.getConnection(url, user, password)</code> returns a <code>Connection</code>. Since Java 6, the driver loads itself: no <code>Class.forName(...)</code> needed.</li>
+      <li><strong>Prepare the SQL:</strong> <code>conn.prepareStatement("... WHERE name = ?")</code>, then fill each <code>?</code> with <code>setString(1, ...)</code>, <code>setInt(2, ...)</code>. Indexes start at <strong>1</strong>, not 0.</li>
+      <li><strong>Execute:</strong> <code>executeQuery()</code> for a <code>SELECT</code> (gives a <code>ResultSet</code>); <code>executeUpdate()</code> for <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>CREATE</code> (gives an <code>int</code>: the number of rows affected, or 0 for commands like <code>CREATE</code> that touch no rows).</li>
+      <li><strong>Read rows:</strong> <code>while (rs.next())</code> moves the cursor forward and returns <code>false</code> when there are no rows left. Inside, read columns with <code>rs.getInt("id")</code>, <code>rs.getString("name")</code>…</li>
+      <li><strong>Close everything</strong> with try-with-resources (see <a href="java-exceptions-and-file-io.html">exceptions and file I/O</a>). Resources close in reverse order: <code>ResultSet</code>, then statement, then connection, even if an exception is thrown.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">Does the SQL send rows back?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes: SELECT</span><div class="node c-green"><i class="fa-solid fa-magnifying-glass"></i><span class="tag">executeQuery()</span>returns a ResultSet</div></div>
+        <div class="branch"><span class="chip c-orange">no: INSERT, UPDATE, DELETE</span><div class="node c-orange"><i class="fa-solid fa-pen"></i><span class="tag">executeUpdate()</span>returns an int<small>rows affected</small></div></div>
+      </div>
+      <figcaption>Pick the execute method from what the SQL gives back.</figcaption>
+    </figure>
+    <figure class="illus">
+      <svg viewBox="0 0 460 190" role="img" aria-label="A ResultSet with two rows. The cursor arrow starts above the first row; each call to next moves it down one row.">
+        <rect class="svg-box" x="90" y="20" width="340" height="36"/>
+        <text class="svg-strong" x="110" y="44">id</text><text class="svg-strong" x="160" y="44">name</text><text class="svg-strong" x="270" y="44">price</text><text class="svg-strong" x="350" y="44">stock</text>
+        <rect class="svg-accent" x="90" y="76" width="340" height="36"/>
+        <text class="svg-text" x="110" y="100">1</text><text class="svg-text" x="160" y="100">Fern</text><text class="svg-text" x="270" y="100">12.50</text><text class="svg-text" x="350" y="100">4</text>
+        <rect class="svg-box" x="90" y="122" width="340" height="36"/>
+        <text class="svg-text" x="110" y="146">2</text><text class="svg-text" x="160" y="146">Cactus</text><text class="svg-text" x="270" y="146">6.00</text><text class="svg-text" x="350" y="146">7</text>
+        <line class="svg-arrow" x1="10" y1="66" x2="80" y2="66"/><text class="svg-label" x="8" y="60">start</text>
+        <line class="svg-arrow" x1="10" y1="94" x2="80" y2="94"/><text class="svg-label" x="8" y="88">next() #1</text>
+        <line class="svg-arrow" x1="10" y1="140" x2="80" y2="140"/><text class="svg-label" x="8" y="134">next() #2</text>
+        <text class="svg-label" x="90" y="180">next() #3 returns false: no more rows, the loop ends</text>
+      </svg>
+      <figcaption>The cursor starts in the gap before row 1. Each <code>next()</code> moves it down one row.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake: gluing user input into SQL</strong>
+      <p>Never build SQL with <code>+</code> from what a user typed. Use a <code>PreparedStatement</code> with <code>?</code>. A plain <code>Statement</code> is only fine for fixed SQL with no outside input.</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">Statement + concatenation</span><p><code>"... WHERE name = '" + input + "'"</code><br>The user types <code>x' OR '1'='1</code>. The SQL becomes <code>WHERE name = 'x' OR '1'='1'</code>: always true, every row comes back. This is <strong>SQL injection</strong>.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">PreparedStatement</span><p><code>"... WHERE name = ?"</code> + <code>setString(1, input)</code><br>The driver treats the same text strictly as a value (escaping its quotes), so it is never read as SQL. MariaDB just looks for a plant literally named <code>x' OR '1'='1</code> and finds none.</p></div>
+      </div>
+      <figcaption>Placeholders keep code and data apart.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A small plant shop keeps its stock in MariaDB. The program does all four CRUD operations (Create, Read, Update, Delete). It assumes a running server with an empty database <code>shop</code>, a user allowed to use it, and the driver jar on the classpath.</p>
+<pre><code>import java.sql.*;
+
+public class PlantShop {
+    static final String URL = "jdbc:mariadb://localhost:3306/shop";
+    static final String USER = "shop_app";
+    static final String PASSWORD = "change-me";
+
+    public static void main(String[] args) {
+        try (Connection conn = DriverManager.getConnection(URL, USER, PASSWORD)) {
+            <span class="comment">// Fixed SQL with no user input: a plain Statement is fine</span>
+            try (Statement st = conn.createStatement()) {
+                st.executeUpdate("DROP TABLE IF EXISTS plant");
+                st.executeUpdate("CREATE TABLE plant (id INT AUTO_INCREMENT PRIMARY KEY,"
+                        + " name VARCHAR(50) NOT NULL, price DECIMAL(6,2), stock INT)");
+            }
+            <span class="comment">// CREATE: one PreparedStatement reused for three rows</span>
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "INSERT INTO plant (name, price, stock) VALUES (?, ?, ?)")) {
+                addPlant(ps, "Fern", 12.50, 4);
+                addPlant(ps, "Cactus", 6.00, 10);
+                addPlant(ps, "Orchid", 24.90, 2);
+            }
+            <span class="comment">// UPDATE: sell 3 cacti</span>
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE plant SET stock = stock - ? WHERE name = ?")) {
+                ps.setInt(1, 3);
+                ps.setString(2, "Cactus");
+                System.out.println("Rows updated: " + ps.executeUpdate());
+            }
+            <span class="comment">// DELETE: remove plants with fewer than 3 in stock</span>
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "DELETE FROM plant WHERE stock &lt; ?")) {
+                ps.setInt(1, 3);
+                System.out.println("Rows deleted: " + ps.executeUpdate());
+            }
+            <span class="comment">// READ: walk through the ResultSet row by row</span>
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "SELECT id, name, price, stock FROM plant WHERE stock &gt; ? ORDER BY id")) {
+                ps.setInt(1, 0);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        System.out.println(rs.getInt("id") + " | " + rs.getString("name")
+                                + " | " + rs.getBigDecimal("price") + " | stock " + rs.getInt("stock"));
+                    }
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Database error: " + e.getMessage());
+        }
+    }
+
+    static void addPlant(PreparedStatement ps, String name, double price, int stock)
+            throws SQLException {
+        ps.setString(1, name);
+        ps.setDouble(2, price);
+        ps.setInt(3, stock);
+        System.out.println("Inserted " + name + ": " + ps.executeUpdate() + " row");
+    }
+}</code></pre>
+    <p>Output:</p>
+<pre><code>Inserted Fern: 1 row
+Inserted Cactus: 1 row
+Inserted Orchid: 1 row
+Rows updated: 1
+Rows deleted: 1
+1 | Fern | 12.50 | stock 4
+2 | Cactus | 6.00 | stock 7</code></pre>
+    <p>The Orchid (stock 2) was deleted. The Cactus went from 10 to 7. <code>getBigDecimal</code> keeps the two decimals of the <code>DECIMAL(6,2)</code> column, which is why prices print as <code>6.00</code>, not <code>6.0</code>. If the server is down or the password is wrong, <code>getConnection</code> throws an <code>SQLException</code> and the program prints <code>Database error: ...</code> instead.</p>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-link"></i>getConnection</div>
+        <div class="stop c-orange"><i class="fa-solid fa-file-lines"></i>prepareStatement</div>
+        <div class="stop c-orange"><i class="fa-solid fa-pen"></i>set ? values</div>
+        <div class="stop c-orange"><i class="fa-solid fa-play"></i>execute</div>
+        <div class="stop c-green"><i class="fa-solid fa-table-cells"></i>read with next()</div>
+        <div class="stop c-gray"><i class="fa-solid fa-door-closed"></i>auto close</div>
+      </div>
+      <figcaption>Every block in the example follows the same six steps.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>One standard API for every relational database: switching database mostly means changing the jar and the URL.</li>
+        <li>You write real SQL, so you control exactly what runs.</li>
+        <li><code>PreparedStatement</code> blocks SQL injection and can be reused with new values.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Wordy: lots of <code>set...</code>, <code>get...</code> and <code>try</code> blocks for simple tasks.</li>
+        <li>Column names are plain strings: a typo shows up only at run time, as an <code>SQLException</code>.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>JPA / Hibernate:</strong> maps Java objects to tables for you, so you save an object instead of writing <code>INSERT</code> (it uses JDBC underneath).</div>
+      <div><strong>Spring JdbcTemplate or jOOQ:</strong> keep SQL, but remove most of the boilerplate around connections and loops.</div>
+      <div><strong>Files (CSV, JSON):</strong> enough for small single-user data, but no queries and no safe sharing between users.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">What is JDBC?</p>
+        <ol class="options"><li>A database server made by Oracle</li><li>A standard Java API for talking to relational databases through a driver</li><li>A version of SQL that only MariaDB understands</li><li>A Swing component for showing tables</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> JDBC is a set of interfaces in <code>java.sql</code>. It is not a database itself (A); each database vendor supplies a driver that implements it.</p></details></li>
+      <li><p class="q">A JDBC connection URL for MariaDB starts with <code>jdbc:_____://</code>.</p>
+        <details><summary>Answer</summary><p><strong>mariadb.</strong> The part after <code>jdbc:</code> tells <code>DriverManager</code> which driver should handle the URL, for example <code>jdbc:mariadb://localhost:3306/shop</code>.</p></details></li>
+      <li><p class="q">In the URL <code>jdbc:mariadb://localhost:3306/shop</code>, what do <code>localhost</code>, <code>3306</code> and <code>shop</code> mean?</p>
+        <details><summary>Answer</summary><p><code>localhost</code> is the computer running the server (here, the same machine), <code>3306</code> is the port MariaDB listens on (its default), and <code>shop</code> is the name of the database to use.</p></details></li>
+      <li><p class="q">To open a connection, you call <code>DriverManager._____(url, user, password)</code>.</p>
+        <details><summary>Answer</summary><p><strong>getConnection.</strong> It returns a <code>Connection</code> object, or throws an <code>SQLException</code> if the server, user or password is wrong.</p></details></li>
+      <li><p class="q">Is it true that a program using <code>java.sql</code> can connect to MariaDB without the MariaDB driver jar on the classpath?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> <code>java.sql</code> only contains interfaces. The code compiles, but at run time no class knows how to speak to MariaDB, so connecting fails.</p></details></li>
+      <li><p class="q">The driver jar is missing at run time. What happens when <code>DriverManager.getConnection</code> is called with a MariaDB URL?</p>
+        <ol class="options"><li>A compile error: cannot find symbol <code>Connection</code></li><li>It returns <code>null</code></li><li>It throws an <code>SQLException</code>: "No suitable driver found"</li><li>It connects using a built-in default driver</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> <code>Connection</code> is in the JDK, so the code compiles (not A). At run time, no registered driver accepts the URL, so <code>DriverManager</code> throws an <code>SQLException</code>.</p></details></li>
+      <li><p class="q">Which method should run <code>DELETE FROM plant WHERE stock = 0</code>?</p>
+        <ol class="options"><li><code>executeQuery()</code></li><li><code>next()</code></li><li><code>getResultSet()</code></li><li><code>executeUpdate()</code></li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>DELETE</code> changes rows and sends no rows back, so it uses <code>executeUpdate()</code>. <code>executeQuery()</code> (A) is for <code>SELECT</code>, which returns a <code>ResultSet</code>.</p></details></li>
+      <li><p class="q">What does <code>executeUpdate()</code> return after an <code>UPDATE</code> that changes three rows, and why is that useful?</p>
+        <details><summary>Answer</summary><p>It returns the <code>int</code> 3, the number of rows affected. You can check it: 0 means nothing matched, for example an id that does not exist.</p></details></li>
+      <li><p class="q">Is it true that a new <code>ResultSet</code> cursor starts on the first row?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It starts <em>before</em> the first row. The first call to <code>next()</code> moves it onto row 1, which is why the reading loop is <code>while (rs.next())</code>.</p></details></li>
+      <li><p class="q">What happens with <code>ResultSet rs = st.executeQuery("SELECT name FROM plant"); System.out.println(rs.getString("name"));</code> if the table has rows?</p>
+        <ol class="options"><li>An <code>SQLException</code>, because <code>next()</code> was never called</li><li>It prints the first plant's name</li><li>It prints <code>null</code></li><li>It prints every name, one per line</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The cursor is still before the first row, so there is no current row to read from. B is the classic mistake: you must call <code>rs.next()</code> first.</p></details></li>
+      <li><p class="q">A query returns 3 rows. What does <code>int n = 0; while (rs.next()) n++; System.out.println(n);</code> print?</p>
+        <details><summary>Answer</summary><p>It prints <strong>3</strong>. <code>next()</code> returns <code>true</code> three times (once per row) and <code>false</code> the fourth time, which ends the loop.</p></details></li>
+      <li><p class="q">Is it true that in <code>ps.setString(1, name)</code>, the <code>1</code> means the first <code>?</code> in the SQL?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> JDBC parameter indexes start at 1, not 0. The same goes for column numbers, as in <code>rs.getInt(1)</code>.</p></details></li>
+      <li><p class="q">SQL is built as <code>"SELECT * FROM plant WHERE name = '" + input + "'"</code> and the user types <code>x' OR '1'='1</code>. What happens?</p>
+        <ol class="options"><li>No rows come back, because no plant has that name</li><li>Every row comes back, because the condition is now always true</li><li>The program does not compile</li><li>The driver removes the quotes automatically</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The input becomes part of the SQL: <code>WHERE name = 'x' OR '1'='1'</code>. <code>'1'='1'</code> is always true. This is SQL injection. A would be the result with a <code>PreparedStatement</code>.</p></details></li>
+      <li><p class="q">Why does a <code>PreparedStatement</code> with <code>?</code> placeholders prevent SQL injection?</p>
+        <details><summary>Answer</summary><p>The driver always treats a <code>?</code> value as data, never as SQL: it either sends it separately from the SQL (server-side prepare) or escapes it safely itself (MariaDB Connector/J's default). So quotes or <code>OR</code> inside it are just characters.</p></details></li>
+      <li><p class="q">Almost every JDBC method can throw a checked exception called _____.</p>
+        <details><summary>Answer</summary><p><strong>SQLException.</strong> Because it is checked, you must catch it or declare it with <code>throws SQLException</code>, as <code>addPlant</code> does in the example.</p></details></li>
+      <li><p class="q">Is it true that try-with-resources closes the <code>ResultSet</code>, statement and connection even when an exception is thrown?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Anything declared in <code>try ( ... )</code> is closed automatically when the block ends, normally or with an exception. Unclosed connections would pile up on the server.</p></details></li>
+      <li><p class="q">In <code>try (Connection c = ...; PreparedStatement ps = ...; ResultSet rs = ...)</code>, in which order are they closed?</p>
+        <ol class="options"><li>Connection, PreparedStatement, ResultSet</li><li>All at the same time</li><li>Only the Connection is closed</li><li>ResultSet, PreparedStatement, Connection</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Resources close in the reverse order of declaration. That makes sense: the <code>ResultSet</code> depends on the statement, which depends on the connection. A is the declaration order, not the closing order.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Never put a real password in source code you share or publish. Read it from an environment variable or a config file kept out of version control.</li>
+      <li>In a Swing app, a slow database call inside a button listener freezes the window, because it runs on the event dispatch thread (see <a href="java-swing-gui.html">Swing GUIs</a>).</li>
+      <li>MariaDB's default port is 3306. If your server uses another one (for example when two database servers run side by side), the URL must match.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Transactions: <code>setAutoCommit(false)</code>, <code>commit()</code> and <code>rollback()</code> to make several changes all-or-nothing</li>
+      <li>Getting an auto-generated id back with <code>Statement.RETURN_GENERATED_KEYS</code></li>
+      <li>Showing a <code>ResultSet</code> in a <code>JTable</code></li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="jdbc-and-mariadb.quiz.json">jdbc-and-mariadb.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

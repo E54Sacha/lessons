@@ -290,6 +290,16 @@
       "page": "cs/java/java-swing-gui.html"
     },
     {
+      "id": "cs/java/jdbc-and-mariadb",
+      "title": "JDBC: connecting Java to a MariaDB database",
+      "subject": "cs",
+      "topic": "java",
+      "created": "2026-12-08",
+      "questions": 17,
+      "quiz": "cs/java/jdbc-and-mariadb.quiz.json",
+      "page": "cs/java/jdbc-and-mariadb.html"
+    },
+    {
       "id": "cs/networking/dhcp-dns-http-end-to-end",
       "title": "DHCP, DNS, HTTP and layered troubleshooting",
       "subject": "cs",

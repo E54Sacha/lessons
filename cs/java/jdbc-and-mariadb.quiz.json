@@ -1,0 +1,172 @@
+{
+  "lesson": "cs/java/jdbc-and-mariadb",
+  "title": "JDBC: connecting Java to a MariaDB database",
+  "subject": "cs",
+  "topic": "java",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "multiple_choice",
+      "question": "What is JDBC?",
+      "options": [
+        "A database server made by Oracle",
+        "A standard Java API for talking to relational databases through a driver",
+        "A version of SQL that only MariaDB understands",
+        "A Swing component for showing tables"
+      ],
+      "answer": 1,
+      "explanation": "JDBC is a set of interfaces in `java.sql`. It is not a database itself (A); each database vendor supplies a driver that implements it."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "A JDBC connection URL for MariaDB starts with `jdbc:_____://`.",
+      "answer": "mariadb",
+      "accept": [],
+      "explanation": "The part after `jdbc:` tells `DriverManager` which driver should handle the URL, for example `jdbc:mariadb://localhost:3306/shop`."
+    },
+    {
+      "id": "q3",
+      "type": "open",
+      "question": "In the URL `jdbc:mariadb://localhost:3306/shop`, what do `localhost`, `3306` and `shop` mean?",
+      "answer": "`localhost` is the computer running the server (here, the same machine), `3306` is the port MariaDB listens on (its default), and `shop` is the name of the database to use.",
+      "explanation": "A JDBC URL names the driver, then the host, the port and the database, in that order."
+    },
+    {
+      "id": "q4",
+      "type": "fill_blank",
+      "question": "To open a connection, you call `DriverManager._____(url, user, password)`.",
+      "answer": "getConnection",
+      "accept": [
+        "getConnection()"
+      ],
+      "explanation": "It returns a `Connection` object, or throws an `SQLException` if the server, user or password is wrong."
+    },
+    {
+      "id": "q5",
+      "type": "true_false",
+      "question": "Is it true that a program using `java.sql` can connect to MariaDB without the MariaDB driver jar on the classpath?",
+      "answer": false,
+      "explanation": "`java.sql` only contains interfaces. The code compiles, but at run time no class knows how to speak to MariaDB, so connecting fails."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "The driver jar is missing at run time. What happens when `DriverManager.getConnection` is called with a MariaDB URL?",
+      "options": [
+        "A compile error: cannot find symbol `Connection`",
+        "It returns `null`",
+        "It throws an `SQLException`: \"No suitable driver found\"",
+        "It connects using a built-in default driver"
+      ],
+      "answer": 2,
+      "explanation": "`Connection` is in the JDK, so the code compiles (not A). At run time, no registered driver accepts the URL, so `DriverManager` throws an `SQLException`."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "Which method should run `DELETE FROM plant WHERE stock = 0`?",
+      "options": [
+        "`executeQuery()`",
+        "`next()`",
+        "`getResultSet()`",
+        "`executeUpdate()`"
+      ],
+      "answer": 3,
+      "explanation": "`DELETE` changes rows and sends no rows back, so it uses `executeUpdate()`. `executeQuery()` (A) is for `SELECT`, which returns a `ResultSet`."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "What does `executeUpdate()` return after an `UPDATE` that changes three rows, and why is that useful?",
+      "answer": "It returns the `int` 3, the number of rows affected.",
+      "explanation": "You can check the number: 0 means nothing matched, for example an id that does not exist."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "Is it true that a new `ResultSet` cursor starts on the first row?",
+      "answer": false,
+      "explanation": "It starts before the first row. The first call to `next()` moves it onto row 1, which is why the reading loop is `while (rs.next())`."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "What happens with `ResultSet rs = st.executeQuery(\"SELECT name FROM plant\"); System.out.println(rs.getString(\"name\"));` if the table has rows?",
+      "options": [
+        "An `SQLException`, because `next()` was never called",
+        "It prints the first plant's name",
+        "It prints `null`",
+        "It prints every name, one per line"
+      ],
+      "answer": 0,
+      "explanation": "The cursor is still before the first row, so there is no current row to read from. B is the classic mistake: you must call `rs.next()` first."
+    },
+    {
+      "id": "q11",
+      "type": "open",
+      "question": "A query returns 3 rows. What does `int n = 0; while (rs.next()) n++; System.out.println(n);` print?",
+      "answer": "It prints 3.",
+      "explanation": "`next()` returns `true` three times (once per row) and `false` the fourth time, which ends the loop."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that in `ps.setString(1, name)`, the `1` means the first `?` in the SQL?",
+      "answer": true,
+      "explanation": "JDBC parameter indexes start at 1, not 0. The same goes for column numbers, as in `rs.getInt(1)`."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "SQL is built as `\"SELECT * FROM plant WHERE name = '\" + input + \"'\"` and the user types `x' OR '1'='1`. What happens?",
+      "options": [
+        "No rows come back, because no plant has that name",
+        "Every row comes back, because the condition is now always true",
+        "The program does not compile",
+        "The driver removes the quotes automatically"
+      ],
+      "answer": 1,
+      "explanation": "The input becomes part of the SQL: `WHERE name = 'x' OR '1'='1'`. `'1'='1'` is always true. This is SQL injection. A would be the result with a `PreparedStatement`."
+    },
+    {
+      "id": "q14",
+      "type": "open",
+      "question": "Why does a `PreparedStatement` with `?` placeholders prevent SQL injection?",
+      "answer": "The driver always treats a ? value as data, never as SQL: it either sends it separately from the SQL (server-side prepare) or escapes it safely itself (MariaDB Connector/J's default).",
+      "explanation": "So quotes or `OR` inside the value cannot change the query; they are just characters."
+    },
+    {
+      "id": "q15",
+      "type": "fill_blank",
+      "question": "Almost every JDBC method can throw a checked exception called _____.",
+      "answer": "SQLException",
+      "accept": [
+        "java.sql.SQLException"
+      ],
+      "explanation": "Because it is checked, you must catch it or declare it with `throws SQLException`, as `addPlant` does in the example."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that try-with-resources closes the `ResultSet`, statement and connection even when an exception is thrown?",
+      "answer": true,
+      "explanation": "Anything declared in `try ( ... )` is closed automatically when the block ends, normally or with an exception. Unclosed connections would pile up on the server."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "In `try (Connection c = ...; PreparedStatement ps = ...; ResultSet rs = ...)`, in which order are they closed?",
+      "options": [
+        "Connection, PreparedStatement, ResultSet",
+        "All at the same time",
+        "Only the Connection is closed",
+        "ResultSet, PreparedStatement, Connection"
+      ],
+      "answer": 3,
+      "explanation": "Resources close in the reverse order of declaration. That makes sense: the `ResultSet` depends on the statement, which depends on the connection. A is the declaration order, not the closing order."
+    }
+  ]
+}
