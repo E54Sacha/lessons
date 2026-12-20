@@ -470,6 +470,16 @@
       "page": "cs/software-design/uml-relationships-and-multiplicity.html"
     },
     {
+      "id": "cs/software-design/uml-sequence-diagrams",
+      "title": "UML sequence diagrams",
+      "subject": "cs",
+      "topic": "software-design",
+      "created": "2026-12-08",
+      "questions": 18,
+      "quiz": "cs/software-design/uml-sequence-diagrams.quiz.json",
+      "page": "cs/software-design/uml-sequence-diagrams.html"
+    },
+    {
       "id": "cs/software-design/use-case-diagrams-and-scenarios",
       "title": "Use case diagrams and scenarios",
       "subject": "cs",

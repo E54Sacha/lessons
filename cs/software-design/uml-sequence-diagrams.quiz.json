@@ -1,0 +1,196 @@
+{
+  "lesson": "cs/software-design/uml-sequence-diagrams",
+  "title": "UML sequence diagrams",
+  "subject": "cs",
+  "topic": "software-design",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "The vertical dashed line below each participant, showing it over time, is called a _____.",
+      "answer": "lifeline",
+      "accept": [
+        "life line",
+        "life-line"
+      ],
+      "explanation": "A lifeline shows that the participant exists during that part of the interaction. Time runs down it."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What does an activation bar (a thin rectangle on a lifeline) show?",
+      "options": [
+        "The moment the object is created",
+        "The period during which the object is executing an operation",
+        "That the object is destroyed",
+        "That the message was lost"
+      ],
+      "answer": 1,
+      "explanation": "The bar starts when a message arrives and ends when the work is done, often with a return. Creation is shown by a «create» arrow to a box drawn lower, not by the bar."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that time flows from left to right in a sequence diagram?",
+      "answer": false,
+      "explanation": "Time flows from top to bottom. The left-to-right order of the lifelines is only a layout choice (the actor usually goes on the left)."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that an actor in a sequence diagram must be drawn as a box, exactly like an object?",
+      "answer": false,
+      "explanation": "An actor is usually drawn as a stick figure with its name. Objects are boxes named name:Class or :Class."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "In this picture, which arrow is an asynchronous message?",
+      "figure": "<svg viewBox='0 0 300 150' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Three arrows between two lifelines: arrow 1 is a solid line with a filled arrowhead, arrow 2 is a dashed line with an open arrowhead, arrow 3 is a solid line with an open arrowhead'><line x1='50' y1='10' x2='50' y2='145' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><line x1='270' y1='10' x2='270' y2='145' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><text x='22' y='41' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>1</text><line x1='50' y1='35' x2='257' y2='35' stroke='currentColor' stroke-width='2'/><path d='M270 35 L256 29 L256 41 Z' fill='currentColor'/><text x='22' y='86' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>2</text><line x1='50' y1='80' x2='268' y2='80' stroke='currentColor' stroke-width='2' stroke-dasharray='7 5'/><path d='M256 74 L270 80 L256 86' fill='none' stroke='currentColor' stroke-width='2'/><text x='22' y='131' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>3</text><line x1='50' y1='125' x2='268' y2='125' stroke='currentColor' stroke-width='2'/><path d='M256 119 L270 125 L256 131' fill='none' stroke='currentColor' stroke-width='2'/></svg>",
+      "options": [
+        "Arrow 1",
+        "Arrow 2",
+        "Arrow 3",
+        "None of them"
+      ],
+      "answer": 2,
+      "explanation": "Arrow 3 is a solid line with an open arrowhead: an asynchronous message. Arrow 1 (filled head) is synchronous, and arrow 2 (dashed) is a return."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "What is the difference between a synchronous and an asynchronous message?",
+      "answer": "With a synchronous message, the sender waits until the receiver has finished (and usually gets a return). With an asynchronous message, the sender carries on right away without waiting.",
+      "explanation": "A synchronous message is like a phone call, an asynchronous one like a text message. Notation: filled arrowhead versus open arrowhead."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that a return message is drawn as a dashed line with an open arrowhead?",
+      "answer": true,
+      "explanation": "The dashed line separates answers from requests. Returns can be left out when they carry nothing important."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "In this diagram, what does the arrow that leaves a lifeline and comes back to it mean?",
+      "figure": "<svg viewBox='0 0 300 200' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='One object Thermostat with an activation bar; an arrow labelled checkLevel() leaves the bar, goes right, and comes back to a second, smaller bar stacked on the same lifeline'><rect x='60' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='120' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Thermostat</text><line x1='120' y1='44' x2='120' y2='195' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='114' y='60' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='122' y='108' width='12' height='40' fill='#5b7fe0' fill-opacity='0.5' stroke='#5b7fe0' stroke-width='1.5'/><path d='M126 80 H180 V114 H147' fill='none' stroke='currentColor' stroke-width='2'/><path d='M134 114 L148 108 L148 120 Z' fill='currentColor'/><text x='188' y='101' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>checkLevel()</text></svg>",
+      "options": [
+        "A message to another object of the same class",
+        "A return message",
+        "The object is destroyed",
+        "The object calls one of its own operations"
+      ],
+      "answer": 3,
+      "explanation": "It is a self-call: the object sends a message to itself, shown with a second activation bar stacked on the first. It is not a return: returns are dashed and go back to the caller."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "In this diagram, why is the `:Pass` box drawn lower than the `:Reception` box?",
+      "figure": "<svg viewBox='0 0 320 200' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='The Reception object is at the top; a dashed arrow labelled create goes from its lifeline to the Pass box, which is drawn further down the page'><rect x='15' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='75' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Reception</text><line x1='75' y1='44' x2='75' y2='195' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='69' y='60' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='200' y='92' width='90' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='245' y='114' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Pass</text><line x1='245' y1='126' x2='245' y2='195' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='239' y='126' width='12' height='18' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><line x1='81' y1='109' x2='198' y2='109' stroke='currentColor' stroke-width='2' stroke-dasharray='7 5'/><path d='M186 103 L200 109 L186 115' fill='none' stroke='currentColor' stroke-width='2'/><text x='140' y='100' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>«create»</text></svg>",
+      "options": [
+        "The Pass object only starts to exist when the «create» message arrives",
+        "The Pass object is less important",
+        "The Pass object is an external system",
+        "The Pass object is destroyed at that point"
+      ],
+      "answer": 0,
+      "explanation": "A participant's box sits at the height where its life begins. Objects that exist from the start are at the top; a created object appears where the «create» arrow reaches it."
+    },
+    {
+      "id": "q10",
+      "type": "fill_blank",
+      "question": "A rectangle with an operator such as alt, opt or loop in its corner is called a combined _____.",
+      "answer": "fragment",
+      "accept": [
+        "fragments"
+      ],
+      "explanation": "A combined fragment frames a group of messages and says how they run: as a choice (alt), optionally (opt) or repeatedly (loop)."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Which fragment fits \"if the payment is accepted, confirm the order; otherwise show an error\"?",
+      "options": [
+        "opt",
+        "loop",
+        "alt",
+        "par"
+      ],
+      "answer": 2,
+      "explanation": "alt has several parts with guards, like if / else, and exactly one part runs. opt is tempting, but it has only one part (an if with no else), so it cannot show the error branch."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that an opt fragment has two operands, one for when the guard is true and one for when it is false?",
+      "answer": false,
+      "explanation": "opt has a single operand: it runs if the guard is true, otherwise nothing happens. Two branches need alt."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "In this diagram, the order holds 4 plants. How many times is `pack(plant)` sent?",
+      "figure": "<svg viewBox='0 0 320 190' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Shop and Packer lifelines; a loop frame with the guard for each plant in order contains one message pack(plant) from Shop to Packer'><rect x='10' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='70' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Shop</text><rect x='180' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Packer</text><line x1='70' y1='44' x2='70' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><line x1='240' y1='44' x2='240' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='64' y='56' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='234' y='122' width='12' height='22' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='30' y='72' width='280' height='86' fill='none' stroke='#9b6be0' stroke-width='1.5'/><path d='M30 72 H82 V86 L74 94 H30 Z' fill='#9b6be0' fill-opacity='0.2' stroke='#9b6be0' stroke-width='1.5'/><text x='37' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#9b6be0'>loop</text><text x='90' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#9b6be0'>[for each plant in order]</text><line x1='76' y1='122' x2='221' y2='122' stroke='currentColor' stroke-width='2'/><path d='M234 122 L220 116 L220 128 Z' fill='currentColor'/><text x='155' y='114' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>pack(plant)</text></svg>",
+      "options": [
+        "Once",
+        "0 or 1 time",
+        "5 times",
+        "4 times"
+      ],
+      "answer": 3,
+      "explanation": "The loop repeats its content once per plant, as its guard says, so 4 times. \"0 or 1 time\" would be an opt fragment."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "In this diagram, how many times can `wrap(order)` be sent for one order?",
+      "figure": "<svg viewBox='0 0 320 190' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Shop and Wrapper lifelines; an opt frame with the guard gift wrap wanted contains one message wrap(order) from Shop to Wrapper'><rect x='10' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='70' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Shop</text><rect x='180' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Wrapper</text><line x1='70' y1='44' x2='70' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><line x1='240' y1='44' x2='240' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='64' y='56' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='234' y='122' width='12' height='22' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='30' y='72' width='280' height='86' fill='none' stroke='#e8792b' stroke-width='1.5'/><path d='M30 72 H72 V86 L64 94 H30 Z' fill='#e8792b' fill-opacity='0.2' stroke='#e8792b' stroke-width='1.5'/><text x='37' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#e8792b'>opt</text><text x='80' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#e8792b'>[gift wrap wanted]</text><line x1='76' y1='122' x2='221' y2='122' stroke='currentColor' stroke-width='2'/><path d='M234 122 L220 116 L220 128 Z' fill='currentColor'/><text x='155' y='114' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>wrap(order)</text></svg>",
+      "options": [
+        "Exactly once",
+        "Zero or one time",
+        "Always twice",
+        "Once per plant"
+      ],
+      "answer": 1,
+      "explanation": "An opt fragment runs its content once if the guard [gift wrap wanted] is true, and not at all otherwise. \"Exactly once\" ignores the guard."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "In a combined fragment, what is a guard and where is it written?",
+      "answer": "A guard is a true/false condition written in square brackets, like [stock > 0], at the top of an operand. That operand runs only if the condition is true.",
+      "explanation": "In an alt, the last operand often has the guard [else]."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "How do you turn a written scenario into a sequence diagram?",
+      "answer": "Put the actor and the objects that exist from the start across the top (objects created during the scenario go lower, where the «create» arrow reaches them), then turn each step of the scenario, in order, into a message from top to bottom. Add returns where the answer matters, and fragments for conditions or repeats.",
+      "explanation": "One step usually becomes one or two messages; preconditions are not messages, they are what is already true before the first one."
+    },
+    {
+      "id": "q17",
+      "type": "true_false",
+      "question": "Is it true that each message an object receives should match an operation in that object's class?",
+      "answer": true,
+      "explanation": "A message is a call, so the receiver must know how to handle it: its class needs that operation. Drawing sequence diagrams is a good way to find operations missing from the class diagram."
+    },
+    {
+      "id": "q18",
+      "type": "multiple_choice",
+      "question": "An object of class `Locker` receives the message `open()`. Where must `open()` be declared?",
+      "options": [
+        "In the Locker class, as an operation",
+        "In the class of the object that sends it",
+        "In the actor that started the scenario",
+        "Nowhere: message names are free text"
+      ],
+      "answer": 0,
+      "explanation": "The operation belongs to the receiver, because the receiver does the work. Putting it in the sender's class is the classic mistake."
+    }
+  ]
+}

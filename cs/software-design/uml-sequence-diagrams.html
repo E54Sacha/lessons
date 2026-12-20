@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UML sequence diagrams · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="software-design">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="uml-sequence-diagrams.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Software design</nav>
+    <h1><span class="icon">📨</span>UML sequence diagrams</h1>
+    <p class="lede">A picture of one scenario: which objects talk to each other, with which messages, and in what order.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A <strong>sequence diagram</strong> is a UML diagram that shows how objects work together to carry out <strong>one scenario</strong>. Each participant (an actor or an object) gets a vertical line. Each message is a horizontal arrow from the sender to the receiver. You read it from top to bottom: lower means later.</p>
+    <p>A class diagram shows <em>what exists</em> (the structure). A sequence diagram shows <em>what happens</em>, step by step (the behaviour).</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>In a restaurant, you give your order to the waiter, the waiter passes it to the kitchen, and the dish comes back the same way. A sequence diagram writes down that chain: who asks whom, in which order, and who waits for the answer.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-gray"><i class="fa-solid fa-user"></i><span class="tag">Actor</span>Rider</div>
+        <div class="arrow">scanCard()</div>
+        <div class="node c-blue"><i class="fa-solid fa-tablet-screen-button"></i><span class="tag">Object</span>:DockKiosk</div>
+        <div class="arrow">startRental()</div>
+        <div class="node c-blue"><i class="fa-solid fa-gears"></i><span class="tag">Object</span>:RentalService</div>
+        <div class="arrow">unlock()</div>
+        <div class="node c-blue"><i class="fa-solid fa-bicycle"></i><span class="tag">Object</span>:Bike</div>
+      </div>
+      <figcaption>Each message is a request from one participant to the next. The sequence diagram adds the time order and the answers.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Lifeline</dt><dd>The vertical dashed line under a participant; it shows that participant over time.</dd></div>
+      <div><dt>Activation bar</dt><dd>A thin rectangle on a lifeline: the time during which that object is busy running an operation.</dd></div>
+      <div><dt>Synchronous / asynchronous message</dt><dd>Synchronous: the sender waits for the answer (like a phone call). Asynchronous: the sender carries on without waiting (like a text message).</dd></div>
+      <div><dt>Return message</dt><dd>The answer sent back to the caller, drawn as a dashed arrow.</dd></div>
+      <div><dt>Combined fragment</dt><dd>A labelled frame around some messages to show a condition (<code>alt</code>, <code>opt</code>) or a repetition (<code>loop</code>).</dd></div>
+    </dl>
+    <figure class="illus">
+      <svg viewBox="0 0 620 175" role="img" aria-label="The four arrow styles: synchronous is a solid line with a filled head, asynchronous is a solid line with an open head, return is a dashed line with an open head, create is a dashed line with an open head labelled create">
+        <defs>
+          <marker id="kw-fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+          <marker id="kw-open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker>
+        </defs>
+        <g stroke="currentColor" stroke-width="2" fill="none">
+          <line x1="20" y1="30" x2="220" y2="30" marker-end="url(#kw-fill)"/>
+          <line x1="20" y1="72" x2="220" y2="72" marker-end="url(#kw-open)"/>
+          <line x1="20" y1="114" x2="220" y2="114" stroke-dasharray="7 5" marker-end="url(#kw-open)"/>
+          <line x1="20" y1="156" x2="220" y2="156" stroke-dasharray="7 5" marker-end="url(#kw-open)"/>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="14" fill="currentColor">
+          <text x="120" y="22" text-anchor="middle">unlock()</text>
+          <text x="120" y="64" text-anchor="middle">sendReceipt(r)</text>
+          <text x="120" y="106" text-anchor="middle">true</text>
+          <text x="120" y="148" text-anchor="middle">«create»</text>
+          <text x="245" y="35"><tspan font-weight="700">Synchronous</tspan>: solid line, filled head. The caller waits.</text>
+          <text x="245" y="77"><tspan font-weight="700">Asynchronous</tspan>: solid line, open head. No waiting.</text>
+          <text x="245" y="119"><tspan font-weight="700">Return</tspan>: dashed line, open head. The answer.</text>
+          <text x="245" y="161"><tspan font-weight="700">Create</tspan>: dashed, open head, «create». A new object.</text>
+        </g>
+      </svg>
+      <figcaption>Learn these four arrows by heart: the line style and the arrowhead carry the meaning.</figcaption>
+    </figure>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Pick one scenario.</strong> Usually the normal scenario of a use case (see <a href="use-case-diagrams-and-scenarios.html">use case diagrams and scenarios</a>). One diagram shows one path, not every possibility.</li>
+      <li><strong>Line up the participants.</strong> The actor (a stick figure) goes on the left. Objects are boxes named <code>name:Class</code> or just <code>:Class</code>. A lifeline hangs below each one.</li>
+      <li><strong>Turn each step into a message,</strong> from top to bottom. Write it like an operation call: <code>unlock()</code>, <code>startRental(card)</code>. Start an activation bar on the receiver while it works.</li>
+      <li><strong>Add the special arrows.</strong> Dashed returns when the answer matters. A <strong>self-call</strong> is an arrow that loops back to the same lifeline, with a second bar stacked on the first. <strong>Object creation</strong> is a «create» arrow pointing at a box drawn at the height where the object is born.</li>
+      <li><strong>Frame conditions and repeats</strong> with combined fragments. Each part has a <strong>guard</strong>: a condition in square brackets, like <code>[member valid]</code>.</li>
+      <li><strong>Check against the class diagram.</strong> Every message an object receives must be an operation of <em>its</em> class (see <a href="uml-relationships-and-multiplicity.html">relationships</a>: the sender must also know the receiver).</li>
+    </ol>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray active"><i class="fa-solid fa-file-lines"></i>Scenario</div>
+        <div class="stop c-blue"><i class="fa-solid fa-users"></i>Participants</div>
+        <div class="stop c-blue"><i class="fa-solid fa-arrow-down"></i>Messages, top to bottom</div>
+        <div class="stop c-purple"><i class="fa-solid fa-code-branch"></i>Returns and fragments</div>
+        <div class="stop c-green"><i class="fa-solid fa-check"></i>Check the classes</div>
+      </div>
+      <figcaption>From a written scenario to a finished sequence diagram.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-code-branch"></i><div><strong>alt [guard] … [else]</strong><span>If / else: several parts, exactly one runs.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-question"></i><div><strong>opt [guard]</strong><span>If with no else: one part, runs 0 or 1 time.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-rotate"></i><div><strong>loop [guard]</strong><span>Repeats while the guard holds, e.g. [for each item].</span></div></div>
+      </div>
+      <figcaption>The three combined fragments you need most. Parts of an <code>alt</code> are separated by a dashed line.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistakes</strong>
+      <p>Putting an operation in the <em>sender's</em> class instead of the receiver's. Using <code>alt</code> with one part (that is <code>opt</code>). Drawing a solid line for a return. Arrows that go back up the page.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p><strong>Scenario "Rent a bike".</strong> Precondition: the rider has a membership card and a bike is docked.</p>
+    <ol>
+      <li>The rider taps the card on the dock kiosk.</li>
+      <li>The kiosk asks the rental service to start a rental.</li>
+      <li>The service checks the membership.</li>
+      <li>If the member is valid: the service unlocks the bike, creates a rental record, sends a receipt without waiting, and returns the rental number. Otherwise it refuses.</li>
+      <li>The kiosk shows the result to the rider.</li>
+    </ol>
+    <figure class="illus">
+      <svg viewBox="0 0 780 550" role="img" aria-label="Sequence diagram for renting a bike with lifelines Rider, DockKiosk, RentalService, Bike, a created Rental object and Notifier, including a self-call, an alt fragment, a create message and an asynchronous message">
+        <defs>
+          <marker id="sd-fill" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+          <marker id="sd-open" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0 L10 5 L0 10" fill="none" stroke="currentColor" stroke-width="1.5"/></marker>
+        </defs>
+        <!-- lifelines -->
+        <g stroke="#8a94a3" stroke-width="1.5" stroke-dasharray="5 5">
+          <line x1="60" y1="84" x2="60" y2="540"/>
+          <line x1="200" y1="60" x2="200" y2="540"/>
+          <line x1="360" y1="60" x2="360" y2="540"/>
+          <line x1="510" y1="60" x2="510" y2="540"/>
+          <line x1="610" y1="333" x2="610" y2="540"/>
+          <line x1="710" y1="60" x2="710" y2="540"/>
+        </g>
+        <!-- actor -->
+        <g stroke="currentColor" stroke-width="2" fill="none">
+          <circle cx="60" cy="18" r="9"/>
+          <path d="M60 27 V48 M46 35 H74 M60 48 L48 62 M60 48 L72 62"/>
+        </g>
+        <!-- object boxes -->
+        <g fill="#5b7fe0" fill-opacity="0.15" stroke="#5b7fe0" stroke-width="2">
+          <rect x="140" y="24" width="120" height="36" rx="3"/>
+          <rect x="290" y="24" width="140" height="36" rx="3"/>
+          <rect x="470" y="24" width="80" height="36" rx="3"/>
+          <rect x="655" y="24" width="110" height="36" rx="3"/>
+          <rect x="565" y="297" width="90" height="36" rx="3"/>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor" text-anchor="middle">
+          <text x="60" y="78">Rider</text>
+          <text x="200" y="47">:DockKiosk</text>
+          <text x="360" y="47">:RentalService</text>
+          <text x="510" y="47">:Bike</text>
+          <text x="710" y="47">:Notifier</text>
+          <text x="610" y="320">r:Rental</text>
+        </g>
+        <!-- activation bars -->
+        <g fill="#5b7fe0" fill-opacity="0.3" stroke="#5b7fe0" stroke-width="1.5">
+          <rect x="194" y="100" width="12" height="400"/>
+          <rect x="354" y="130" width="12" height="325"/>
+          <rect x="504" y="262" width="12" height="20"/>
+          <rect x="604" y="333" width="12" height="16"/>
+          <rect x="704" y="362" width="12" height="26"/>
+        </g>
+        <rect x="360" y="176" width="12" height="24" fill="#5b7fe0" fill-opacity="0.5" stroke="#5b7fe0" stroke-width="1.5"/>
+        <!-- alt fragment -->
+        <rect x="170" y="215" width="595" height="255" fill="none" stroke="#9b6be0" stroke-width="1.5"/>
+        <path d="M170 215 H212 V229 L204 237 H170 Z" fill="#9b6be0" fill-opacity="0.2" stroke="#9b6be0" stroke-width="1.5"/>
+        <line x1="170" y1="415" x2="765" y2="415" stroke="#9b6be0" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <!-- messages -->
+        <g stroke="currentColor" stroke-width="1.8" fill="none">
+          <line x1="60" y1="100" x2="194" y2="100" marker-end="url(#sd-fill)"/>
+          <line x1="206" y1="130" x2="354" y2="130" marker-end="url(#sd-fill)"/>
+          <path d="M366 150 H410 V188 H372" marker-end="url(#sd-fill)"/>
+          <line x1="366" y1="262" x2="504" y2="262" marker-end="url(#sd-fill)"/>
+          <line x1="504" y1="282" x2="366" y2="282" stroke-dasharray="6 4" marker-end="url(#sd-open)"/>
+          <line x1="366" y1="315" x2="565" y2="315" stroke-dasharray="6 4" marker-end="url(#sd-open)"/>
+          <line x1="366" y1="362" x2="704" y2="362" marker-end="url(#sd-open)"/>
+          <line x1="354" y1="398" x2="206" y2="398" stroke-dasharray="6 4" marker-end="url(#sd-open)"/>
+          <line x1="354" y1="452" x2="206" y2="452" stroke-dasharray="6 4" marker-end="url(#sd-open)"/>
+          <line x1="194" y1="495" x2="60" y2="495" stroke-dasharray="6 4" marker-end="url(#sd-open)"/>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="13" fill="currentColor" text-anchor="middle">
+          <text x="127" y="93">scanCard(card)</text>
+          <text x="280" y="123">startRental(card)</text>
+          <text x="416" y="170" text-anchor="start">checkMember(card)</text>
+          <text x="435" y="255">unlock()</text>
+          <text x="435" y="277">true</text>
+          <text x="465" y="308">«create»</text>
+          <text x="535" y="355">sendReceipt(r)</text>
+          <text x="280" y="391">rentalId</text>
+          <text x="280" y="445">-1 (refused)</text>
+          <text x="127" y="488">result</text>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="13" fill="#9b6be0" font-weight="700">
+          <text x="177" y="231">alt</text>
+          <text x="222" y="252">[member valid]</text>
+          <text x="222" y="434">[else]</text>
+        </g>
+      </svg>
+      <figcaption>The full scenario. Purple = the <code>alt</code> fragment. The <code>r:Rental</code> box starts lower because the object is created at that moment.</figcaption>
+    </figure>
+    <p><strong>How to read it:</strong></p>
+    <ul>
+      <li><code>scanCard</code>, <code>startRental</code> and <code>unlock</code> are synchronous: each caller waits.</li>
+      <li><code>checkMember(card)</code> is a self-call: the service runs one of its own operations (stacked bar).</li>
+      <li>Only one part of the <code>alt</code> runs: the top one if the guard is true, the <code>[else]</code> one otherwise.</li>
+      <li><code>sendReceipt(r)</code> is asynchronous: the service returns <code>rentalId</code> without waiting for the email.</li>
+    </ul>
+    <p>Now collect the messages each lifeline <em>receives</em>. They become the operations of the matching classes (DockKiosk, which receives <code>scanCard</code>, is left out to save space):</p>
+    <figure class="illus">
+      <svg viewBox="0 0 640 250" role="img" aria-label="Class boxes: RentalService with startRental and private checkMember, Bike with unlock, Rental with its constructor, Notifier with sendReceipt">
+        <g fill="#5b7fe0" fill-opacity="0.08" stroke="#5b7fe0" stroke-width="2">
+          <rect x="10" y="10" width="300" height="118"/>
+          <rect x="330" y="10" width="300" height="118"/>
+          <rect x="10" y="140" width="300" height="100"/>
+          <rect x="330" y="140" width="300" height="100"/>
+        </g>
+        <g stroke="#5b7fe0" stroke-width="1.5">
+          <line x1="10" y1="38" x2="310" y2="38"/><line x1="10" y1="80" x2="310" y2="80"/>
+          <line x1="330" y1="38" x2="630" y2="38"/><line x1="330" y1="80" x2="630" y2="80"/>
+          <line x1="10" y1="168" x2="310" y2="168"/><line x1="10" y1="210" x2="310" y2="210"/>
+          <line x1="330" y1="168" x2="630" y2="168"/><line x1="330" y1="210" x2="630" y2="210"/>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor" text-anchor="middle">
+          <text x="160" y="29">RentalService</text>
+          <text x="480" y="29">Bike</text>
+          <text x="160" y="159">Rental</text>
+          <text x="480" y="159">Notifier</text>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="13" fill="currentColor">
+          <text x="20" y="64">- feePerHour: double</text>
+          <text x="340" y="56">- id: int</text>
+          <text x="340" y="74">- locked: boolean</text>
+          <text x="20" y="185">- start: LocalDateTime</text>
+          <text x="20" y="203">- card: String</text>
+        </g>
+        <g font-family="system-ui,sans-serif" font-size="13" fill="#9b6be0" font-weight="700">
+          <text x="20" y="100">+ startRental(card: String): int</text>
+          <text x="20" y="119">- checkMember(card: String): boolean</text>
+          <text x="340" y="100">+ unlock(): boolean</text>
+          <text x="20" y="230">+ Rental(bike: Bike, card: String)</text>
+          <text x="340" y="230">+ sendReceipt(r: Rental): void</text>
+        </g>
+      </svg>
+      <figcaption>Each received message (purple) is an operation of the receiver's class. The return values (<code>true</code>, <code>rentalId</code>) give the return types.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p><code>checkMember</code> is only ever called by the service on itself, so it can be private (<code>-</code>). A message coming from another object needs an operation the sender can see, usually public (<code>+</code>).</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Shows the order of calls and who is responsible for what.</li>
+        <li>Reveals missing operations and missing links in the class diagram.</li>
+        <li>Bridges a written use case and the real code: each message becomes a method call.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Covers one scenario at a time; many branches make it unreadable.</li>
+        <li>Grows wide and tall quickly, and goes out of date when the code changes.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Communication diagram:</strong> the same messages, numbered 1, 2, 3… on links between objects, with no time axis.</div>
+      <div><strong>Activity diagram:</strong> a flowchart of actions and decisions, better for a workflow than for "who calls whom".</div>
+      <div><strong>Written scenario or pseudocode:</strong> faster to write, but harder to see responsibilities at a glance.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">The vertical dashed line below each participant, showing it over time, is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Lifeline.</strong> A lifeline shows that the participant exists during that part of the interaction. Time runs down it.</p></details></li>
+      <li><p class="q">What does an activation bar (a thin rectangle on a lifeline) show?</p>
+        <ol class="options"><li>The moment the object is created</li><li>The period during which the object is executing an operation</li><li>That the object is destroyed</li><li>That the message was lost</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The bar starts when a message arrives and ends when the work is done, often with a return. Creation is shown by a «create» arrow to a box drawn lower, not by the bar.</p></details></li>
+      <li><p class="q">Is it true that time flows from left to right in a sequence diagram?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Time flows from top to bottom. The left-to-right order of the lifelines is only a layout choice (the actor usually goes on the left).</p></details></li>
+      <li><p class="q">Is it true that an actor in a sequence diagram must be drawn as a box, exactly like an object?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> An actor is usually drawn as a stick figure with its name. Objects are boxes named name:Class or :Class.</p></details></li>
+      <li><p class="q">In this picture, which arrow is an asynchronous message?</p>
+        <div class="q-figure"><svg viewBox='0 0 300 150' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Three arrows between two lifelines: arrow 1 is a solid line with a filled arrowhead, arrow 2 is a dashed line with an open arrowhead, arrow 3 is a solid line with an open arrowhead'><line x1='50' y1='10' x2='50' y2='145' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><line x1='270' y1='10' x2='270' y2='145' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><text x='22' y='41' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>1</text><line x1='50' y1='35' x2='257' y2='35' stroke='currentColor' stroke-width='2'/><path d='M270 35 L256 29 L256 41 Z' fill='currentColor'/><text x='22' y='86' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>2</text><line x1='50' y1='80' x2='268' y2='80' stroke='currentColor' stroke-width='2' stroke-dasharray='7 5'/><path d='M256 74 L270 80 L256 86' fill='none' stroke='currentColor' stroke-width='2'/><text x='22' y='131' font-family='system-ui,sans-serif' font-size='16' font-weight='700' fill='currentColor'>3</text><line x1='50' y1='125' x2='268' y2='125' stroke='currentColor' stroke-width='2'/><path d='M256 119 L270 125 L256 131' fill='none' stroke='currentColor' stroke-width='2'/></svg></div>
+        <ol class="options"><li>Arrow 1</li><li>Arrow 2</li><li>Arrow 3</li><li>None of them</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Arrow 3 is a solid line with an open arrowhead: an asynchronous message. Arrow 1 (filled head) is synchronous, and arrow 2 (dashed) is a return.</p></details></li>
+      <li><p class="q">What is the difference between a synchronous and an asynchronous message?</p>
+        <details><summary>Answer</summary><p>With a synchronous message, the sender waits until the receiver has finished (and usually gets a return). With an asynchronous message, the sender carries on right away without waiting. A synchronous message is like a phone call, an asynchronous one like a text message. Notation: filled arrowhead versus open arrowhead.</p></details></li>
+      <li><p class="q">Is it true that a return message is drawn as a dashed line with an open arrowhead?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The dashed line separates answers from requests. Returns can be left out when they carry nothing important.</p></details></li>
+      <li><p class="q">In this diagram, what does the arrow that leaves a lifeline and comes back to it mean?</p>
+        <div class="q-figure"><svg viewBox='0 0 300 200' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='One object Thermostat with an activation bar; an arrow labelled checkLevel() leaves the bar, goes right, and comes back to a second, smaller bar stacked on the same lifeline'><rect x='60' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='120' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Thermostat</text><line x1='120' y1='44' x2='120' y2='195' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='114' y='60' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='122' y='108' width='12' height='40' fill='#5b7fe0' fill-opacity='0.5' stroke='#5b7fe0' stroke-width='1.5'/><path d='M126 80 H180 V114 H147' fill='none' stroke='currentColor' stroke-width='2'/><path d='M134 114 L148 108 L148 120 Z' fill='currentColor'/><text x='188' y='101' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>checkLevel()</text></svg></div>
+        <ol class="options"><li>A message to another object of the same class</li><li>A return message</li><li>The object is destroyed</li><li>The object calls one of its own operations</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> It is a self-call: the object sends a message to itself, shown with a second activation bar stacked on the first. It is not a return: returns are dashed and go back to the caller.</p></details></li>
+      <li><p class="q">In this diagram, why is the <code>:Pass</code> box drawn lower than the <code>:Reception</code> box?</p>
+        <div class="q-figure"><svg viewBox='0 0 320 200' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='The Reception object is at the top; a dashed arrow labelled create goes from its lifeline to the Pass box, which is drawn further down the page'><rect x='15' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='75' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Reception</text><line x1='75' y1='44' x2='75' y2='195' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='69' y='60' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='200' y='92' width='90' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='245' y='114' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Pass</text><line x1='245' y1='126' x2='245' y2='195' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='239' y='126' width='12' height='18' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><line x1='81' y1='109' x2='198' y2='109' stroke='currentColor' stroke-width='2' stroke-dasharray='7 5'/><path d='M186 103 L200 109 L186 115' fill='none' stroke='currentColor' stroke-width='2'/><text x='140' y='100' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>«create»</text></svg></div>
+        <ol class="options"><li>The Pass object only starts to exist when the «create» message arrives</li><li>The Pass object is less important</li><li>The Pass object is an external system</li><li>The Pass object is destroyed at that point</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> A participant's box sits at the height where its life begins. Objects that exist from the start are at the top; a created object appears where the «create» arrow reaches it.</p></details></li>
+      <li><p class="q">A rectangle with an operator such as alt, opt or loop in its corner is called a combined _____.</p>
+        <details><summary>Answer</summary><p><strong>Fragment.</strong> A combined fragment frames a group of messages and says how they run: as a choice (alt), optionally (opt) or repeatedly (loop).</p></details></li>
+      <li><p class="q">Which fragment fits "if the payment is accepted, confirm the order; otherwise show an error"?</p>
+        <ol class="options"><li>opt</li><li>loop</li><li>alt</li><li>par</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> alt has several parts with guards, like if / else, and exactly one part runs. opt is tempting, but it has only one part (an if with no else), so it cannot show the error branch.</p></details></li>
+      <li><p class="q">Is it true that an opt fragment has two operands, one for when the guard is true and one for when it is false?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> opt has a single operand: it runs if the guard is true, otherwise nothing happens. Two branches need alt.</p></details></li>
+      <li><p class="q">In this diagram, the order holds 4 plants. How many times is <code>pack(plant)</code> sent?</p>
+        <div class="q-figure"><svg viewBox='0 0 320 190' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Shop and Packer lifelines; a loop frame with the guard for each plant in order contains one message pack(plant) from Shop to Packer'><rect x='10' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='70' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Shop</text><rect x='180' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Packer</text><line x1='70' y1='44' x2='70' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><line x1='240' y1='44' x2='240' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='64' y='56' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='234' y='122' width='12' height='22' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='30' y='72' width='280' height='86' fill='none' stroke='#9b6be0' stroke-width='1.5'/><path d='M30 72 H82 V86 L74 94 H30 Z' fill='#9b6be0' fill-opacity='0.2' stroke='#9b6be0' stroke-width='1.5'/><text x='37' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#9b6be0'>loop</text><text x='90' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#9b6be0'>[for each plant in order]</text><line x1='76' y1='122' x2='221' y2='122' stroke='currentColor' stroke-width='2'/><path d='M234 122 L220 116 L220 128 Z' fill='currentColor'/><text x='155' y='114' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>pack(plant)</text></svg></div>
+        <ol class="options"><li>Once</li><li>0 or 1 time</li><li>5 times</li><li>4 times</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The loop repeats its content once per plant, as its guard says, so 4 times. "0 or 1 time" would be an opt fragment.</p></details></li>
+      <li><p class="q">In this diagram, how many times can <code>wrap(order)</code> be sent for one order?</p>
+        <div class="q-figure"><svg viewBox='0 0 320 190' xmlns='http://www.w3.org/2000/svg' role='img' aria-label='Shop and Wrapper lifelines; an opt frame with the guard gift wrap wanted contains one message wrap(order) from Shop to Wrapper'><rect x='10' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='70' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Shop</text><rect x='180' y='10' width='120' height='34' rx='3' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='32' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='700' fill='currentColor'>:Wrapper</text><line x1='70' y1='44' x2='70' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><line x1='240' y1='44' x2='240' y2='185' stroke='#8a94a3' stroke-width='1.5' stroke-dasharray='5 5'/><rect x='64' y='56' width='12' height='120' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='234' y='122' width='12' height='22' fill='#5b7fe0' fill-opacity='0.3' stroke='#5b7fe0' stroke-width='1.5'/><rect x='30' y='72' width='280' height='86' fill='none' stroke='#e8792b' stroke-width='1.5'/><path d='M30 72 H72 V86 L64 94 H30 Z' fill='#e8792b' fill-opacity='0.2' stroke='#e8792b' stroke-width='1.5'/><text x='37' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#e8792b'>opt</text><text x='80' y='88' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='#e8792b'>[gift wrap wanted]</text><line x1='76' y1='122' x2='221' y2='122' stroke='currentColor' stroke-width='2'/><path d='M234 122 L220 116 L220 128 Z' fill='currentColor'/><text x='155' y='114' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' fill='currentColor'>wrap(order)</text></svg></div>
+        <ol class="options"><li>Exactly once</li><li>Zero or one time</li><li>Always twice</li><li>Once per plant</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> An opt fragment runs its content once if the guard [gift wrap wanted] is true, and not at all otherwise. "Exactly once" ignores the guard.</p></details></li>
+      <li><p class="q">In a combined fragment, what is a guard and where is it written?</p>
+        <details><summary>Answer</summary><p>A guard is a true/false condition written in square brackets, like [stock &gt; 0], at the top of an operand. That operand runs only if the condition is true. In an alt, the last operand often has the guard [else].</p></details></li>
+      <li><p class="q">How do you turn a written scenario into a sequence diagram?</p>
+        <details><summary>Answer</summary><p>Put the actor and the objects that exist from the start across the top (objects created during the scenario go lower, where the «create» arrow reaches them), then turn each step of the scenario, in order, into a message from top to bottom. Add returns where the answer matters, and fragments for conditions or repeats. One step usually becomes one or two messages; preconditions are not messages, they are what is already true before the first one.</p></details></li>
+      <li><p class="q">Is it true that each message an object receives should match an operation in that object's class?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A message is a call, so the receiver must know how to handle it: its class needs that operation. Drawing sequence diagrams is a good way to find operations missing from the class diagram.</p></details></li>
+      <li><p class="q">An object of class <code>Locker</code> receives the message <code>open()</code>. Where must <code>open()</code> be declared?</p>
+        <ol class="options"><li>In the Locker class, as an operation</li><li>In the class of the object that sends it</li><li>In the actor that started the scenario</li><li>Nowhere: message names are free text</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The operation belongs to the receiver, because the receiver does the work. Putting it in the sender's class is the classic mistake.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>An object that is destroyed during the scenario has its lifeline end with a large <strong>X</strong>.</li>
+      <li>In UML 2, object names in sequence diagrams are not underlined (older books underline them).</li>
+      <li>Returns are optional: show them when the value is used later, like <code>rentalId</code> here.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="uml-to-java-classes.html">From UML to Java classes</a>: each message becomes a method call in code.</li>
+      <li><a href="use-case-diagrams-and-scenarios.html">Use case diagrams and scenarios</a>: where the scenario comes from.</li>
+      <li>The <code>par</code> fragment, <code>ref</code> (reusing another diagram), and communication diagrams.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="uml-sequence-diagrams.quiz.json">uml-sequence-diagrams.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
