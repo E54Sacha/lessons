@@ -470,6 +470,16 @@
       "page": "cs/software-design/uml-relationships-and-multiplicity.html"
     },
     {
+      "id": "cs/software-design/use-case-diagrams-and-scenarios",
+      "title": "Use case diagrams and scenarios",
+      "subject": "cs",
+      "topic": "software-design",
+      "created": "2026-12-08",
+      "questions": 17,
+      "quiz": "cs/software-design/use-case-diagrams-and-scenarios.quiz.json",
+      "page": "cs/software-design/use-case-diagrams-and-scenarios.html"
+    },
+    {
       "id": "cs/web-development/cors",
       "title": "CORS: how browsers let one website call another",
       "subject": "cs",

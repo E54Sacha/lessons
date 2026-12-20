@@ -1,0 +1,142 @@
+{
+  "lesson": "cs/software-design/use-case-diagrams-and-scenarios",
+  "title": "Use case diagrams and scenarios",
+  "subject": "cs",
+  "topic": "software-design",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In a use case diagram, a role outside the system that interacts with it is called an _____.",
+      "answer": "actor",
+      "accept": ["Actor", "actors"],
+      "explanation": "An actor is a role, human or not, drawn as a stick figure outside the system boundary."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that another software system can be an actor?",
+      "answer": true,
+      "explanation": "Anything outside your system that interacts with it is an actor, for example a payment service, often marked «system»."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "What does the rectangle around the use cases represent?",
+      "options": ["The database that stores the data", "A group of actors that work together", "The screen the user sees", "The system boundary: what belongs to the system being built"],
+      "answer": 3,
+      "explanation": "The rectangle is the system boundary: use cases go inside, actors stay outside. It is not a database or a screen; the diagram does not show the internals."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that an actor may be drawn inside the system boundary if it is an employee of the company?",
+      "answer": false,
+      "explanation": "An employee who uses the system is still outside the software. Every actor, staff or not, stays outside the boundary."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Which of these is a well-chosen use case for a parcel locker system?",
+      "options": ["Press the OK button", "Collect a parcel", "Locker database", "Courier"],
+      "answer": 1,
+      "explanation": "\"Collect a parcel\" is a complete goal named verb + noun. Pressing a button is only a step, the database is an internal part, and a courier is an actor."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "What is the difference between a primary actor and a secondary actor?",
+      "answer": "The primary actor starts the use case to reach its own goal. A secondary actor only helps the system complete it.",
+      "explanation": "The primary actor starts the use case to reach its own goal. A secondary actor only helps the system complete it, like a payment service charging a card when a rider returns a bike."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that one use case can be linked to several actors?",
+      "answer": true,
+      "explanation": "A use case often has one primary actor and one or more secondary actors, each linked by a plain line."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "A use case that is always performed as part of another use case is linked with the «_____» relationship.",
+      "answer": "include",
+      "accept": ["Include", "includes"],
+      "explanation": "«include» means the base use case needs the included one every time, like a return that always needs a payment."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "A dashed arrow labelled «include» goes from \"Book appointment\" to \"Check availability\". What does it mean?",
+      "figure": "<svg viewBox='0 0 360 90' role='img' aria-label='Two use cases: a dashed arrow labelled include goes from Book appointment to Check availability'><ellipse cx='80' cy='50' rx='72' ry='24' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='80' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Book appointment</text><ellipse cx='285' cy='50' rx='70' ry='24' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='285' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Check availability</text><line x1='152' y1='50' x2='213' y2='50' stroke='currentColor' stroke-width='1.5' stroke-dasharray='5 4'/><polyline points='204,44 214,50 204,56' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='183' y='36' text-anchor='middle' font-family='system-ui,sans-serif' font-size='11' fill='currentColor'>«include»</text></svg>",
+      "options": ["Every booking also checks availability", "Checking availability sometimes adds a booking", "A booking happens only when the user asks to check availability", "The two use cases never run together"],
+      "answer": 0,
+      "explanation": "With «include», the arrow goes from the base use case to the part it always uses. B reads the arrow backwards, as if it were «extend»."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "In an «extend» relationship, where does the dashed arrow point?",
+      "options": ["From the base use case to the extending use case", "From the actor to the extending use case", "From the extending use case to the base use case", "Nowhere: it has no arrowhead"],
+      "answer": 2,
+      "explanation": "The optional extra points at the base it extends (\"Report damage\" → \"Return bike\"). A is the direction of «include», the most common mix-up."
+    },
+    {
+      "id": "q11",
+      "type": "open",
+      "question": "This diagram of a cash machine has one main design mistake. What is it?",
+      "figure": "<svg viewBox='0 0 340 220' role='img' aria-label='A Customer actor linked to four use cases inside a Cash Machine boundary: Insert card, Type PIN, Choose amount, Take cash'><rect x='115' y='8' width='220' height='204' rx='6' fill='none' stroke='#8a94a3' stroke-width='2'/><text x='225' y='26' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='currentColor'>Cash Machine</text><ellipse cx='230' cy='55' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='59' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Insert card</text><ellipse cx='230' cy='100' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='104' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Type PIN</text><ellipse cx='230' cy='145' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='149' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Choose amount</text><ellipse cx='230' cy='190' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='194' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Take cash</text><circle cx='45' cy='80' r='10' fill='none' stroke='currentColor' stroke-width='2'/><path d='M45 90 V122 M29 100 H61 M45 122 L33 146 M45 122 L57 146' fill='none' stroke='currentColor' stroke-width='2'/><text x='45' y='164' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Customer</text><line x1='61' y1='102' x2='158' y2='55' stroke='currentColor' stroke-width='1.5'/><line x1='61' y1='102' x2='158' y2='100' stroke='currentColor' stroke-width='1.5'/><line x1='61' y1='102' x2='158' y2='145' stroke='currentColor' stroke-width='1.5'/><line x1='61' y1='102' x2='160' y2='190' stroke='currentColor' stroke-width='1.5'/></svg>",
+      "answer": "The ovals are steps, not goals. There should be one use case, \"Withdraw cash\", and the four steps belong in its scenario.",
+      "explanation": "The ovals are steps, not goals: none of them gives the customer a useful result alone. There should be one use case, \"Withdraw cash\", and the four steps belong in its scenario."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "Member is linked to Visitor by a line with a hollow triangle pointing at Visitor. Which use cases can a Member start?",
+      "figure": "<svg viewBox='0 0 340 270' role='img' aria-label='Actor Visitor linked to Browse catalogue; actor Member linked to Rate product; a line with a hollow triangle goes from Member up to Visitor'><rect x='140' y='10' width='195' height='250' rx='6' fill='none' stroke='#8a94a3' stroke-width='2'/><text x='237' y='28' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='currentColor'>Shop System</text><ellipse cx='240' cy='70' rx='80' ry='22' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='74' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Browse catalogue</text><ellipse cx='240' cy='200' rx='70' ry='22' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='204' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Rate product</text><circle cx='55' cy='30' r='10' fill='none' stroke='currentColor' stroke-width='2'/><path d='M55 40 V72 M39 50 H71 M55 72 L43 95 M55 72 L67 95' fill='none' stroke='currentColor' stroke-width='2'/><text x='55' y='112' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Visitor</text><polygon points='55,120 46,135 64,135' fill='none' stroke='currentColor' stroke-width='2'/><line x1='55' y1='135' x2='55' y2='158' stroke='currentColor' stroke-width='2'/><circle cx='55' cy='170' r='10' fill='none' stroke='currentColor' stroke-width='2'/><path d='M55 180 V212 M39 190 H71 M55 212 L43 235 M55 212 L67 235' fill='none' stroke='currentColor' stroke-width='2'/><text x='55' y='252' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Member</text><line x1='71' y1='50' x2='160' y2='70' stroke='currentColor' stroke-width='1.5'/><line x1='71' y1='190' x2='170' y2='200' stroke='currentColor' stroke-width='1.5'/></svg>",
+      "options": ["Only Rate product", "Only Browse catalogue", "Neither: only Visitors start use cases", "Both Browse catalogue and Rate product"],
+      "answer": 3,
+      "explanation": "Actor generalization means the specialised actor (Member) inherits all use cases of the general one (Visitor) and adds its own. A forgets the inherited ones."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that an «extend» use case runs every time its base use case runs?",
+      "answer": false,
+      "explanation": "«extend» is for optional behaviour that runs only under a condition, like reporting damage only when the bike is damaged. \"Every time\" is «include»."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "A condition that must already be true before a use case starts is called a _____.",
+      "answer": "precondition",
+      "accept": ["Precondition", "pre-condition", "pre condition"],
+      "explanation": "For example, \"the rider has a ride in progress\" must hold before returning a bike. What is true at the end is a postcondition."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "In a use case description, \"the card is refused, so the system asks for another card\" belongs in which part?",
+      "options": ["The precondition", "An alternative flow", "The normal scenario", "The postcondition"],
+      "answer": 1,
+      "explanation": "It is a path that differs from the normal, successful one, so it is an alternative flow. The normal scenario describes only the success path."
+    },
+    {
+      "id": "q16",
+      "type": "open",
+      "question": "Why does a normal scenario not need to cover every possible path of a use case?",
+      "answer": "Because a scenario is one concrete example of a successful run; the other paths are written as alternative flows.",
+      "explanation": "A scenario is one concrete example of a successful run. The other paths (errors, options) are written separately as alternative flows, which keeps each story short and clear."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "How do you show, in a use case diagram, an external payment service that your system calls?",
+      "options": ["As a use case inside the boundary", "As a class box inside the boundary", "As an actor outside the boundary, often marked «system»", "It is not shown at all"],
+      "answer": 2,
+      "explanation": "It is outside your system and interacts with it, so it is a (secondary) actor. Drawing it inside the boundary would mean you are building it."
+    }
+  ]
+}

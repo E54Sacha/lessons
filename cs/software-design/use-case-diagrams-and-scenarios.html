@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Use case diagrams and scenarios · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="software-design">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="use-case-diagrams-and-scenarios.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Software design</nav>
+    <h1><span class="icon">🎭</span>Use case diagrams and scenarios</h1>
+    <p class="lede">A use case diagram shows who uses a system and what they want from it; a scenario tells, step by step, one way it goes.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Before you design classes, you need to know <strong>what the system must do</strong> and <strong>for whom</strong>. A UML <strong>use case diagram</strong> answers this from the outside. It shows the people and other systems that interact with yours (the <strong>actors</strong>), and the goals they reach with it (the <strong>use cases</strong>). It does not show how the system works inside, or in which order things happen. That order goes in a <strong>scenario</strong>: a short numbered story of one run of a use case.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A restaurant menu lists what you can order (use cases) and who can order (actors). It does not explain the kitchen. The scenario is one waiter's story: "the guest orders soup, the kitchen cooks it, the guest pays".</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-blue"><i class="fa-solid fa-user"></i><span class="tag">Actor</span>Rider</div>
+        <div class="arrow c-blue">wants to</div>
+        <div class="node c-purple"><i class="fa-solid fa-bullseye"></i><span class="tag">Use case</span>Rent a bike</div>
+        <div class="arrow c-green">gets</div>
+        <div class="node c-green"><i class="fa-solid fa-check"></i><span class="tag">Result</span>Unlocked bike</div>
+      </div>
+      <figcaption>A use case is a complete goal: the actor walks away with a useful result.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-user"></i><div><strong>Primary actor</strong><span>Starts the use case to reach its own goal (a rider, a customer).</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-user-gear"></i><div><strong>Secondary actor</strong><span>Helps the system finish the job (a technician, a bank).</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-server"></i><div><strong>External system</strong><span>Another program, still drawn as an actor, often marked «system».</span></div></div>
+      </div>
+      <figcaption>Every actor is outside the system. It is a role, not a specific person.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Actor</dt><dd>A role (human or another system) outside the system that interacts with it, drawn as a stick figure.</dd></div>
+      <div><dt>Use case</dt><dd>A complete goal an actor reaches with the system, drawn as an oval and named verb + noun ("Return bike").</dd></div>
+      <div><dt>System boundary</dt><dd>The rectangle around the use cases: inside is what you build, outside is everything else.</dd></div>
+      <div><dt>«include» / «extend»</dt><dd>Dashed arrows: «include» = always part of another use case; «extend» = optional extra behaviour, only in some cases.</dd></div>
+      <div><dt>Scenario</dt><dd>One concrete run of a use case as numbered steps. The use case description around it adds preconditions (true before) and postconditions (true after).</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Find the actors.</strong> Who or what is outside and talks to the system? Mark the primary actors (they start use cases) and the secondary ones (they help, e.g. a payment service).</li>
+      <li><strong>Draw the boundary</strong> and write the system's name at the top. Actors always stay outside it.</li>
+      <li><strong>List each actor's goals</strong> as ovals inside the boundary. Ask: "Does the actor get something useful when this ends?" If not, it is only a step.</li>
+      <li><strong>Connect</strong> each actor to its use cases with a plain line. One use case can have several actors.</li>
+      <li><strong>Factor out shared or optional parts.</strong> A dashed «include» arrow goes <em>from</em> the base use case <em>to</em> the part it always uses. A dashed «extend» arrow goes <em>from</em> the optional extra <em>to</em> the base. If one actor can do everything another can, plus more, draw <strong>actor generalization</strong>: a line with a hollow triangle pointing at the general actor.</li>
+      <li><strong>Write a scenario</strong> for each use case: preconditions, the normal (successful) steps, postconditions, then alternative flows for what can go differently.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-gray"><i class="fa-solid fa-puzzle-piece"></i>A piece of behaviour B, used by use case A</div>
+        <div class="arrow"></div>
+        <div class="node decision c-blue">Does A need B every time?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-link"></i><span class="tag">«include»</span>Arrow A → B<small>base points to the part</small></div></div>
+        <div class="branch"><span class="chip c-orange">only sometimes</span><div class="node c-orange"><i class="fa-solid fa-code-branch"></i><span class="tag">«extend»</span>Arrow B → A<small>extra points to the base</small></div></div>
+      </div>
+      <figcaption>Choose by asking whether the behaviour always happens. Then remember the arrows point in opposite directions.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistakes</strong>
+      <p>Arrow directions swapped for «extend». An actor drawn inside the boundary (an employee who uses the system is still an actor). Steps like "Type PIN" drawn as separate use cases. Lines between use cases used to show the order of steps.</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">wrong</span><p>Ovals "Scan code", "Open door", "Close door": steps, with no goal reached alone.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">right</span><p>One oval "Collect parcel". The steps go into its scenario.</p></div>
+      </div>
+      <figcaption>Use cases are goals. Steps belong in the scenario.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A city bike-share system. Riders rent and return bikes. Members are riders who can also buy a monthly pass. An outside payment service charges cards.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 760 450" role="img" aria-label="Use case diagram of a Bike-Share System. Outside the boundary: Rider and Member on the left, Member generalizing to Rider; Payment Service, marked system, on the right. Inside: Rent bike includes Log in; Return bike includes Pay for ride; Report damage extends Return bike; Buy monthly pass. Rider is linked to Rent bike and Return bike, Member to Buy monthly pass, Payment Service to Pay for ride and Buy monthly pass.">
+        <rect x="190" y="15" width="410" height="420" rx="6" class="svg-box"/>
+        <text x="395" y="42" text-anchor="middle" class="svg-strong">Bike-Share System</text>
+        <!-- use cases -->
+        <ellipse cx="290" cy="90" rx="70" ry="24" class="svg-accent"/><text x="290" y="95" text-anchor="middle" class="svg-text" style="font-size:14px">Rent bike</text>
+        <ellipse cx="500" cy="90" rx="62" ry="24" class="svg-accent"/><text x="500" y="95" text-anchor="middle" class="svg-text" style="font-size:14px">Log in</text>
+        <ellipse cx="290" cy="200" rx="70" ry="24" class="svg-accent"/><text x="290" y="205" text-anchor="middle" class="svg-text" style="font-size:14px">Return bike</text>
+        <ellipse cx="500" cy="200" rx="62" ry="24" class="svg-accent"/><text x="500" y="205" text-anchor="middle" class="svg-text" style="font-size:14px">Pay for ride</text>
+        <ellipse cx="500" cy="300" rx="62" ry="24" class="svg-accent"/><text x="500" y="305" text-anchor="middle" class="svg-text" style="font-size:14px">Report damage</text>
+        <ellipse cx="390" cy="385" rx="78" ry="24" class="svg-accent"/><text x="390" y="390" text-anchor="middle" class="svg-text" style="font-size:14px">Buy monthly pass</text>
+        <!-- include / extend -->
+        <line x1="360" y1="90" x2="437" y2="90" class="svg-line" style="stroke-dasharray:6 4"/><polyline points="427,84 437,90 427,96" class="svg-line"/>
+        <text x="398" y="80" text-anchor="middle" class="svg-label" style="font-size:12px">«include»</text>
+        <line x1="360" y1="200" x2="437" y2="200" class="svg-line" style="stroke-dasharray:6 4"/><polyline points="427,194 437,200 427,206" class="svg-line"/>
+        <text x="398" y="190" text-anchor="middle" class="svg-label" style="font-size:12px">«include»</text>
+        <line x1="442" y1="290" x2="348" y2="214" class="svg-line" style="stroke-dasharray:6 4"/><polyline points="359.5,215.8 348,214 351.9,225" class="svg-line"/>
+        <text x="404" y="248" class="svg-label" style="font-size:12px">«extend»</text>
+        <!-- Rider -->
+        <circle cx="80" cy="70" r="11" class="svg-line" style="stroke:var(--text)"/>
+        <path d="M80 81 V115 M62 92 H98 M80 115 L66 140 M80 115 L94 140" class="svg-line" style="stroke:var(--text)"/>
+        <text x="80" y="158" text-anchor="middle" class="svg-text" style="font-size:14px">Rider</text>
+        <!-- Member, generalizes to Rider -->
+        <circle cx="80" cy="320" r="11" class="svg-line" style="stroke:var(--text)"/>
+        <path d="M80 331 V365 M62 342 H98 M80 365 L66 390 M80 365 L94 390" class="svg-line" style="stroke:var(--text)"/>
+        <text x="80" y="408" text-anchor="middle" class="svg-text" style="font-size:14px">Member</text>
+        <line x1="80" y1="186" x2="80" y2="305" class="svg-line" style="stroke:var(--text)"/>
+        <polygon points="80,168 70,186 90,186" style="fill:var(--surface-2);stroke:var(--text);stroke-width:2"/>
+        <!-- Payment Service -->
+        <circle cx="690" cy="190" r="11" class="svg-line" style="stroke:var(--text)"/>
+        <path d="M690 201 V235 M672 212 H708 M690 235 L676 260 M690 235 L704 260" class="svg-line" style="stroke:var(--text)"/>
+        <text x="690" y="278" text-anchor="middle" class="svg-label" style="font-size:12px">«system»</text>
+        <text x="690" y="296" text-anchor="middle" class="svg-text" style="font-size:14px">Payment Service</text>
+        <!-- associations -->
+        <line x1="98" y1="92" x2="220" y2="90" class="svg-line" style="stroke:var(--text)"/>
+        <line x1="98" y1="96" x2="222" y2="195" class="svg-line" style="stroke:var(--text)"/>
+        <line x1="98" y1="345" x2="316" y2="378" class="svg-line" style="stroke:var(--text)"/>
+        <line x1="672" y1="212" x2="562" y2="202" class="svg-line" style="stroke:var(--text)"/>
+        <line x1="676" y1="240" x2="466" y2="378" class="svg-line" style="stroke:var(--text)"/>
+      </svg>
+      <figcaption>Every rental needs a login and every return needs a payment (always: «include»). Included use cases like "Log in" are the one exception to the goal rule: they are shared fragments, never started on their own. A damage report happens only when the bike is damaged (sometimes: «extend»). Member inherits Rider's use cases through the hollow triangle.</figcaption>
+    </figure>
+    <h3>Use case "Return bike": normal scenario</h3>
+    <p><strong>Primary actor:</strong> Rider. <strong>Secondary actor:</strong> Payment Service.<br>
+    <strong>Preconditions:</strong> the rider is logged in and has a ride in progress.</p>
+    <ol>
+      <li>The rider pushes the bike into a free dock at a station.</li>
+      <li>The system detects the bike and locks it.</li>
+      <li>The system ends the ride and computes the fare: 25 minutes, $2.50.</li>
+      <li>The system sends the $2.50 charge to the payment service (included "Pay for ride").</li>
+      <li>The payment service approves the charge.</li>
+      <li>The system shows the receipt on the rider's phone.</li>
+    </ol>
+    <p><strong>Postconditions:</strong> the bike is locked and available at the station, the ride is closed, the payment is recorded.</p>
+    <h3>Alternative flows</h3>
+    <ul>
+      <li><strong>1a. Station full:</strong> the system shows the nearest station with a free dock; the rider goes there and the scenario restarts at step 1.</li>
+      <li><strong>2a. Bike damaged:</strong> the rider reports it ("Report damage" extends here); the system marks the bike out of service, then continues at step 3.</li>
+      <li><strong>5a. Card refused:</strong> the system asks the rider for another card, and the ride stays unpaid until then.</li>
+    </ul>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p>A normal scenario is one example of success, with real values ($2.50). It does not need to cover every case: that is the job of the alternative flows. A scenario can later become a <a href="uml-sequence-diagrams.html">sequence diagram</a>.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Clients can read it with almost no training, so you can check the requirements with them early.</li>
+        <li>It fixes the scope: what is inside the boundary gets built, the rest does not.</li>
+        <li>Scenarios lead directly to sequence diagrams, test cases and class operations.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>The diagram alone says nothing about order, data or rules: you need the scenarios.</li>
+        <li>Beginners overuse «include» / «extend» and end up drawing a flowchart.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>User stories:</strong> one sentence per need ("As a rider, I want to return a bike so that I stop paying"), common in agile teams.</div>
+      <div><strong>Activity diagrams:</strong> show the flow of steps and decisions of a use case as a chart.</div>
+      <div><strong>Sequence diagrams:</strong> show the messages between the actor and objects for one scenario (<a href="uml-sequence-diagrams.html">next lesson</a>).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In a use case diagram, a role outside the system that interacts with it is called an _____.</p>
+        <details><summary>Answer</summary><p><strong>Actor.</strong> An actor is a role, human or not, drawn as a stick figure outside the system boundary.</p></details></li>
+      <li><p class="q">Is it true that another software system can be an actor?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Anything outside your system that interacts with it is an actor, for example a payment service, often marked «system».</p></details></li>
+      <li><p class="q">What does the rectangle around the use cases represent?</p>
+        <ol class="options"><li>The database that stores the data</li><li>A group of actors that work together</li><li>The screen the user sees</li><li>The system boundary: what belongs to the system being built</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The rectangle is the system boundary: use cases go inside, actors stay outside. It is not a database or a screen; the diagram does not show the internals.</p></details></li>
+      <li><p class="q">Is it true that an actor may be drawn inside the system boundary if it is an employee of the company?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> An employee who uses the system is still outside the software. Every actor, staff or not, stays outside the boundary.</p></details></li>
+      <li><p class="q">Which of these is a well-chosen use case for a parcel locker system?</p>
+        <ol class="options"><li>Press the OK button</li><li>Collect a parcel</li><li>Locker database</li><li>Courier</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> "Collect a parcel" is a complete goal named verb + noun. Pressing a button is only a step, the database is an internal part, and a courier is an actor.</p></details></li>
+      <li><p class="q">What is the difference between a primary actor and a secondary actor?</p>
+        <details><summary>Answer</summary><p>The primary actor starts the use case to reach its own goal. A secondary actor only helps the system complete it, like a payment service charging a card when a rider returns a bike.</p></details></li>
+      <li><p class="q">Is it true that one use case can be linked to several actors?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A use case often has one primary actor and one or more secondary actors, each linked by a plain line.</p></details></li>
+      <li><p class="q">A use case that is always performed as part of another use case is linked with the «_____» relationship.</p>
+        <details><summary>Answer</summary><p><strong>Include.</strong> «include» means the base use case needs the included one every time, like a return that always needs a payment.</p></details></li>
+      <li><p class="q">A dashed arrow labelled «include» goes from "Book appointment" to "Check availability". What does it mean?</p>
+        <div class="q-figure"><svg viewBox='0 0 360 90' role='img' aria-label='Two use cases: a dashed arrow labelled include goes from Book appointment to Check availability'><ellipse cx='80' cy='50' rx='72' ry='24' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='80' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Book appointment</text><ellipse cx='285' cy='50' rx='70' ry='24' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='285' y='54' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Check availability</text><line x1='152' y1='50' x2='213' y2='50' stroke='currentColor' stroke-width='1.5' stroke-dasharray='5 4'/><polyline points='204,44 214,50 204,56' fill='none' stroke='currentColor' stroke-width='1.5'/><text x='183' y='36' text-anchor='middle' font-family='system-ui,sans-serif' font-size='11' fill='currentColor'>«include»</text></svg></div>
+        <ol class="options"><li>Every booking also checks availability</li><li>Checking availability sometimes adds a booking</li><li>A booking happens only when the user asks to check availability</li><li>The two use cases never run together</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> With «include», the arrow goes from the base use case to the part it always uses. B reads the arrow backwards, as if it were «extend».</p></details></li>
+      <li><p class="q">In an «extend» relationship, where does the dashed arrow point?</p>
+        <ol class="options"><li>From the base use case to the extending use case</li><li>From the actor to the extending use case</li><li>From the extending use case to the base use case</li><li>Nowhere: it has no arrowhead</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The optional extra points at the base it extends ("Report damage" → "Return bike"). A is the direction of «include», the most common mix-up.</p></details></li>
+      <li><p class="q">This diagram of a cash machine has one main design mistake. What is it?</p>
+        <div class="q-figure"><svg viewBox='0 0 340 220' role='img' aria-label='A Customer actor linked to four use cases inside a Cash Machine boundary: Insert card, Type PIN, Choose amount, Take cash'><rect x='115' y='8' width='220' height='204' rx='6' fill='none' stroke='#8a94a3' stroke-width='2'/><text x='225' y='26' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='currentColor'>Cash Machine</text><ellipse cx='230' cy='55' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='59' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Insert card</text><ellipse cx='230' cy='100' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='104' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Type PIN</text><ellipse cx='230' cy='145' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='149' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Choose amount</text><ellipse cx='230' cy='190' rx='72' ry='17' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='230' y='194' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Take cash</text><circle cx='45' cy='80' r='10' fill='none' stroke='currentColor' stroke-width='2'/><path d='M45 90 V122 M29 100 H61 M45 122 L33 146 M45 122 L57 146' fill='none' stroke='currentColor' stroke-width='2'/><text x='45' y='164' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Customer</text><line x1='61' y1='102' x2='158' y2='55' stroke='currentColor' stroke-width='1.5'/><line x1='61' y1='102' x2='158' y2='100' stroke='currentColor' stroke-width='1.5'/><line x1='61' y1='102' x2='158' y2='145' stroke='currentColor' stroke-width='1.5'/><line x1='61' y1='102' x2='160' y2='190' stroke='currentColor' stroke-width='1.5'/></svg></div>
+        <details><summary>Answer</summary><p>The ovals are steps, not goals: none of them gives the customer a useful result alone. There should be one use case, "Withdraw cash", and the four steps belong in its scenario.</p></details></li>
+      <li><p class="q">Member is linked to Visitor by a line with a hollow triangle pointing at Visitor. Which use cases can a Member start?</p>
+        <div class="q-figure"><svg viewBox='0 0 340 270' role='img' aria-label='Actor Visitor linked to Browse catalogue; actor Member linked to Rate product; a line with a hollow triangle goes from Member up to Visitor'><rect x='140' y='10' width='195' height='250' rx='6' fill='none' stroke='#8a94a3' stroke-width='2'/><text x='237' y='28' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' font-weight='700' fill='currentColor'>Shop System</text><ellipse cx='240' cy='70' rx='80' ry='22' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='74' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Browse catalogue</text><ellipse cx='240' cy='200' rx='70' ry='22' fill='#5b7fe0' fill-opacity='0.15' stroke='#5b7fe0' stroke-width='2'/><text x='240' y='204' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Rate product</text><circle cx='55' cy='30' r='10' fill='none' stroke='currentColor' stroke-width='2'/><path d='M55 40 V72 M39 50 H71 M55 72 L43 95 M55 72 L67 95' fill='none' stroke='currentColor' stroke-width='2'/><text x='55' y='112' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Visitor</text><polygon points='55,120 46,135 64,135' fill='none' stroke='currentColor' stroke-width='2'/><line x1='55' y1='135' x2='55' y2='158' stroke='currentColor' stroke-width='2'/><circle cx='55' cy='170' r='10' fill='none' stroke='currentColor' stroke-width='2'/><path d='M55 180 V212 M39 190 H71 M55 212 L43 235 M55 212 L67 235' fill='none' stroke='currentColor' stroke-width='2'/><text x='55' y='252' text-anchor='middle' font-family='system-ui,sans-serif' font-size='12' fill='currentColor'>Member</text><line x1='71' y1='50' x2='160' y2='70' stroke='currentColor' stroke-width='1.5'/><line x1='71' y1='190' x2='170' y2='200' stroke='currentColor' stroke-width='1.5'/></svg></div>
+        <ol class="options"><li>Only Rate product</li><li>Only Browse catalogue</li><li>Neither: only Visitors start use cases</li><li>Both Browse catalogue and Rate product</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Actor generalization means the specialised actor (Member) inherits all use cases of the general one (Visitor) and adds its own. A forgets the inherited ones.</p></details></li>
+      <li><p class="q">Is it true that an «extend» use case runs every time its base use case runs?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> «extend» is for optional behaviour that runs only under a condition, like reporting damage only when the bike is damaged. "Every time" is «include».</p></details></li>
+      <li><p class="q">A condition that must already be true before a use case starts is called a _____.</p>
+        <details><summary>Answer</summary><p><strong>Precondition.</strong> For example, "the rider has a ride in progress" must hold before returning a bike. What is true at the end is a postcondition.</p></details></li>
+      <li><p class="q">In a use case description, "the card is refused, so the system asks for another card" belongs in which part?</p>
+        <ol class="options"><li>The precondition</li><li>An alternative flow</li><li>The normal scenario</li><li>The postcondition</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> It is a path that differs from the normal, successful one, so it is an alternative flow. The normal scenario describes only the success path.</p></details></li>
+      <li><p class="q">Why does a normal scenario not need to cover every possible path of a use case?</p>
+        <details><summary>Answer</summary><p>Because a scenario is one concrete example of a successful run. The other paths (errors, options) are written separately as alternative flows, which keeps each story short and clear.</p></details></li>
+      <li><p class="q">How do you show, in a use case diagram, an external payment service that your system calls?</p>
+        <ol class="options"><li>As a use case inside the boundary</li><li>As a class box inside the boundary</li><li>As an actor outside the boundary, often marked «system»</li><li>It is not shown at all</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> It is outside your system and interacts with it, so it is a (secondary) actor. Drawing it inside the boundary would mean you are building it.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="uml-sequence-diagrams.html">Sequence diagrams</a>: turning a scenario into messages between objects</li>
+      <li><a href="uml-class-diagrams.html">Class diagrams</a>: finding classes from the nouns of the requirements</li>
+      <li><a href="uml-relationships-and-multiplicity.html">Relationships and multiplicity</a> between classes</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="use-case-diagrams-and-scenarios.quiz.json">use-case-diagrams-and-scenarios.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
