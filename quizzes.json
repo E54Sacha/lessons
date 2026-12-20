@@ -250,6 +250,16 @@
       "page": "cs/devops/docker-and-docker-compose.html"
     },
     {
+      "id": "cs/java/java-basics-types-and-control-flow",
+      "title": "Java basics: types, operators and control flow",
+      "subject": "cs",
+      "topic": "java",
+      "created": "2026-12-08",
+      "questions": 18,
+      "quiz": "cs/java/java-basics-types-and-control-flow.quiz.json",
+      "page": "cs/java/java-basics-types-and-control-flow.html"
+    },
+    {
       "id": "cs/networking/dhcp-dns-http-end-to-end",
       "title": "DHCP, DNS, HTTP and layered troubleshooting",
       "subject": "cs",

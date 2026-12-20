@@ -1,0 +1,188 @@
+{
+  "lesson": "cs/java/java-basics-types-and-control-flow",
+  "title": "Java basics: types, operators and control flow",
+  "subject": "cs",
+  "topic": "java",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "Every Java program starts running in a method named _____.",
+      "answer": "main",
+      "accept": [
+        "main()"
+      ],
+      "explanation": "Its full header is public static void main(String[] args). Without it, java has nowhere to start."
+    },
+    {
+      "id": "q2",
+      "type": "fill_blank",
+      "question": "To read keyboard input, you create `new Scanner(System._____)`.",
+      "answer": "in",
+      "accept": [
+        "System.in"
+      ],
+      "explanation": "System.in is the keyboard input stream, just as System.out is the console output."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that `String` is a primitive type in Java, like `int` and `double`?",
+      "answer": false,
+      "explanation": "String is a class, so its values are objects (hence the capital S). The 8 primitives are lowercase: byte, short, int, long, float, double, char, boolean."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "What does `System.out.println(7 / 2);` print?",
+      "options": [
+        "3.5",
+        "3",
+        "4",
+        "3.0"
+      ],
+      "answer": 1,
+      "explanation": "Both operands are int, so Java does integer division and drops the decimal part (no rounding). 3.5 would need a double operand."
+    },
+    {
+      "id": "q5",
+      "type": "fill_blank",
+      "question": "In Java, the expression `17 % 5` evaluates to _____.",
+      "answer": "2",
+      "accept": [
+        "two"
+      ],
+      "explanation": "% gives the remainder: 17 = 3 × 5 + 2."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "Which expression evaluates to 2.5 in Java?",
+      "options": [
+        "5 / 2",
+        "(double) (5 / 2)",
+        "(int) 5.0 / 2",
+        "(double) 5 / 2"
+      ],
+      "answer": 3,
+      "explanation": "The cast applies to 5 first, so the division is 5.0 / 2 = 2.5. In (double) (5 / 2), 5 / 2 is already 2 before the cast, giving 2.0."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that `int n = 3.7;` compiles and stores 3 in `n`?",
+      "answer": false,
+      "explanation": "It is a compile error (\"possible lossy conversion from double to int\"). Java only narrows with an explicit cast: (int) 3.7 gives 3."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "What does `System.out.println(\"Total: \" + 2 + 3);` print?",
+      "options": [
+        "Total: 23",
+        "Total: 5",
+        "A compile error",
+        "Total: 2 3"
+      ],
+      "answer": 0,
+      "explanation": "+ works left to right: \"Total: \" + 2 is the String \"Total: 2\", then + 3 glues on \"3\". Write (2 + 3) to get 5."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "You use `Scanner` but forgot `import java.util.Scanner;`. Which compiler message do you get?",
+      "options": [
+        "missing return statement",
+        "NullPointerException",
+        "cannot find symbol",
+        "';' expected"
+      ],
+      "answer": 2,
+      "explanation": "The compiler does not know the name Scanner, so it cannot find that symbol. NullPointerException is a runtime error, not a compiler message."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "What is the difference between a compile error and a runtime error?",
+      "answer": "A compile error is found by javac before the program runs (missing semicolon, wrong type), so no program is produced. A runtime error happens while it runs, like dividing an int by zero or typing letters when nextInt() expects a number.",
+      "explanation": "The compiler checks syntax and types only; problems that depend on the actual values or input can only appear while the program runs."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that `if (x = 5)` compiles in Java when `x` is an `int`?",
+      "answer": false,
+      "explanation": "= assigns and gives an int, but if needs a boolean (\"incompatible types\"). Comparison uses ==: if (x == 5)."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "What does `for (int i = 0; i < 5; i += 2) System.out.print(i);` print?",
+      "options": [
+        "0246",
+        "024",
+        "01234",
+        "135"
+      ],
+      "answer": 1,
+      "explanation": "i takes 0, 2, 4; then 6 fails the test i < 5 and the loop stops. 0246 forgets to check the condition before printing 6."
+    },
+    {
+      "id": "q13",
+      "type": "true_false",
+      "question": "Is it true that a `do-while` loop always runs its body at least once, even if the condition is false from the start?",
+      "answer": true,
+      "explanation": "The condition is tested after the body. That makes it ideal for \"ask, then re-ask if invalid\". A while loop tests first and may run zero times."
+    },
+    {
+      "id": "q14",
+      "type": "multiple_choice",
+      "question": "`int d = 1; switch (d) { case 1: System.out.print(\"A\"); case 2: System.out.print(\"B\"); break; default: System.out.print(\"C\"); }` What is printed?",
+      "options": [
+        "A",
+        "ABC",
+        "B",
+        "AB"
+      ],
+      "answer": 3,
+      "explanation": "Case 1 has no break, so execution falls through into case 2, prints B, then stops at break. The default is never reached."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "What does `int a = 10; a = a / 4 * 4; System.out.println(a);` print?",
+      "options": [
+        "10",
+        "2",
+        "8",
+        "10.0"
+      ],
+      "answer": 2,
+      "explanation": "Left to right: 10 / 4 = 2 (integer division), then 2 × 4 = 8. Answering 10 assumes the division keeps decimals."
+    },
+    {
+      "id": "q16",
+      "type": "fill_blank",
+      "question": "In printf, the format specifier _____ prints a double rounded to two decimals.",
+      "answer": "%.2f",
+      "accept": [],
+      "explanation": "f is for decimal numbers and .2 sets two digits after the point: 32.5 prints as 32.50."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Why can `System.out.printf(\"%.2f\", 2.5)` print 2,50 on some computers, and how do you force 2.50?",
+      "answer": "printf uses the computer's default locale, and some languages (French, for example) use a comma as the decimal separator. Pass a locale first: printf(Locale.US, \"%.2f\", 2.5).",
+      "explanation": "Number formatting follows the locale; giving Locale.US explicitly makes the output the same on every machine."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Why does `nextLine()` called right after `nextInt()` often return an empty string?",
+      "answer": "nextInt() reads only the digits and leaves the Enter (newline) in the input. nextLine() then reads up to that newline and returns \"\". Call an extra nextLine() first to consume it.",
+      "explanation": "nextLine() stops at the first newline it sees, and the one left behind by nextInt() is right at the front of the input."
+    }
+  ]
+}

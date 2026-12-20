@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java basics: types, operators and control flow · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="java">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="java-basics-types-and-control-flow.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Java</nav>
+    <h1><span class="icon">☕</span>Java basics: types, operators and control flow</h1>
+    <p class="lede">How a Java program is built and run, how values and types behave, and how <code>if</code>, <code>switch</code> and loops decide what runs next.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A Java program is a set of instructions inside a <code>class</code>. It starts in one special method, <code>main</code>. Every value has a <strong>type</strong> (whole number, decimal, text…) and Java checks those types <em>before</em> the program runs. Then <strong>control flow</strong> (<code>if</code>, <code>switch</code>, loops) decides which lines run, and how many times.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A recipe. The compiler is a strict proofreader: it refuses a recipe that says "add 3 litres of oven". Once the recipe is accepted, the cook follows it line by line, sometimes choosing ("if the dough is sticky…") or repeating ("stir 10 times").</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-blue"><i class="fa-solid fa-file-lines"></i><span class="tag">Source</span>Shop.java<small>you write it</small></div>
+        <div class="arrow c-blue">javac</div>
+        <div class="node c-purple"><i class="fa-solid fa-gears"></i><span class="tag">Bytecode</span>Shop.class<small>if no compile error</small></div>
+        <div class="arrow c-purple">java</div>
+        <div class="node c-green"><i class="fa-solid fa-play"></i><span class="tag">JVM runs main</span>Output<small>runtime errors here</small></div>
+      </div>
+      <figcaption>Compile first, then run. Eclipse does both when you click Run. The file name must match the public class name.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-hashtag"></i><div><strong><code>int</code>, <code>long</code> (also <code>byte</code>, <code>short</code>)</strong><span>Whole numbers: <code>42</code>, <code>-7</code>.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-percent"></i><div><strong><code>double</code>, <code>float</code></strong><span>Decimal numbers: <code>3.75</code>.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-check"></i><div><strong><code>boolean</code>, <code>char</code></strong><span><code>true</code>/<code>false</code>, and one character <code>'A'</code>.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-font"></i><div><strong><code>String</code> (a class, not primitive)</strong><span>Text in double quotes: <code>"Hello"</code>. Capital S.</span></div></div>
+      </div>
+      <figcaption>Blue: the 8 primitive types store a raw value. Purple: <code>String</code> is an object.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Compile error</dt><dd>A mistake <code>javac</code> finds before running, like a missing <code>;</code> or a wrong type.</dd></div>
+      <div><dt>Primitive type</dt><dd>One of 8 built-in, lowercase types (<code>int</code>, <code>double</code>, <code>boolean</code>…) that hold a plain value.</dd></div>
+      <div><dt>Integer division</dt><dd>Dividing two <code>int</code>s drops the decimal part: <code>7 / 2</code> is <code>3</code>. <code>%</code> gives the remainder.</dd></div>
+      <div><dt>Cast</dt><dd>Forcing a value into another type, like <code>(double) 7</code> or <code>(int) 3.9</code> (which gives 3).</dd></div>
+      <div><dt>Control flow</dt><dd>The order lines run in, changed by <code>if</code>, <code>switch</code> and loops.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Structure:</strong> <code>public class Name { public static void main(String[] args) { … } }</code>. Statements end with <code>;</code>, blocks use <code>{ }</code>. Common compile errors: <em>';' expected</em>, <em>cannot find symbol</em> (typo or missing <code>import</code>), <em>incompatible types</em>.</li>
+      <li><strong>Types and operators:</strong> <code>+ - * / %</code>. If both sides are <code>int</code>, the result is <code>int</code>. Java widens <code>int</code> to <code>double</code> by itself, but <code>double</code> to <code>int</code> needs a cast. <code>+</code> with a String glues text: <code>"a" + 1 + 2</code> is <code>"a12"</code>. Compare with <code>== != &lt; &gt;</code>, combine with <code>&amp;&amp; || !</code>.</li>
+      <li><strong>Input:</strong> <code>Scanner in = new Scanner(System.in);</code> then <code>nextInt()</code>, <code>nextDouble()</code>, <code>nextLine()</code>. Needs <code>import java.util.Scanner;</code>.</li>
+      <li><strong>Choices:</strong> <code>if / else if / else</code> tests any <code>boolean</code>. <code>switch</code> compares one value to fixed <code>case</code>s; without <code>break</code>, it "falls through" into the next case.</li>
+      <li><strong>Loops:</strong> <code>for</code> when you know the count, <code>while</code> to repeat while a condition holds, <code>do-while</code> when the body must run at least once (like asking for input).</li>
+      <li><strong>Output:</strong> <code>println</code> adds a new line. <code>printf("%d %.2f %s%n", …)</code> formats: <code>%d</code> int, <code>%.2f</code> two decimals, <code>%s</code> text, <code>%n</code> new line. <code>String.format</code> does the same but returns a String.</li>
+    </ol>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">wrong</span><p><code>double avg = 7 / 2;</code><br>int ÷ int = <code>3</code>, then stored as <code>3.0</code>.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">right</span><p><code>double avg = (double) 7 / 2;</code><br>The cast happens first, so <code>7.0 / 2 = 3.5</code>.</p></div>
+      </div>
+      <figcaption>The type of the result is decided by the operands, not by the variable you store it in.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-orange">Do you know how many turns?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">yes</span><div class="node c-green"><i class="fa-solid fa-list-ol"></i><span class="tag">for</span>count from 0 to n<small>for (int i = 0; i &lt; n; i++)</small></div></div>
+        <div class="branch"><span class="chip c-blue">no</span><div class="node c-blue"><i class="fa-solid fa-rotate"></i><span class="tag">while</span>test, then run<small>may run 0 times</small></div></div>
+        <div class="branch"><span class="chip c-purple">no, run once first</span><div class="node c-purple"><i class="fa-solid fa-rotate-right"></i><span class="tag">do-while</span>run, then test<small>always at least once</small></div></div>
+      </div>
+      <figcaption>Choosing a loop. All three can do the same job; pick the clearest.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>After <code>nextInt()</code>, the Enter key is still waiting. A following <code>nextLine()</code> reads just that and returns <code>""</code>. Call one extra <code>in.nextLine();</code> to throw it away first.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A music festival needs shuttle buses with 40 seats. The program asks how many visitors come, computes the buses, prints departure times and the headliner of a chosen day. File <code>ShuttlePlanner.java</code> (Java 17+):</p>
+<pre><code>import java.util.Locale;
+import java.util.Scanner;
+
+public class ShuttlePlanner {
+    public static void main(String[] args) {
+        Scanner in = new Scanner(System.in);
+        final int SEATS = 40;                      <span class="comment">// final = a constant</span>
+        int people;
+
+        do {                                       <span class="comment">// body runs at least once</span>
+            System.out.print("Festival visitors: ");
+            people = in.nextInt();
+        } while (people &lt;= 0);                     <span class="comment">// ask again if not positive</span>
+
+        int fullBuses = people / SEATS;            <span class="comment">// int / int: 130 / 40 = 3</span>
+        int leftOver = people % SEATS;             <span class="comment">// remainder: 10</span>
+        int buses = fullBuses;
+        if (leftOver &gt; 0) {
+            buses++;                               <span class="comment">// one more bus for the rest</span>
+        }
+        double average = (double) people / buses;  <span class="comment">// cast first: 32.5, not 32.0</span>
+
+        System.out.println("Buses: " + buses + " (" + fullBuses + " full, "
+                + leftOver + " people in the last one)");
+        System.out.printf(Locale.US, "Average: %.2f people per bus%n", average);
+
+        for (int i = 0; i &lt; buses; i++) {
+            int minutes = 18 * 60 + i * 15;        <span class="comment">// one bus every 15 minutes</span>
+            String time = String.format("%02d:%02d", minutes / 60, minutes % 60);
+            System.out.println("Bus " + (i + 1) + " leaves at " + time);
+        }
+
+        System.out.print("Day (1-3): ");
+        int day = in.nextInt();
+        String band;
+        switch (day) {
+            case 1:  band = "The Lantern Owls"; break;
+            case 2:  band = "Neon Tides";       break;
+            case 3:  band = "Copper Moth";      break;
+            default: band = "unknown day";
+        }
+        System.out.println("Headliner: " + band);
+
+        int countdown = 3;
+        while (countdown &gt; 0) {                    <span class="comment">// tested before each turn</span>
+            System.out.print(countdown + "... ");
+            countdown--;
+        }
+        System.out.println("Gates open!");
+        in.close();
+    }
+}</code></pre>
+    <p>Exact console session when the user types <code>-5</code>, then <code>130</code>, then <code>2</code>. <code>Locale.US</code> makes <code>%.2f</code> print a dot, even on a French system (which would print <code>32,50</code>):</p>
+<pre><code>Festival visitors: -5
+Festival visitors: 130
+Buses: 4 (3 full, 10 people in the last one)
+Average: 32.50 people per bus
+Bus 1 leaves at 18:00
+Bus 2 leaves at 18:15
+Bus 3 leaves at 18:30
+Bus 4 leaves at 18:45
+Day (1-3): 2
+Headliner: Neon Tides
+3... 2... 1... Gates open!</code></pre>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-blue"><div class="value">130 / 40 = 3</div><div class="label">integer division</div></div>
+        <div class="stat c-blue"><div class="value">130 % 40 = 10</div><div class="label">remainder</div></div>
+        <div class="stat c-green"><div class="value">4 buses</div><div class="label">3 + 1 for the rest</div></div>
+        <div class="stat c-purple"><div class="value">32.50</div><div class="label">(double) 130 / 4</div></div>
+      </div>
+      <figcaption>The same <code>/</code> and <code>%</code> trick turns 1095 minutes into 18 h and 15 min.</figcaption>
+    </figure>
+    <p>The do-while rejected <code>-5</code> and asked again. Without the cast, <code>average</code> would be <code>32.0</code>. Removing the <code>break</code> after case 2 would make day 2 print "Copper Moth", because the code falls into case 3.</p>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Static types catch many mistakes at compile time, before any user sees them.</li>
+        <li>Three tools (sequence, choice, loop) are enough to write any program.</li>
+        <li><code>printf</code> gives neat, aligned output with fixed decimals.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Verbose: lots of code even for small programs.</li>
+        <li>Silent surprises: integer division, switch fall-through, the <code>nextLine</code> trap.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Arrow switch (Java 14+):</strong> <code>case 2 -&gt; band = "Neon Tides";</code> never falls through and needs no <code>break</code>.</div>
+      <div><strong>Ternary operator:</strong> <code>int buses = leftOver &gt; 0 ? fullBuses + 1 : fullBuses;</code> for a short if/else that picks a value.</div>
+      <div><strong>Other input:</strong> <code>JOptionPane</code> dialogs (see the Swing lesson) or reading a file (see the file I/O lesson).</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">Every Java program starts running in a method named _____.</p>
+        <details><summary>Answer</summary><p><strong>main.</strong> Its full header is <code>public static void main(String[] args)</code>. Without it, <code>java</code> has nowhere to start.</p></details></li>
+      <li><p class="q">To read keyboard input, you create <code>new Scanner(System._____)</code>.</p>
+        <details><summary>Answer</summary><p><strong>in.</strong> <code>System.in</code> is the keyboard input stream, just as <code>System.out</code> is the console output.</p></details></li>
+      <li><p class="q">Is it true that <code>String</code> is a primitive type in Java, like <code>int</code> and <code>double</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> String is a class, so its values are objects (hence the capital S). The 8 primitives are lowercase: byte, short, int, long, float, double, char, boolean.</p></details></li>
+      <li><p class="q">What does <code>System.out.println(7 / 2);</code> print?</p>
+        <ol class="options"><li>3.5</li><li>3</li><li>4</li><li>3.0</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Both operands are int, so Java does integer division and drops the decimal part (no rounding). 3.5 would need a double operand.</p></details></li>
+      <li><p class="q">In Java, the expression <code>17 % 5</code> evaluates to _____.</p>
+        <details><summary>Answer</summary><p><strong>2.</strong> <code>%</code> gives the remainder: 17 = 3 × 5 + 2.</p></details></li>
+      <li><p class="q">Which expression evaluates to 2.5 in Java?</p>
+        <ol class="options"><li>5 / 2</li><li>(double) (5 / 2)</li><li>(int) 5.0 / 2</li><li>(double) 5 / 2</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The cast applies to 5 first, so the division is 5.0 / 2 = 2.5. In B, 5 / 2 is already 2 before the cast, giving 2.0.</p></details></li>
+      <li><p class="q">Is it true that <code>int n = 3.7;</code> compiles and stores 3 in <code>n</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It is a compile error ("possible lossy conversion from double to int"). Java only narrows with an explicit cast: <code>(int) 3.7</code> gives 3.</p></details></li>
+      <li><p class="q">What does <code>System.out.println("Total: " + 2 + 3);</code> print?</p>
+        <ol class="options"><li>Total: 23</li><li>Total: 5</li><li>A compile error</li><li>Total: 2 3</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>+</code> works left to right: "Total: " + 2 is the String "Total: 2", then + 3 glues on "3". Write <code>(2 + 3)</code> to get 5.</p></details></li>
+      <li><p class="q">You use <code>Scanner</code> but forgot <code>import java.util.Scanner;</code>. Which compiler message do you get?</p>
+        <ol class="options"><li>missing return statement</li><li>NullPointerException</li><li>cannot find symbol</li><li>';' expected</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The compiler does not know the name Scanner, so it cannot find that symbol. NullPointerException is a runtime error, not a compiler message.</p></details></li>
+      <li><p class="q">What is the difference between a compile error and a runtime error?</p>
+        <details><summary>Answer</summary><p>A compile error is found by javac before the program runs (missing semicolon, wrong type), so no program is produced. A runtime error happens while it runs, like dividing an int by zero or typing letters when nextInt() expects a number.</p></details></li>
+      <li><p class="q">Is it true that <code>if (x = 5)</code> compiles in Java when <code>x</code> is an <code>int</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> <code>=</code> assigns and gives an int, but if needs a boolean ("incompatible types"). Comparison uses <code>==</code>: <code>if (x == 5)</code>.</p></details></li>
+      <li><p class="q">What does <code>for (int i = 0; i &lt; 5; i += 2) System.out.print(i);</code> print?</p>
+        <ol class="options"><li>0246</li><li>024</li><li>01234</li><li>135</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> i takes 0, 2, 4; then 6 fails the test i &lt; 5 and the loop stops. A forgets to check the condition before printing 6.</p></details></li>
+      <li><p class="q">Is it true that a <code>do-while</code> loop always runs its body at least once, even if the condition is false from the start?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> The condition is tested after the body. That makes it ideal for "ask, then re-ask if invalid". A while loop tests first and may run zero times.</p></details></li>
+      <li><p class="q"><code>int d = 1; switch (d) { case 1: System.out.print("A"); case 2: System.out.print("B"); break; default: System.out.print("C"); }</code> What is printed?</p>
+        <ol class="options"><li>A</li><li>ABC</li><li>B</li><li>AB</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> Case 1 has no break, so execution falls through into case 2, prints B, then stops at break. The default is never reached.</p></details></li>
+      <li><p class="q">What does <code>int a = 10; a = a / 4 * 4; System.out.println(a);</code> print?</p>
+        <ol class="options"><li>10</li><li>2</li><li>8</li><li>10.0</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Left to right: 10 / 4 = 2 (integer division), then 2 × 4 = 8. Answer A assumes the division keeps decimals.</p></details></li>
+      <li><p class="q">In printf, the format specifier _____ prints a double rounded to two decimals.</p>
+        <details><summary>Answer</summary><p><strong>%.2f.</strong> <code>f</code> is for decimal numbers and <code>.2</code> sets two digits after the point: 32.5 prints as 32.50.</p></details></li>
+      <li><p class="q">Why can <code>System.out.printf("%.2f", 2.5)</code> print 2,50 on some computers, and how do you force 2.50?</p>
+        <details><summary>Answer</summary><p>printf uses the computer's default locale, and some languages (French, for example) use a comma as the decimal separator. Pass a locale first: <code>printf(Locale.US, "%.2f", 2.5)</code>.</p></details></li>
+      <li><p class="q">Why does <code>nextLine()</code> called right after <code>nextInt()</code> often return an empty string?</p>
+        <details><summary>Answer</summary><p>nextInt() reads only the digits and leaves the Enter (newline) in the input. nextLine() then reads up to that newline and returns "". Call an extra nextLine() first to consume it.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Constants are written <code>final</code> and in CAPITALS by convention (<code>SEATS</code>), so readers know they never change.</li>
+      <li><code>%n</code> in printf is the safe new line on every operating system; <code>\n</code> also works in the console.</li>
+      <li>In the switch example, <code>band</code> gets a value in every path thanks to <code>default</code>. Without it, using <code>band</code> gives the compile error "variable might not have been initialized".</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="java-strings-arrays-and-arraylist.html">Strings, arrays and ArrayList</a>: storing many values and looping over them</li>
+      <li><a href="java-exceptions-and-file-io.html">Exceptions and file I/O</a>: what happens when the user types "abc" into <code>nextInt()</code></li>
+      <li><a href="../software-design/uml-to-java-classes.html">From UML to Java classes</a>: writing your own classes and objects</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="java-basics-types-and-control-flow.quiz.json">java-basics-types-and-control-flow.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
