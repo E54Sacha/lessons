@@ -460,6 +460,16 @@
       "page": "cs/software-design/uml-class-diagrams.html"
     },
     {
+      "id": "cs/software-design/uml-relationships-and-multiplicity",
+      "title": "UML relationships and multiplicity",
+      "subject": "cs",
+      "topic": "software-design",
+      "created": "2026-12-08",
+      "questions": 18,
+      "quiz": "cs/software-design/uml-relationships-and-multiplicity.quiz.json",
+      "page": "cs/software-design/uml-relationships-and-multiplicity.html"
+    },
+    {
       "id": "cs/web-development/cors",
       "title": "CORS: how browsers let one website call another",
       "subject": "cs",

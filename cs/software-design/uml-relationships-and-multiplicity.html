@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UML relationships and multiplicity · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="software-design">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="uml-relationships-and-multiplicity.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Software design</nav>
+    <h1><span class="icon">🔗</span>UML relationships and multiplicity</h1>
+    <p class="lede">The lines between the boxes of a class diagram say which objects know each other, how many of them, who owns whom, and who is a kind of whom.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A class diagram is more than boxes. The <strong>lines</strong> between the boxes matter just as much. UML has a small set of relationship types, and each one has its own line style and line end. Next to each end of a link you also write a <strong>multiplicity</strong>: how many objects can sit at that end. Learn these six line shapes and the multiplicity rule, and you can read most class diagrams (a seventh, realization, a dashed line with a hollow triangle, shows a class implementing an interface).</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A school class photo. "Each pupil has exactly one teacher, a teacher has 20 to 30 pupils" is an association with multiplicities. "The class is part of the school" is a part-of link. "A teacher is a kind of employee" is a kind-of link. Same people, different kinds of lines.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 600 300" role="img" aria-label="The six UML relationship lines: plain line, line with open arrow, hollow diamond, filled diamond, hollow triangle, dashed line with open arrow" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">
+        <g fill="none" stroke-width="2">
+          <line x1="20" y1="30" x2="200" y2="30" stroke="#5b7fe0"/>
+          <line x1="20" y1="78" x2="200" y2="78" stroke="#5b7fe0"/>
+          <polyline points="188,72 200,78 188,84" stroke="#5b7fe0"/>
+          <line x1="20" y1="126" x2="176" y2="126" stroke="#9b6be0"/>
+          <polygon points="176,126 188,119 200,126 188,133" stroke="#9b6be0"/>
+          <line x1="20" y1="174" x2="176" y2="174" stroke="#e8792b"/>
+          <polygon points="176,174 188,167 200,174 188,181" stroke="#e8792b" fill="#e8792b"/>
+          <line x1="20" y1="222" x2="184" y2="222" stroke="#1f9d63"/>
+          <polygon points="200,222 184,213 184,231" stroke="#1f9d63"/>
+          <line x1="20" y1="270" x2="200" y2="270" stroke="#8a94a3" stroke-dasharray="7 5"/>
+          <polyline points="188,264 200,270 188,276" stroke="#8a94a3"/>
+        </g>
+        <text x="225" y="35"><tspan font-weight="700">Association</tspan>: the two classes are linked</text>
+        <text x="225" y="83"><tspan font-weight="700">Navigable association</tspan>: the left one can reach the right one</text>
+        <text x="225" y="131"><tspan font-weight="700">Aggregation</tspan>: hollow diamond on the whole</text>
+        <text x="225" y="179"><tspan font-weight="700">Composition</tspan>: filled diamond on the whole</text>
+        <text x="225" y="227"><tspan font-weight="700">Generalization</tspan>: triangle points to the parent</text>
+        <text x="225" y="275"><tspan font-weight="700">Dependency</tspan>: dashed arrow, "uses for a moment"</text>
+      </svg>
+      <figcaption>The six relationship lines. The colours here are only to tell them apart; real UML is drawn in one colour.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-purple"><span class="chip c-purple">aggregation</span><p><strong>Playlist ◇ songs.</strong> Delete the playlist: the songs are still in the app.</p></div>
+        <div class="arrow"></div>
+        <div class="side c-orange"><span class="chip c-orange">composition</span><p><strong>Building ◆ rooms.</strong> Demolish the building: its rooms are gone too.</p></div>
+      </div>
+      <figcaption>Both are "has-a" links. The test: can the part live without the whole?</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Association</dt><dd>A lasting link between two classes: their objects know each other (a solid line).</dd></div>
+      <div><dt>Multiplicity</dt><dd>The number of objects allowed at one end of a link, like 1, 0..1, * or 1..*.</dd></div>
+      <div><dt>Aggregation</dt><dd>A weak "has-a": the parts can exist without the whole (hollow diamond on the whole).</dd></div>
+      <div><dt>Composition</dt><dd>A strong "has-a": each part belongs to one whole and is destroyed with it (filled diamond).</dd></div>
+      <div><dt>Generalization</dt><dd>An "is-a" link: the subclass inherits the attributes and operations of its parent (hollow triangle pointing to the parent).</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Draw the association.</strong> A solid line. Give it a name (a verb, with a small ▸ to show the reading direction) or role names at the ends. An open arrowhead adds <strong>navigability</strong>: the object at the tail can find the object at the head. By the usual convention, the end without an arrow is not navigable (strict UML marks that with a small ×).</li>
+      <li><strong>Write a multiplicity at both ends.</strong> Read it like this: "one A is linked to <em>the number at B's end</em> B objects". The number about B sits next to B.</li>
+      <li><strong>Is it "part of"?</strong> Put a diamond on the <em>whole</em>. Ask: can the part exist without the whole? Yes → hollow diamond (aggregation). No → filled diamond (composition). A composed part has only one whole at a time, so the whole's end is 1 (or 0..1).</li>
+      <li><strong>Is it "a kind of"?</strong> Use generalization: a solid line with a hollow triangle on the parent. Never write multiplicities on it.</li>
+      <li><strong>Is it "uses for a moment"?</strong> If A only gets B as a method parameter or a local variable, draw a dependency: a dashed arrow from A to B.</li>
+      <li><strong>Does the link itself have data?</strong> Use an <strong>association class</strong>: a class joined by a dashed line to the middle of the association.</li>
+    </ol>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-circle"></i><div><strong>1</strong><span>exactly one</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-circle-half-stroke"></i><div><strong>0..1</strong><span>zero or one (optional)</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-infinity"></i><div><strong>* (same as 0..*)</strong><span>zero or more, no limit</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-plus"></i><div><strong>1..*</strong><span>at least one</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-ruler-horizontal"></i><div><strong>0..5, 2..4 …</strong><span>any range from min to max</span></div></div>
+      </div>
+      <figcaption>The multiplicities you will meet. The full format is min..max; 1 is short for 1..1 and * for 0..*.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-green"><i class="fa-solid fa-sitemap"></i><div><strong>Is A a kind of B?</strong><span>→ generalization</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-cubes"></i><div><strong>Is B a part that dies with A?</strong><span>→ composition</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-boxes-stacked"></i><div><strong>Is B a part that can live alone?</strong><span>→ aggregation</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-link"></i><div><strong>Does A keep a lasting link to B?</strong><span>→ association</span></div></div>
+        <div class="layer c-gray"><i class="fa-solid fa-arrow-right-long"></i><div><strong>Does A only use B for a moment?</strong><span>→ dependency</span></div></div>
+      </div>
+      <figcaption>Choosing a relationship: ask these questions from top to bottom and stop at the first "yes".</figcaption>
+    </figure>
+    <figure class="illus">
+      <svg viewBox="0 0 560 245" role="img" aria-label="Association class: Athlete and Session joined by a line with 0..* at both ends; a dashed line goes from the middle of that line down to the class Booking, which has bookedOn and attended" font-family="system-ui,sans-serif" font-size="12.5" fill="currentColor">
+        <g fill="#5b7fe0" fill-opacity="0.07" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="20" width="150" height="70"/>
+          <rect x="390" y="20" width="150" height="70"/>
+          <rect x="195" y="130" width="170" height="102"/>
+        </g>
+        <g stroke="currentColor" stroke-width="1.5" fill="none">
+          <line x1="20" y1="48" x2="170" y2="48"/><line x1="20" y1="76" x2="170" y2="76"/>
+          <line x1="390" y1="48" x2="540" y2="48"/><line x1="390" y1="76" x2="540" y2="76"/>
+          <line x1="195" y1="158" x2="365" y2="158"/><line x1="195" y1="204" x2="365" y2="204"/>
+          <line x1="170" y1="55" x2="390" y2="55"/>
+          <line x1="280" y1="55" x2="280" y2="130" stroke-dasharray="6 4"/>
+        </g>
+        <text x="95" y="39" text-anchor="middle" font-weight="700">Athlete</text>
+        <text x="28" y="65">- name: String</text>
+        <text x="465" y="39" text-anchor="middle" font-weight="700">Session</text>
+        <text x="398" y="65">- day: LocalDate</text>
+        <text x="280" y="149" text-anchor="middle" font-weight="700">Booking</text>
+        <text x="203" y="175">- bookedOn: LocalDate</text>
+        <text x="203" y="193">- attended: boolean</text>
+        <text x="203" y="221">+ cancel(): void</text>
+        <text x="178" y="47">0..*</text>
+        <text x="382" y="47" text-anchor="end">0..*</text>
+        <text x="280" y="47" text-anchor="middle" font-style="italic">books ▸</text>
+      </svg>
+      <figcaption>An association class: the booking date and attendance belong to neither the athlete nor the session, but to the link between them.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Putting the multiplicity on the wrong end. "A station docks up to 20 bikes" puts <strong>0..20 next to Bike</strong>, not next to Station.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A bike rental system. Requirements: <em>"The company runs one or more stations and opens new ones. A station docks up to 20 bikes; a bike is docked at one station or none (while it is being ridden). A bike is an e-bike or a city bike. A customer makes rentals; each rental is for one bike. A rental's price is computed with a tariff."</em></p>
+    <figure class="illus">
+      <svg viewBox="0 0 920 500" role="img" aria-label="Bike rental class diagram: RentalCompany composes Station 1 to 1..*; Station aggregates Bike 0..1 to 0..20; EBike and CityBike inherit from Bike; Rental has a navigable association to Bike, * to 1; Customer makes Rental, 1 to 0..*; Rental depends on Tariff" font-family="system-ui,sans-serif" font-size="12.5" fill="currentColor">
+        <g fill="#5b7fe0" fill-opacity="0.07" stroke="currentColor" stroke-width="1.5">
+          <rect x="20" y="20" width="210" height="84"/>
+          <rect x="350" y="20" width="210" height="102"/>
+          <rect x="690" y="20" width="210" height="84"/>
+          <rect x="350" y="190" width="210" height="84"/>
+          <rect x="690" y="190" width="210" height="102"/>
+          <rect x="200" y="380" width="210" height="84"/>
+          <rect x="440" y="380" width="210" height="70"/>
+          <rect x="690" y="380" width="210" height="102"/>
+        </g>
+        <g stroke="currentColor" stroke-width="1.5" fill="none">
+          <line x1="20" y1="48" x2="230" y2="48"/><line x1="20" y1="76" x2="230" y2="76"/>
+          <line x1="350" y1="48" x2="560" y2="48"/><line x1="350" y1="94" x2="560" y2="94"/>
+          <line x1="690" y1="48" x2="900" y2="48"/><line x1="690" y1="76" x2="900" y2="76"/>
+          <line x1="350" y1="218" x2="560" y2="218"/><line x1="350" y1="246" x2="560" y2="246"/>
+          <line x1="690" y1="218" x2="900" y2="218"/><line x1="690" y1="264" x2="900" y2="264"/>
+          <line x1="200" y1="408" x2="410" y2="408"/><line x1="200" y1="436" x2="410" y2="436"/>
+          <line x1="440" y1="408" x2="650" y2="408"/><line x1="440" y1="436" x2="650" y2="436"/>
+          <line x1="690" y1="408" x2="900" y2="408"/><line x1="690" y1="454" x2="900" y2="454"/>
+        </g>
+        <text x="125" y="39" text-anchor="middle" font-weight="700">RentalCompany</text>
+        <text x="28" y="65">- name: String</text>
+        <text x="28" y="93">+ open(addr: String): Station</text>
+        <text x="455" y="39" text-anchor="middle" font-weight="700">Station</text>
+        <text x="358" y="65">- address: String</text>
+        <text x="358" y="83">- capacity: int</text>
+        <text x="358" y="111">+ dock(b: Bike): boolean</text>
+        <text x="795" y="39" text-anchor="middle" font-weight="700">Tariff</text>
+        <text x="698" y="65">- perHour: double</text>
+        <text x="698" y="93">+ discount(h: int): double</text>
+        <text x="455" y="209" text-anchor="middle" font-weight="700">Bike</text>
+        <text x="358" y="235">- serial: String</text>
+        <text x="358" y="263">+ isFree(): boolean</text>
+        <text x="795" y="209" text-anchor="middle" font-weight="700">Rental</text>
+        <text x="698" y="235">- start: LocalDateTime</text>
+        <text x="698" y="253">- end: LocalDateTime</text>
+        <text x="698" y="281">+ price(t: Tariff): double</text>
+        <text x="305" y="399" text-anchor="middle" font-weight="700">EBike</text>
+        <text x="208" y="425">- battery: int</text>
+        <text x="208" y="453">+ charge(): void</text>
+        <text x="545" y="399" text-anchor="middle" font-weight="700">CityBike</text>
+        <text x="448" y="425">- gears: int</text>
+        <text x="795" y="399" text-anchor="middle" font-weight="700">Customer</text>
+        <text x="698" y="425">- name: String</text>
+        <text x="698" y="443">- email: String</text>
+        <text x="698" y="471">+ rent(b: Bike): Rental</text>
+        <g stroke="currentColor" stroke-width="1.5" fill="none">
+          <polygon points="230,62 242,56 254,62 242,68" fill="currentColor"/>
+          <line x1="254" y1="62" x2="350" y2="62"/>
+          <polygon points="455,122 462,134 455,146 448,134"/>
+          <line x1="455" y1="146" x2="455" y2="190"/>
+          <line x1="560" y1="232" x2="690" y2="232"/>
+          <polyline points="572,226 560,232 572,238"/>
+          <line x1="795" y1="190" x2="795" y2="104" stroke-dasharray="6 4"/>
+          <polyline points="789,116 795,104 801,116"/>
+          <line x1="795" y1="292" x2="795" y2="380"/>
+          <polygon points="455,274 445,292 465,292"/>
+          <line x1="455" y1="292" x2="455" y2="330"/>
+          <line x1="305" y1="330" x2="545" y2="330"/>
+          <line x1="305" y1="330" x2="305" y2="380"/>
+          <line x1="545" y1="330" x2="545" y2="380"/>
+        </g>
+        <text x="302" y="55" text-anchor="middle" font-style="italic">runs ▸</text>
+        <text x="260" y="80">1</text>
+        <text x="344" y="80" text-anchor="end">1..*</text>
+        <text x="445" y="172" text-anchor="end" font-style="italic">docks ▾</text>
+        <text x="467" y="141">0..1</text>
+        <text x="467" y="184">0..20</text>
+        <text x="625" y="225" text-anchor="middle" font-style="italic">◂ for</text>
+        <text x="567" y="250">1</text>
+        <text x="684" y="250" text-anchor="end">*</text>
+        <text x="805" y="152">«use»</text>
+        <text x="805" y="309">0..*</text>
+        <text x="805" y="374">1</text>
+        <text x="785" y="340" text-anchor="end" font-style="italic">makes ▴</text>
+      </svg>
+      <figcaption>The diagram (the Customer → Bike dependency from rent() is left out to keep it readable). Every association has a multiplicity at both ends; generalization and dependency have none.</figcaption>
+    </figure>
+    <p>Read each line as two sentences, one per direction:</p>
+    <ul>
+      <li><strong>Composition (◆ on RentalCompany):</strong> a company runs 1..* stations; each station belongs to exactly 1 company. Close the company and its stations disappear from the system. The company creates them with <code>open()</code>.</li>
+      <li><strong>Aggregation (◇ on Station):</strong> a station docks 0..20 bikes; a bike is at 0..1 station. A bike still exists when it leaves the station.</li>
+      <li><strong>Generalization:</strong> an EBike and a CityBike are kinds of Bike. They inherit <code>serial</code> and <code>isFree()</code>.</li>
+      <li><strong>Navigable association:</strong> a rental is for exactly 1 bike; a bike has * rentals over its life. The arrow says a Rental knows its Bike, but a Bike does not keep a list of its rentals.</li>
+      <li><strong>Association:</strong> a customer makes 0..* rentals; each rental is made by exactly 1 customer.</li>
+      <li><strong>Dependency:</strong> Rental uses a Tariff only as the parameter of <code>price()</code>. It does not store it.</li>
+    </ul>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p>Rental is a normal class here, not an association class between Customer and Bike. Why? By default, an association class allows only one link per pair of objects, but the same customer can rent the same bike many times.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Business rules become visible: "up to 20 bikes" is written right on the diagram.</li>
+        <li>Each relationship maps to code: a field, a list, <code>extends</code>, or a parameter.</li>
+        <li>Everyone reads the same notation, so designers and developers can check each other.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Aggregation vs plain association is often a matter of opinion.</li>
+        <li>Big diagrams get crowded. Draw only the classes that matter for the question.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Entity-relationship (ER) diagrams:</strong> used for databases; they show the same "how many" idea with crow's-foot symbols.</div>
+      <div><strong>Plain written rules:</strong> "each rental has exactly one bike" in a list; easy to write, harder to see as a whole.</div>
+      <div><strong>Code first:</strong> write the classes directly; fast for tiny programs, but the design is hidden in the code.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In UML, the number of objects allowed at one end of an association is called its _____.</p>
+        <details><summary>Answer</summary><p><strong>Multiplicity.</strong> It is written as min..max next to the class it counts, for example 0..1 or 1..*.</p></details></li>
+      <li><p class="q">What does the multiplicity 1..* mean at one end of an association?</p>
+        <ol class="options"><li>Exactly one</li><li>Zero or more</li><li>At least one, with no upper limit</li><li>Between one and ten</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The format is min..max: the minimum is 1 and * means no maximum. Zero or more would be * or 0..*.</p></details></li>
+      <li><p class="q">Is it true that the multiplicities * and 0..* mean the same thing?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> A lone * is a short way to write 0..*: zero or more, with no upper limit.</p></details></li>
+      <li><p class="q">A locker holds at most 5 parcels, and a parcel is in at most one locker. Which multiplicity goes at the Parcel end?</p>
+        <ol class="options"><li>0..1</li><li>0..5</li><li>1..5</li><li>5</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The Parcel end counts how many parcels one locker holds: from 0 (an empty locker) to 5. 0..1 belongs at the Locker end, and 1..5 wrongly forbids an empty locker.</p></details></li>
+      <li><p class="q">Where do you write the multiplicity that says how many B objects one A object is linked to?</p>
+        <details><summary>Answer</summary><p>At the B end of the line, next to class B. The number placed next to a class always counts objects of that class.</p></details></li>
+      <li><p class="q">Is it true that Festival 1 —— 1..* Stage allows a stage that is linked to no festival?</p>
+        <div class="q-figure"><svg viewBox='0 0 340 90' role='img' aria-label='Festival and Stage joined by a line, 1 next to Festival, 1..* next to Stage' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Festival</text><text x='280' y='50' text-anchor='middle' font-weight='700'>Stage</text><line x1='110' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2'/><text x='118' y='38'>1</text><text x='222' y='38' text-anchor='end'>1..*</text></svg></div>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The 1 next to Festival means each stage is linked to exactly one festival, never zero. The 1..* next to Stage means a festival has at least one stage.</p></details></li>
+      <li><p class="q">In Ticket ——&gt; Seat, what does the open arrowhead at the Seat end mean?</p>
+        <div class="q-figure"><svg viewBox='0 0 340 90' role='img' aria-label='Ticket and Seat joined by a line with an open arrowhead at the Seat end' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Ticket</text><text x='280' y='50' text-anchor='middle' font-weight='700'>Seat</text><line x1='110' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2'/><polyline points='218,39 230,45 218,51' fill='none' stroke='currentColor' stroke-width='2'/></svg></div>
+        <ol class="options"><li>A ticket can find its seat, but a seat does not need to know its ticket</li><li>Seat inherits from Ticket</li><li>A seat is destroyed when its ticket is deleted</li><li>A ticket must be created before a seat</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> An open arrowhead on an association shows navigability: the object at the tail can reach the object at the head. Inheritance (B) would need a hollow triangle.</p></details></li>
+      <li><p class="q">Which symbol shows a composition?</p>
+        <ol class="options"><li>A filled diamond at the whole's end</li><li>A hollow diamond at the whole's end</li><li>A hollow triangle pointing to the parent</li><li>A dashed line with an open arrow</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The filled (black) diamond is composition. The hollow diamond (B) is the weaker aggregation; both diamonds sit on the whole, not on the part.</p></details></li>
+      <li><p class="q">A "has-a" link drawn with a hollow diamond, where the parts can exist without the whole, is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Aggregation.</strong> It is a weak whole-part link: a bike can leave its station and still exist.</p></details></li>
+      <li><p class="q">Which question helps you choose between aggregation and composition?</p>
+        <details><summary>Answer</summary><p>Can the part exist without the whole? If yes, it is an aggregation; if the part is destroyed with the whole, it is a composition.</p></details></li>
+      <li><p class="q">Which pair is the best example of composition?</p>
+        <ol class="options"><li>A playlist and its songs</li><li>A team and its players</li><li>A building and its rooms</li><li>A car park and its cars</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A room cannot exist without its building and belongs to only one building. Songs, players and cars all go on existing without the whole, so A, B and D are aggregations.</p></details></li>
+      <li><p class="q">Is it true that, in a composition, one part can belong to two wholes at the same time?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> In a composition each part has exactly one owner at a time, so the multiplicity at the whole's end is 1 (or 0..1), never more.</p></details></li>
+      <li><p class="q">What does Shelf 0..1 ◇—— 0..12 Plant, with a hollow diamond at Shelf, say?</p>
+        <div class="q-figure"><svg viewBox='0 0 340 90' role='img' aria-label='Shelf and Plant joined by a line with a hollow diamond at the Shelf end, 0..1 next to Shelf, 0..12 next to Plant' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Shelf</text><text x='280' y='50' text-anchor='middle' font-weight='700'>Plant</text><polygon points='110,45 122,38 134,45 122,52' fill='none' stroke='currentColor' stroke-width='2'/><line x1='134' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2'/><text x='116' y='72'>0..1</text><text x='222' y='38' text-anchor='end'>0..12</text></svg></div>
+        <ol class="options"><li>A plant must always be on a shelf</li><li>A plant can be on up to 12 shelves</li><li>Deleting a shelf deletes its plants</li><li>A shelf holds up to 12 plants, and a plant may be on no shelf</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> 0..12 next to Plant counts plants per shelf, and 0..1 next to Shelf means a plant is on one shelf or none. B reads the numbers at the wrong end; C describes a composition, not a hollow diamond.</p></details></li>
+      <li><p class="q">In UML, the "is-a" relationship between a subclass and its parent class is called _____.</p>
+        <details><summary>Answer</summary><p><strong>Generalization.</strong> It is drawn with a hollow triangle on the parent, and in code it becomes inheritance.</p></details></li>
+      <li><p class="q">Is it true that the hollow triangle of a generalization points to the subclass?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The triangle sits on the parent (the more general class). Read the line as "subclass is a kind of parent", following the arrow.</p></details></li>
+      <li><p class="q">In Invoice - - -&gt; TaxTable, a dashed line with an open arrow, what does the arrow mean?</p>
+        <div class="q-figure"><svg viewBox='0 0 340 90' role='img' aria-label='Invoice and TaxTable joined by a dashed line with an open arrowhead at TaxTable, labelled use' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Invoice</text><text x='280' y='50' text-anchor='middle' font-weight='700'>TaxTable</text><line x1='110' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2' stroke-dasharray='7 5'/><polyline points='218,39 230,45 218,51' fill='none' stroke='currentColor' stroke-width='2'/><text x='170' y='34' text-anchor='middle' font-size='12'>«use»</text></svg></div>
+        <ol class="options"><li>Invoice inherits from TaxTable</li><li>TaxTable uses Invoice</li><li>Invoice owns TaxTable and deletes it</li><li>Invoice briefly uses TaxTable, for example as a method parameter</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> A dashed arrow is a dependency: Invoice needs TaxTable for a moment but does not keep a link to it. B gets the direction wrong: the arrow points to the class being used.</p></details></li>
+      <li><p class="q">Is it true that a class used only as a method parameter usually calls for a dependency, not an association?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> An association means a lasting link, usually stored in a field. A parameter is used for one call and then forgotten, which is a dependency.</p></details></li>
+      <li><p class="q">When should you use an association class instead of a plain association?</p>
+        <details><summary>Answer</summary><p>When the link itself carries data that belongs to neither class, like the date of a booking between an athlete and a session. That data goes in a class joined to the association by a dashed line.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Many teams skip aggregation and draw a plain association, because the difference is small. Composition, on the other hand, carries a real rule: one owner, shared lifetime.</li>
+      <li>By default, an association class allows only one link per pair of objects. If the same pair can be linked many times (the same customer renting the same bike twice), make the link a normal class, like Rental.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="uml-class-diagrams.html">UML class diagrams</a>: the boxes themselves (attributes, operations, visibility)</li>
+      <li><a href="uml-to-java-classes.html">From UML to Java classes</a>: an association becomes a field or a list, generalization becomes <code>extends</code></li>
+      <li><a href="uml-sequence-diagrams.html">UML sequence diagrams</a>: how these objects send messages to each other</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="uml-relationships-and-multiplicity.quiz.json">uml-relationships-and-multiplicity.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

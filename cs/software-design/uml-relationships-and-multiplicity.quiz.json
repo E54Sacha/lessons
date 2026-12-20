@@ -1,0 +1,150 @@
+{
+  "lesson": "cs/software-design/uml-relationships-and-multiplicity",
+  "title": "UML relationships and multiplicity",
+  "subject": "cs",
+  "topic": "software-design",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In UML, the number of objects allowed at one end of an association is called its _____.",
+      "answer": "multiplicity",
+      "accept": ["Multiplicity", "multiplicities", "cardinality"],
+      "explanation": "It is written as min..max next to the class it counts, for example 0..1 or 1..*."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What does the multiplicity 1..* mean at one end of an association?",
+      "options": ["Exactly one", "Zero or more", "At least one, with no upper limit", "Between one and ten"],
+      "answer": 2,
+      "explanation": "The format is min..max: the minimum is 1 and * means no maximum. Zero or more would be * or 0..*."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that the multiplicities * and 0..* mean the same thing?",
+      "answer": true,
+      "explanation": "A lone * is a short way to write 0..*: zero or more, with no upper limit."
+    },
+    {
+      "id": "q4",
+      "type": "multiple_choice",
+      "question": "A locker holds at most 5 parcels, and a parcel is in at most one locker. Which multiplicity goes at the Parcel end?",
+      "options": ["0..1", "0..5", "1..5", "5"],
+      "answer": 1,
+      "explanation": "The Parcel end counts how many parcels one locker holds: from 0 (an empty locker) to 5. 0..1 belongs at the Locker end, and 1..5 wrongly forbids an empty locker."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "Where do you write the multiplicity that says how many B objects one A object is linked to?",
+      "answer": "At the B end of the line, next to class B.",
+      "explanation": "The number placed next to a class always counts objects of that class."
+    },
+    {
+      "id": "q6",
+      "type": "true_false",
+      "question": "Is it true that Festival 1 —— 1..* Stage allows a stage that is linked to no festival?",
+      "answer": false,
+      "explanation": "The 1 next to Festival means each stage is linked to exactly one festival, never zero. The 1..* next to Stage means a festival has at least one stage.",
+      "figure": "<svg viewBox='0 0 340 90' role='img' aria-label='Festival and Stage joined by a line, 1 next to Festival, 1..* next to Stage' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Festival</text><text x='280' y='50' text-anchor='middle' font-weight='700'>Stage</text><line x1='110' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2'/><text x='118' y='38'>1</text><text x='222' y='38' text-anchor='end'>1..*</text></svg>"
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "In Ticket ——> Seat, what does the open arrowhead at the Seat end mean?",
+      "options": ["A ticket can find its seat, but a seat does not need to know its ticket", "Seat inherits from Ticket", "A seat is destroyed when its ticket is deleted", "A ticket must be created before a seat"],
+      "answer": 0,
+      "explanation": "An open arrowhead on an association shows navigability: the object at the tail can reach the object at the head. Inheritance (B) would need a hollow triangle.",
+      "figure": "<svg viewBox='0 0 340 90' role='img' aria-label='Ticket and Seat joined by a line with an open arrowhead at the Seat end' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Ticket</text><text x='280' y='50' text-anchor='middle' font-weight='700'>Seat</text><line x1='110' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2'/><polyline points='218,39 230,45 218,51' fill='none' stroke='currentColor' stroke-width='2'/></svg>"
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "Which symbol shows a composition?",
+      "options": ["A filled diamond at the whole's end", "A hollow diamond at the whole's end", "A hollow triangle pointing to the parent", "A dashed line with an open arrow"],
+      "answer": 0,
+      "explanation": "The filled (black) diamond is composition. The hollow diamond (B) is the weaker aggregation; both diamonds sit on the whole, not on the part."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "A \"has-a\" link drawn with a hollow diamond, where the parts can exist without the whole, is called _____.",
+      "answer": "aggregation",
+      "accept": ["Aggregation", "an aggregation"],
+      "explanation": "It is a weak whole-part link: a bike can leave its station and still exist."
+    },
+    {
+      "id": "q10",
+      "type": "open",
+      "question": "Which question helps you choose between aggregation and composition?",
+      "answer": "Can the part exist without the whole?",
+      "explanation": "If yes, it is an aggregation; if the part is destroyed with the whole, it is a composition."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "Which pair is the best example of composition?",
+      "options": ["A playlist and its songs", "A team and its players", "A building and its rooms", "A car park and its cars"],
+      "answer": 2,
+      "explanation": "A room cannot exist without its building and belongs to only one building. Songs, players and cars all go on existing without the whole, so A, B and D are aggregations."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that, in a composition, one part can belong to two wholes at the same time?",
+      "answer": false,
+      "explanation": "In a composition each part has exactly one owner at a time, so the multiplicity at the whole's end is 1 (or 0..1), never more."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "What does Shelf 0..1 ◇—— 0..12 Plant, with a hollow diamond at Shelf, say?",
+      "options": ["A plant must always be on a shelf", "A plant can be on up to 12 shelves", "Deleting a shelf deletes its plants", "A shelf holds up to 12 plants, and a plant may be on no shelf"],
+      "answer": 3,
+      "explanation": "0..12 next to Plant counts plants per shelf, and 0..1 next to Shelf means a plant is on one shelf or none. B reads the numbers at the wrong end; C describes a composition, not a hollow diamond.",
+      "figure": "<svg viewBox='0 0 340 90' role='img' aria-label='Shelf and Plant joined by a line with a hollow diamond at the Shelf end, 0..1 next to Shelf, 0..12 next to Plant' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Shelf</text><text x='280' y='50' text-anchor='middle' font-weight='700'>Plant</text><polygon points='110,45 122,38 134,45 122,52' fill='none' stroke='currentColor' stroke-width='2'/><line x1='134' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2'/><text x='116' y='72'>0..1</text><text x='222' y='38' text-anchor='end'>0..12</text></svg>"
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "In UML, the \"is-a\" relationship between a subclass and its parent class is called _____.",
+      "answer": "generalization",
+      "accept": ["Generalization", "generalisation", "Generalisation", "inheritance", "Inheritance"],
+      "explanation": "It is drawn with a hollow triangle on the parent, and in code it becomes inheritance."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that the hollow triangle of a generalization points to the subclass?",
+      "answer": false,
+      "explanation": "The triangle sits on the parent (the more general class). Read the line as \"subclass is a kind of parent\", following the arrow."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "In Invoice - - -> TaxTable, a dashed line with an open arrow, what does the arrow mean?",
+      "options": ["Invoice inherits from TaxTable", "TaxTable uses Invoice", "Invoice owns TaxTable and deletes it", "Invoice briefly uses TaxTable, for example as a method parameter"],
+      "answer": 3,
+      "explanation": "A dashed arrow is a dependency: Invoice needs TaxTable for a moment but does not keep a link to it. B gets the direction wrong: the arrow points to the class being used.",
+      "figure": "<svg viewBox='0 0 340 90' role='img' aria-label='Invoice and TaxTable joined by a dashed line with an open arrowhead at TaxTable, labelled use' font-family='system-ui,sans-serif' font-size='14' fill='currentColor'><rect x='10' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><rect x='230' y='25' width='100' height='40' rx='3' fill='#5b7fe0' fill-opacity='0.12' stroke='#5b7fe0' stroke-width='2'/><text x='60' y='50' text-anchor='middle' font-weight='700'>Invoice</text><text x='280' y='50' text-anchor='middle' font-weight='700'>TaxTable</text><line x1='110' y1='45' x2='230' y2='45' stroke='currentColor' stroke-width='2' stroke-dasharray='7 5'/><polyline points='218,39 230,45 218,51' fill='none' stroke='currentColor' stroke-width='2'/><text x='170' y='34' text-anchor='middle' font-size='12'>«use»</text></svg>"
+    },
+    {
+      "id": "q17",
+      "type": "true_false",
+      "question": "Is it true that a class used only as a method parameter usually calls for a dependency, not an association?",
+      "answer": true,
+      "explanation": "An association means a lasting link, usually stored in a field. A parameter is used for one call and then forgotten, which is a dependency."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "When should you use an association class instead of a plain association?",
+      "answer": "When the link itself carries data that belongs to neither class, like the date of a booking between an athlete and a session.",
+      "explanation": "That data goes in a class joined to the association by a dashed line."
+    }
+  ]
+}
