@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UML class diagrams: from requirements to classes · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="software-design">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="uml-class-diagrams.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Software design</nav>
+    <h1><span class="icon">🧱</span>UML class diagrams: from requirements to classes</h1>
+    <p class="lede">How to read a short problem description, pick out the classes, and draw each one as a box with its name, data and actions.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>UML (Unified Modeling Language) is a standard set of drawings for planning software. A <strong>class diagram</strong> shows the kinds of things a system must remember and what each one can do. Each class is a box split into three parts: its name, its data and its actions. You build it from the requirements text, before writing any code.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A class is like a blank form, such as a library card form. The form lists the fields (name, card number). Each filled-in card is one <em>object</em>. The class diagram is the set of blank forms, plus what each card holder is allowed to do.</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow keep-row">
+        <div class="node c-gray"><i class="fa-solid fa-file-lines"></i><span class="tag">Input</span>Requirements text</div>
+        <div class="arrow">read</div>
+        <div class="node c-orange"><i class="fa-solid fa-magnifying-glass"></i><span class="tag">Analysis</span>Nouns and verbs</div>
+        <div class="arrow">draw</div>
+        <div class="node c-blue"><i class="fa-solid fa-table-cells"></i><span class="tag">Output</span>Class boxes</div>
+      </div>
+      <figcaption>Nouns become classes or attributes; verbs become operations.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-tag"></i><div><strong>1 · Name</strong><span>A singular noun with a capital letter: <code>Bike</code>.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-database"></i><div><strong>2 · Attributes</strong><span>What each object knows: <code>- batteryLevel: int</code>.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-gears"></i><div><strong>3 · Operations</strong><span>What each object does: <code>+ unlock()</code>.</span></div></div>
+      </div>
+      <figcaption>The three compartments of a class box, from top to bottom.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Class</dt><dd>A description of one kind of thing the system stores, like <code>Bike</code>; each real bike is an object of it.</dd></div>
+      <div><dt>Attribute</dt><dd>One piece of data every object of the class has, with a type: <code>- name: String</code>.</dd></div>
+      <div><dt>Operation</dt><dd>An action the class can perform, with its parameters and return type (a <em>method</em> in Java).</dd></div>
+      <div><dt>Visibility</dt><dd>A symbol in front of a member saying who may use it: <code>+</code>, <code>-</code>, <code>#</code> or <code>~</code>.</dd></div>
+      <div><dt>Responsibility</dt><dd>What a class knows and what it does; each class should have a clear, small set.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Underline the nouns and verbs</strong> in the requirements. Nouns are candidate classes or attributes. Verbs are candidate operations.</li>
+      <li><strong>Sort the nouns.</strong> A thing with several facts of its own becomes a class. A simple value (a number, a name, a date) becomes an attribute of a class. The system itself, and people who only <em>use</em> it with nothing stored about them (actors), are left out.</li>
+      <li><strong>Give each operation to the class that owns the data it needs.</strong> "Top up the balance" goes to the class that holds the balance.</li>
+      <li><strong>Write attributes as</strong> <code>visibility name: Type</code>, for example <code>- balance: double</code>. Name first, type after the colon.</li>
+      <li><strong>Write operations as</strong> <code>visibility name(param: Type): ReturnType</code>, for example <code>+ rent(bike: Bike): boolean</code>. If nothing is returned, leave out the return type (some tools write <code>: void</code>); strictly, UML also lets a diagram hide a return type, so this is a convention. By the usual Java-style convention, a constructor has the class's name and no return type (standard UML can also mark it <code>«create»</code>).</li>
+      <li><strong>Underline static members.</strong> A static attribute has one value shared by all objects, like one price for every bike.</li>
+    </ol>
+    <figure class="illus">
+      <div class="node decision c-orange">What is this noun?</div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-blue">has its own facts</span><div class="node c-blue"><i class="fa-solid fa-table-cells"></i><span class="tag">Class</span>Bike, Rider</div></div>
+        <div class="branch"><span class="chip c-purple">a simple value</span><div class="node c-purple"><i class="fa-solid fa-database"></i><span class="tag">Attribute</span>battery level</div></div>
+        <div class="branch"><span class="chip c-red">system or actor</span><div class="node c-red"><i class="fa-solid fa-xmark"></i><span class="tag">Leave out</span>the app, an agent</div></div>
+      </div>
+      <figcaption>Sorting the nouns found in the requirements.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-green"><div class="value">+</div><div class="label">public: any class</div></div>
+        <div class="stat c-red"><div class="value">-</div><div class="label">private: this class only</div></div>
+        <div class="stat c-orange"><div class="value">#</div><div class="label">protected: this class and its subclasses</div></div>
+        <div class="stat c-gray"><div class="value">~</div><div class="label">package: classes in the same package</div></div>
+      </div>
+      <figcaption>The four visibility symbols. Usually attributes are private and operations public.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>Requirements for a bike-rental app called PedalGo:</p>
+    <aside class="callout tip">
+      <strong>✅ Requirements</strong>
+      <p>Each <strong>station</strong> has a <strong>name</strong> and a <strong>capacity</strong>. Each <strong>bike</strong> has a <strong>serial number</strong>, a <strong>type</strong> and a <strong>battery level</strong>, and all bikes share one <strong>hourly price</strong>. Each <strong>rider</strong> has a <strong>rider ID</strong>, a <strong>name</strong> and a <strong>balance</strong>. A rider can <em>rent</em> a bike, <em>return</em> it to a station and <em>top up</em> the balance. A station can <em>dock</em> a bike and <em>count</em> its free bikes. A bike can be <em>unlocked</em> and <em>locked</em>. A <strong>support agent</strong> can view any rider's balance.</p>
+    </aside>
+    <ul>
+      <li><strong>Classes:</strong> Station, Bike, Rider. The app stores facts about each of them.</li>
+      <li><strong>Attributes:</strong> the simple values (name, capacity, battery level…). Hourly price is shared, so it is static.</li>
+      <li><strong>Left out:</strong> PedalGo (the system itself) and the support agent (an actor: nothing is stored about them).</li>
+    </ul>
+    <figure class="illus">
+      <svg viewBox="0 0 880 240" role="img" aria-label="Class diagram with three classes. Station: private name String, private capacity int; public dock(bike: Bike): boolean, public countFreeBikes(): int. Bike: private serialNumber String, private type String, private batteryLevel int, private static hourlyPrice double; public constructor Bike(serialNumber: String), public unlock(), public lock(), public static getHourlyPrice(): double. Rider: private riderId String, private name String, private balance double; public constructor Rider(name: String), public rent(bike: Bike): boolean, public returnBike(station: Station), public topUp(amount: double).">
+        <g font-family="ui-monospace,Consolas,monospace" font-size="12" fill="currentColor">
+          <!-- Station -->
+          <rect class="svg-box" x="10" y="20" width="240" height="202"/>
+          <line class="svg-line" x1="10" y1="54" x2="250" y2="54"/><line class="svg-line" x1="10" y1="138" x2="250" y2="138"/>
+          <text x="130" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Station</text>
+          <text x="20" y="74">- name: String</text><text x="20" y="92">- capacity: int</text>
+          <text x="20" y="158">+ dock(bike: Bike): boolean</text><text x="20" y="176">+ countFreeBikes(): int</text>
+          <!-- Bike -->
+          <rect class="svg-box" x="320" y="20" width="240" height="202"/>
+          <line class="svg-line" x1="320" y1="54" x2="560" y2="54"/><line class="svg-line" x1="320" y1="138" x2="560" y2="138"/>
+          <text x="440" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Bike</text>
+          <text x="330" y="74">- serialNumber: String</text><text x="330" y="92">- type: String</text><text x="330" y="110">- batteryLevel: int</text>
+          <text x="330" y="128" textLength="150" lengthAdjust="spacingAndGlyphs">- hourlyPrice: double</text>
+          <line x1="330" y1="131" x2="480" y2="131" stroke="currentColor" stroke-width="1"/>
+          <text x="330" y="158">+ Bike(serialNumber: String)</text><text x="330" y="176">+ unlock()</text><text x="330" y="194">+ lock()</text>
+          <text x="330" y="212" textLength="185" lengthAdjust="spacingAndGlyphs">+ getHourlyPrice(): double</text>
+          <line x1="330" y1="215" x2="515" y2="215" stroke="currentColor" stroke-width="1"/>
+          <!-- Rider -->
+          <rect class="svg-box" x="630" y="20" width="240" height="202"/>
+          <line class="svg-line" x1="630" y1="54" x2="870" y2="54"/><line class="svg-line" x1="630" y1="138" x2="870" y2="138"/>
+          <text x="750" y="42" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700">Rider</text>
+          <text x="640" y="74">- riderId: String</text><text x="640" y="92">- name: String</text><text x="640" y="110">- balance: double</text>
+          <text x="640" y="158">+ Rider(name: String)</text><text x="640" y="176">+ rent(bike: Bike): boolean</text><text x="640" y="194">+ returnBike(station: Station)</text><text x="640" y="212">+ topUp(amount: double)</text>
+          <!-- associations (explained in the next lesson) -->
+          <line x1="250" y1="37" x2="320" y2="37" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="560" y1="37" x2="630" y2="37" stroke="currentColor" stroke-width="1.5"/>
+          <g font-family="system-ui,sans-serif" font-size="11">
+            <text x="254" y="31">0..1</text><text x="316" y="31" text-anchor="end">0..*</text><text x="285" y="50" text-anchor="middle">docks</text>
+            <text x="564" y="31">0..1</text><text x="626" y="31" text-anchor="end">0..1</text><text x="595" y="50" text-anchor="middle">&#9664; rents</text>
+          </g>
+        </g>
+      </svg>
+      <figcaption>The PedalGo class diagram. Underlined members are static. The lines and numbers between boxes are covered in the next lesson.</figcaption>
+    </figure>
+    <p>Notice that <code>topUp</code> sits in Rider, because Rider holds the balance. <code>countFreeBikes</code> sits in Station. There are no getters or setters for every attribute: only operations the requirements ask for. The one extra, the static <code>getHourlyPrice()</code>, is there to show that an operation can be static (underlined) too. Add them only when an exercise explicitly asks.</p>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistakes</strong>
+      <p>Adding attributes the text never mentions (an email for the rider, a colour for the bike). Drawing an actor who only uses the system, like the support agent, as a class. Rider is a class here only because the app stores the rider's data. Writing Java instead of UML, as below.</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">Java syntax</span><p><code>private double balance;</code><br><code>public boolean rent(Bike b)</code></p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">UML syntax</span><p><code>- balance: double</code><br><code>+ rent(bike: Bike): boolean</code></p></div>
+      </div>
+      <figcaption>UML uses symbols for visibility and puts the type after a colon.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>You catch design mistakes on paper, before writing code.</li>
+        <li>Anyone on the team can read it, whatever language they code in.</li>
+        <li>It turns almost line by line into Java classes.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>It shows structure, not the order in which things happen.</li>
+        <li>It can get out of date if nobody updates it when the code changes.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>CRC cards:</strong> one paper card per class listing its responsibilities and collaborators, good for brainstorming.</div>
+      <div><strong>Entity-relationship diagram:</strong> models only stored data for a database, with no operations.</div>
+      <div><strong>Coding straight away:</strong> fine for tiny programs, risky for anything larger.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">A UML class box has three compartments: the name, the attributes and the _____.</p>
+        <details><summary>Answer</summary><p><strong>Operations.</strong> The top part is the class name, the middle lists the data each object knows, and the bottom lists what the class can do.</p></details></li>
+      <li><p class="q">Which visibility symbol means a member is private?</p>
+        <ol class="options"><li>+</li><li>-</li><li>#</li><li>~</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The minus sign means only the class itself can use the member. + is public, # is protected and ~ is package.</p></details></li>
+      <li><p class="q">When reading requirements, _____ usually become candidate classes or attributes, while verbs become operations.</p>
+        <details><summary>Answer</summary><p><strong>Nouns.</strong> Nouns name things and their properties (bike, battery level); verbs name actions (rent, unlock).</p></details></li>
+      <li><p class="q">Is it true that a protected member, marked with #, can be used by the subclasses of its class?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Protected means the class itself and its subclasses can use the member, but other classes cannot.</p></details></li>
+      <li><p class="q">How do you write a private attribute named price of type double in UML?</p>
+        <ol class="options"><li>private double price</li><li>- double price</li><li>+ price: double</li><li>- price: double</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> UML writes visibility, then the name, then a colon and the type. A is Java syntax, B puts the type first, C is public instead of private.</p></details></li>
+      <li><p class="q">Is it true that UML writes the type before the name, as in <code>- String name</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> UML puts the name first and the type after a colon: <code>- name: String</code>. Type-first is the Java habit.</p></details></li>
+      <li><p class="q">Why is a value like "battery level" usually an attribute rather than a class?</p>
+        <details><summary>Answer</summary><p>It is a single simple value that describes another thing, with no data or actions of its own. So it belongs inside the class it describes, like <code>- batteryLevel: int</code> in Bike.</p></details></li>
+      <li><p class="q">What type of value does the operation <code>+ reserve(seat: int, day: String): boolean</code> return?</p>
+        <ol class="options"><li>An int</li><li>A String</li><li>A boolean</li><li>Nothing, it is void</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The return type is written after the closing parenthesis and the colon. int and String are the types of the two parameters.</p></details></li>
+      <li><p class="q">In this lesson's convention, is it true that an operation written <code>+ cancel()</code>, with no return type, returns nothing?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> In this course, when nothing is returned the return type is simply left out (some tools write <code>: void</code> instead). It matches a void method in Java. Strictly, UML also lets a diagram hide a return type, so this is a convention.</p></details></li>
+      <li><p class="q">In a class named Ticket, which operation is the constructor?</p>
+        <ol class="options"><li>+ Ticket(code: String)</li><li>+ newTicket(code: String)</li><li>+ getTicket(): Ticket</li><li>+ create(): void</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> By the usual (Java-style) convention, a constructor has the class's name and no return type; standard UML can also mark it «create». B and D only sound like creating something; they are ordinary operations.</p></details></li>
+      <li><p class="q">Is it true that static members are shown in italics in a UML class diagram?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Static members are underlined. Italics are used for abstract classes and operations, a different idea.</p></details></li>
+      <li><p class="q">What does it mean when an attribute is static?</p>
+        <details><summary>Answer</summary><p>There is one value for the whole class, shared by all its objects, instead of one value per object. For example, one hourly price for every bike.</p></details></li>
+      <li><p class="q">A class shows <code>- code: String</code>, <code>+ open(pin: String): boolean</code>, <code>+ close()</code> and <code>- logAccess()</code>. How many of its operations can other classes call?</p>
+        <div class="q-figure"><svg viewBox="0 0 260 152" role="img" aria-label="Class Locker with attribute minus code String, and operations plus open(pin: String): boolean, plus close(), minus logAccess()"><rect x="10" y="10" width="240" height="132" rx="2" fill="#5b7fe0" fill-opacity="0.08" stroke="#5b7fe0" stroke-width="2"/><line x1="10" y1="44" x2="250" y2="44" stroke="#5b7fe0" stroke-width="2"/><line x1="10" y1="76" x2="250" y2="76" stroke="#5b7fe0" stroke-width="2"/><text x="130" y="33" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="currentColor">Locker</text><text x="22" y="65" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">- code: String</text><text x="22" y="97" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">+ open(pin: String): boolean</text><text x="22" y="115" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">+ close()</text><text x="22" y="133" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">- logAccess()</text></svg></div>
+        <ol class="options"><li>1</li><li>2</li><li>3</li><li>4</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Only the public (+) operations, open and close, can be called from outside. logAccess is private, and code is an attribute, not an operation.</p></details></li>
+      <li><p class="q">What a class knows and what it does are together called its _____.</p>
+        <details><summary>Answer</summary><p><strong>Responsibilities.</strong> A Rider, for example, knows its balance and can top it up. Clear responsibilities keep each class small and focused.</p></details></li>
+      <li><p class="q">How do you decide which class an operation such as "top up the balance" belongs to?</p>
+        <details><summary>Answer</summary><p>Put it in the class that holds the data the operation uses or changes. The balance is an attribute of the rider, so topUp goes in Rider.</p></details></li>
+      <li><p class="q">Is it true that a class diagram built from requirements should list a getter and a setter for every attribute?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> They clutter the diagram and hide the meaningful operations. Show them only when an exercise explicitly asks for them.</p></details></li>
+      <li><p class="q">The requirements say a manager uses the app to approve refunds, and nothing is stored about the manager. What belongs in the class diagram?</p>
+        <ol class="options"><li>A Manager class with a name and a password</li><li>A manager attribute in every class</li><li>No Manager class: the manager is an actor using the system</li><li>A Manager class with only an approveRefund() operation</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> A person who only uses the system, with no data kept about them, is an actor. Actors go on use case diagrams. A and D invent a class (and in A, attributes) the requirements never ask for.</p></details></li>
+      <li><p class="q">Why should you avoid adding attributes that the requirements never mention?</p>
+        <details><summary>Answer</summary><p>The diagram must model what the system actually needs. Invented attributes add data nobody asked for, make the design bigger and harder to check, and are counted as errors when the model is compared with the requirements.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="uml-relationships-and-multiplicity.html">Relationships and multiplicity</a>: what the lines and numbers between classes mean</li>
+      <li><a href="use-case-diagrams-and-scenarios.html">Use case diagrams</a>: where actors like the support agent belong</li>
+      <li><a href="uml-to-java-classes.html">From UML to Java classes</a>: turning each box into code</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="uml-class-diagrams.quiz.json">uml-class-diagrams.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

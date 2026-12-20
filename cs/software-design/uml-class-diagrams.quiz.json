@@ -1,0 +1,184 @@
+{
+  "lesson": "cs/software-design/uml-class-diagrams",
+  "title": "UML class diagrams: from requirements to classes",
+  "subject": "cs",
+  "topic": "software-design",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "A UML class box has three compartments: the name, the attributes and the _____.",
+      "answer": "operations",
+      "accept": [
+        "operation",
+        "methods",
+        "method"
+      ],
+      "explanation": "The top part is the class name, the middle lists the data each object knows, and the bottom lists what the class can do."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which visibility symbol means a member is private?",
+      "options": [
+        "+",
+        "-",
+        "#",
+        "~"
+      ],
+      "answer": 1,
+      "explanation": "The minus sign means only the class itself can use the member. + is public, # is protected and ~ is package."
+    },
+    {
+      "id": "q3",
+      "type": "fill_blank",
+      "question": "When reading requirements, _____ usually become candidate classes or attributes, while verbs become operations.",
+      "answer": "nouns",
+      "accept": [
+        "noun"
+      ],
+      "explanation": "Nouns name things and their properties (bike, battery level); verbs name actions (rent, unlock)."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that a protected member, marked with #, can be used by the subclasses of its class?",
+      "answer": true,
+      "explanation": "Protected means the class itself and its subclasses can use the member, but other classes cannot."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "How do you write a private attribute named price of type double in UML?",
+      "options": [
+        "private double price",
+        "- double price",
+        "+ price: double",
+        "- price: double"
+      ],
+      "answer": 3,
+      "explanation": "UML writes visibility, then the name, then a colon and the type. A is Java syntax, B puts the type first, C is public instead of private."
+    },
+    {
+      "id": "q6",
+      "type": "true_false",
+      "question": "Is it true that UML writes the type before the name, as in `- String name`?",
+      "answer": false,
+      "explanation": "UML puts the name first and the type after a colon: `- name: String`. Type-first is the Java habit."
+    },
+    {
+      "id": "q7",
+      "type": "open",
+      "question": "Why is a value like \"battery level\" usually an attribute rather than a class?",
+      "answer": "It is a single simple value that describes another thing, with no data or actions of its own, so it belongs inside the class it describes.",
+      "explanation": "It is a single simple value that describes another thing, with no data or actions of its own. So it belongs inside the class it describes, like `- batteryLevel: int` in Bike."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "What type of value does the operation `+ reserve(seat: int, day: String): boolean` return?",
+      "options": [
+        "An int",
+        "A String",
+        "A boolean",
+        "Nothing, it is void"
+      ],
+      "answer": 2,
+      "explanation": "The return type is written after the closing parenthesis and the colon. int and String are the types of the two parameters."
+    },
+    {
+      "id": "q9",
+      "type": "true_false",
+      "question": "In this lesson's convention, is it true that an operation written `+ cancel()`, with no return type, returns nothing?",
+      "answer": true,
+      "explanation": "In this course, when nothing is returned the return type is simply left out (some tools write `: void` instead). It matches a void method in Java. Strictly, UML also lets a diagram hide a return type, so this is a convention."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "In a class named Ticket, which operation is the constructor?",
+      "options": [
+        "+ Ticket(code: String)",
+        "+ newTicket(code: String)",
+        "+ getTicket(): Ticket",
+        "+ create(): void"
+      ],
+      "answer": 0,
+      "explanation": "By the usual (Java-style) convention, a constructor has the class's name and no return type; standard UML can also mark it «create». B and D only sound like creating something; they are ordinary operations."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that static members are shown in italics in a UML class diagram?",
+      "answer": false,
+      "explanation": "Static members are underlined. Italics are used for abstract classes and operations, a different idea."
+    },
+    {
+      "id": "q12",
+      "type": "open",
+      "question": "What does it mean when an attribute is static?",
+      "answer": "There is one value for the whole class, shared by all its objects, instead of one value per object.",
+      "explanation": "There is one value for the whole class, shared by all its objects, instead of one value per object. For example, one hourly price for every bike."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "A class shows `- code: String`, `+ open(pin: String): boolean`, `+ close()` and `- logAccess()`. How many of its operations can other classes call?",
+      "figure": "<svg viewBox=\"0 0 260 152\" role=\"img\" aria-label=\"Class Locker with attribute minus code String, and operations plus open(pin: String): boolean, plus close(), minus logAccess()\"><rect x=\"10\" y=\"10\" width=\"240\" height=\"132\" rx=\"2\" fill=\"#5b7fe0\" fill-opacity=\"0.08\" stroke=\"#5b7fe0\" stroke-width=\"2\"/><line x1=\"10\" y1=\"44\" x2=\"250\" y2=\"44\" stroke=\"#5b7fe0\" stroke-width=\"2\"/><line x1=\"10\" y1=\"76\" x2=\"250\" y2=\"76\" stroke=\"#5b7fe0\" stroke-width=\"2\"/><text x=\"130\" y=\"33\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"15\" font-weight=\"700\" fill=\"currentColor\">Locker</text><text x=\"22\" y=\"65\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"currentColor\">- code: String</text><text x=\"22\" y=\"97\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"currentColor\">+ open(pin: String): boolean</text><text x=\"22\" y=\"115\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"currentColor\">+ close()</text><text x=\"22\" y=\"133\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"currentColor\">- logAccess()</text></svg>",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "Only the public (+) operations, open and close, can be called from outside. logAccess is private, and code is an attribute, not an operation."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "What a class knows and what it does are together called its _____.",
+      "answer": "responsibilities",
+      "accept": [
+        "responsibility"
+      ],
+      "explanation": "A Rider, for example, knows its balance and can top it up. Clear responsibilities keep each class small and focused."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "How do you decide which class an operation such as \"top up the balance\" belongs to?",
+      "answer": "Put it in the class that holds the data the operation uses or changes: the class that has the balance attribute.",
+      "explanation": "Put it in the class that holds the data the operation uses or changes. The balance is an attribute of the rider, so topUp goes in Rider."
+    },
+    {
+      "id": "q16",
+      "type": "true_false",
+      "question": "Is it true that a class diagram built from requirements should list a getter and a setter for every attribute?",
+      "answer": false,
+      "explanation": "They clutter the diagram and hide the meaningful operations. Show them only when an exercise explicitly asks for them."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "The requirements say a manager uses the app to approve refunds, and nothing is stored about the manager. What belongs in the class diagram?",
+      "options": [
+        "A Manager class with a name and a password",
+        "A manager attribute in every class",
+        "No Manager class: the manager is an actor using the system",
+        "A Manager class with only an approveRefund() operation"
+      ],
+      "answer": 2,
+      "explanation": "A person who only uses the system, with no data kept about them, is an actor. Actors go on use case diagrams. A and D invent a class (and in A, attributes) the requirements never ask for."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Why should you avoid adding attributes that the requirements never mention?",
+      "answer": "The diagram must model what the system actually needs; invented attributes add unrequested data, make the design bigger and harder to check, and count as errors against the requirements.",
+      "explanation": "The diagram must model what the system actually needs. Invented attributes add data nobody asked for, make the design bigger and harder to check, and are counted as errors when the model is compared with the requirements."
+    }
+  ]
+}
