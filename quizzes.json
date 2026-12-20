@@ -480,6 +480,16 @@
       "page": "cs/software-design/uml-sequence-diagrams.html"
     },
     {
+      "id": "cs/software-design/uml-to-java-classes",
+      "title": "From UML class diagrams to Java classes",
+      "subject": "cs",
+      "topic": "software-design",
+      "created": "2026-12-08",
+      "questions": 18,
+      "quiz": "cs/software-design/uml-to-java-classes.quiz.json",
+      "page": "cs/software-design/uml-to-java-classes.html"
+    },
+    {
       "id": "cs/software-design/use-case-diagrams-and-scenarios",
       "title": "Use case diagrams and scenarios",
       "subject": "cs",

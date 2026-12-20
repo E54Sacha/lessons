@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From UML class diagrams to Java classes · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="software-design">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="uml-to-java-classes.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Software design</nav>
+    <h1><span class="icon">🏗️</span>From UML class diagrams to Java classes</h1>
+    <p class="lede">Every box, line and symbol of a class diagram has a matching piece of Java code: learn the mapping once and you can code any diagram.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>A <a href="uml-class-diagrams.html">UML class diagram</a> is a plan: it says which classes exist, what each one stores and does, and how they are linked. Java code is the real thing built from that plan. The translation is almost mechanical: a class box becomes a <code>class</code>, attributes become fields, operations become methods, and each kind of line becomes a field, <code>extends</code> or <code>implements</code>.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>The diagram is an architect's drawing; the Java class is the house. Each symbol on the drawing (a door, a window) has one standard way to be built.</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-blue"><i class="fa-solid fa-table-cells"></i><div><strong>Class box → <code>class Name { }</code></strong><span>Name compartment gives the class name.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-file-lines"></i><div><strong><code>- price: double</code> → <code>private double price;</code></strong><span>Attribute becomes a field. Type moves to the front.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-gears"></i><div><strong><code>+ total(n: int): double</code> → <code>public double total(int n)</code></strong><span>Operation becomes a method. No return type in UML means <code>void</code>.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-link"></i><div><strong>Association line → a field</strong><span>A single reference, or a <code>List</code> when the multiplicity is many.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-sitemap"></i><div><strong>Solid line + hollow triangle → <code>extends</code></strong><span>Dashed line + hollow triangle to an «interface» → <code>implements</code>.</span></div></div>
+      </div>
+      <figcaption>The core mapping. Visibility: <code>+</code> public, <code>-</code> private, <code>#</code> protected, <code>~</code> package (no keyword). Underlined means <code>static</code>.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Field</dt><dd>A variable that belongs to an object; it stores one UML attribute.</dd></div>
+      <div><dt>Constructor</dt><dd>A special method with the class's name and no return type, run by <code>new</code> to set up a new object.</dd></div>
+      <div><dt>Encapsulation</dt><dd>Hiding fields with <code>private</code> so other classes can only reach them through methods you choose.</dd></div>
+      <div><dt>Inheritance</dt><dd>A subclass reuses a superclass's non-private fields and methods with <code>extends</code>, and can add or change some.</dd></div>
+      <div><dt>Polymorphism</dt><dd>One call, like <code>b.priceFor(2)</code>, runs a different overridden method depending on the real object's class.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Fields:</strong> write each attribute as <code>visibility type name;</code>. Attributes are almost always <code>private</code> (or <code>protected</code> with <code>#</code>, for subclasses).</li>
+      <li><strong>Constructor:</strong> same name as the class, no return type. Inside, <code>this.name = name;</code> copies the parameter into the field: <code>this</code> means "the object being built". Objects are then created with <code>new</code>.</li>
+      <li><strong>Getters and setters:</strong> add them only when another class needs them. A setter can check the value first, which is the point of encapsulation.</li>
+      <li><strong>Methods:</strong> each operation becomes a method. In UML the type comes after the name; in Java it comes before.</li>
+      <li><strong>Associations:</strong> the class at the start of a navigable association gets a field. The multiplicity at the far end picks its type (see the figure). The association line replaces the attribute: do not draw it twice.</li>
+      <li><strong>Inheritance and interfaces:</strong> <code>extends</code> for a hollow-triangle solid line, then call the parent constructor with <code>super(...)</code>. An italic name or <code>{abstract}</code> means <code>abstract class</code>. An «interface» reached by a dashed line means <code>implements</code>. Redefine a parent method with <code>@Override</code>.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-orange">Maximum multiplicity at the far end?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-green">1 or 0..1</span><div class="node c-green"><i class="fa-solid fa-user"></i><span class="tag">One reference</span><code>private Owner owner;</code><small>0..1 means it may be null</small></div></div>
+        <div class="branch"><span class="chip c-blue">*, 1..*, 0..5</span><div class="node c-blue"><i class="fa-solid fa-list"></i><span class="tag">A collection</span><code>private List&lt;Bike&gt; bikes</code><small>usually an ArrayList</small></div></div>
+      </div>
+      <figcaption>How an association end becomes a field. A filled diamond (composition) means the whole owns the parts and they live and die with it; in Java the whole usually creates them.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">no encapsulation</span><p><code>public double hourlyRate;</code><br>Any class can write <code>bike.hourlyRate = -50;</code></p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">encapsulated</span><p><code>private double hourlyRate;</code><br>Changes go through <code>setHourlyRate(r)</code>, which refuses bad values.</p></div>
+      </div>
+      <figcaption>Private fields plus chosen methods protect the object's data.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Writing <code>name = name;</code> in a constructor whose parameter is also called <code>name</code>. It copies the parameter onto itself, and the field keeps its default (<code>null</code>, <code>0</code>). Write <code>this.name = name;</code>.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A bike-rental shop. <code>Bike</code> is abstract. City bikes and e-bikes are kinds of bikes. E-bikes can also be charged. A shop groups many bikes.</p>
+    <figure class="illus">
+      <svg viewBox="0 0 760 445" role="img" aria-label="Class diagram: RentalShop aggregates zero or more Bike; abstract class Bike has subclasses CityBike and EBike; EBike realizes the interface Chargeable" font-family="ui-monospace,Consolas,monospace" font-size="11">
+        <!-- RentalShop -->
+        <rect x="10" y="40" width="220" height="120" fill="#8a94a3" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="10" y1="68" x2="230" y2="68" stroke="currentColor"/><line x1="10" y1="94" x2="230" y2="94" stroke="currentColor"/>
+        <text x="120" y="59" text-anchor="middle" font-weight="700" font-size="13" fill="currentColor">RentalShop</text>
+        <text x="18" y="86" fill="currentColor">- name: String</text>
+        <text x="18" y="112" fill="currentColor">+ RentalShop(name: String)</text>
+        <text x="18" y="130" fill="currentColor">+ addBike(b: Bike)</text>
+        <text x="18" y="148" fill="currentColor">+ printQuotes(hours: int)</text>
+        <!-- aggregation -->
+        <polygon points="230,100 242,94 254,100 242,106" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="254" y1="100" x2="310" y2="100" stroke="currentColor" stroke-width="1.5"/>
+        <text x="242" y="122" text-anchor="middle" fill="currentColor">1</text>
+        <text x="304" y="92" text-anchor="end" fill="currentColor">0..*</text>
+        <text x="304" y="118" text-anchor="end" fill="currentColor">bikes</text>
+        <!-- Bike (abstract) -->
+        <rect x="310" y="20" width="270" height="186" fill="#9b6be0" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="310" y1="60" x2="580" y2="60" stroke="currentColor"/><line x1="310" y1="106" x2="580" y2="106" stroke="currentColor"/>
+        <text x="445" y="40" text-anchor="middle" font-weight="700" font-style="italic" font-size="13" fill="currentColor">Bike</text>
+        <text x="445" y="54" text-anchor="middle" font-size="10" fill="currentColor">{abstract}</text>
+        <text x="318" y="78" fill="currentColor">- id: String</text>
+        <text x="318" y="96" fill="currentColor"># hourlyRate: double</text>
+        <text x="318" y="124" fill="currentColor">+ Bike(id: String, hourlyRate: double)</text>
+        <text x="318" y="142" fill="currentColor">+ getId(): String</text>
+        <text x="318" y="160" fill="currentColor">+ setHourlyRate(rate: double)</text>
+        <text x="318" y="178" fill="currentColor">+ priceFor(hours: int): double</text>
+        <text x="318" y="196" font-style="italic" fill="currentColor">+ label(): String</text>
+        <!-- Chargeable (interface) -->
+        <rect x="595" y="20" width="160" height="80" fill="#1f9d63" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="595" y1="62" x2="755" y2="62" stroke="currentColor"/><line x1="595" y1="72" x2="755" y2="72" stroke="currentColor"/>
+        <text x="675" y="36" text-anchor="middle" font-size="10" fill="currentColor">«interface»</text>
+        <text x="675" y="53" text-anchor="middle" font-weight="700" font-size="13" fill="currentColor">Chargeable</text>
+        <text x="603" y="90" fill="currentColor">+ batteryLevel(): int</text>
+        <!-- generalization -->
+        <polygon points="445,206 435,222 455,222" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <polyline points="445,222 445,255" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <polyline points="310,300 310,255 615,255 615,300" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <!-- realization -->
+        <polygon points="675,100 665,116 685,116" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="675" y1="116" x2="675" y2="300" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <!-- CityBike -->
+        <rect x="200" y="300" width="220" height="82" fill="#5b7fe0" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="200" y1="326" x2="420" y2="326" stroke="currentColor"/><line x1="200" y1="336" x2="420" y2="336" stroke="currentColor"/>
+        <text x="310" y="318" text-anchor="middle" font-weight="700" font-size="13" fill="currentColor">CityBike</text>
+        <text x="208" y="354" fill="currentColor">+ CityBike(id: String)</text>
+        <text x="208" y="372" fill="currentColor">+ label(): String</text>
+        <!-- EBike -->
+        <rect x="480" y="300" width="270" height="134" fill="#5b7fe0" fill-opacity="0.12" stroke="currentColor" stroke-width="1.5"/>
+        <line x1="480" y1="326" x2="750" y2="326" stroke="currentColor"/><line x1="480" y1="352" x2="750" y2="352" stroke="currentColor"/>
+        <text x="615" y="318" text-anchor="middle" font-weight="700" font-size="13" fill="currentColor">EBike</text>
+        <text x="488" y="344" fill="currentColor">- battery: int</text>
+        <text x="488" y="370" fill="currentColor">+ EBike(id: String, battery: int)</text>
+        <text x="488" y="388" fill="currentColor">+ priceFor(hours: int): double</text>
+        <text x="488" y="406" fill="currentColor">+ label(): String</text>
+        <text x="488" y="424" fill="currentColor">+ batteryLevel(): int</text>
+      </svg>
+      <figcaption>Purple: abstract class (italic name). Blue: concrete subclasses (solid line, hollow triangle). Green: interface (dashed line, hollow triangle). Hollow diamond: the shop aggregates 0..* bikes, stored in the field named by the role <code>bikes</code>.</figcaption>
+    </figure>
+    <p>The whole diagram in one runnable file, <code>BikeShop.java</code> (Java 17+):</p>
+<pre><code>import java.util.ArrayList;
+import java.util.List;
+
+interface Chargeable {                     <span class="comment">// «interface»</span>
+    int batteryLevel();
+}
+
+abstract class Bike {                      <span class="comment">// italic name = abstract</span>
+    private String id;                     <span class="comment">// - id: String</span>
+    protected double hourlyRate;           <span class="comment">// # hourlyRate: double</span>
+
+    public Bike(String id, double hourlyRate) {
+        this.id = id;                      <span class="comment">// field = parameter</span>
+        this.hourlyRate = hourlyRate;
+    }
+    public String getId() { return id; }
+    public void setHourlyRate(double rate) {
+        if (rate &gt; 0) { hourlyRate = rate; }   <span class="comment">// encapsulation: refuse bad values</span>
+    }
+    public double priceFor(int hours) { return hourlyRate * hours; }
+    public abstract String label();        <span class="comment">// no body: subclasses must write it</span>
+}
+
+class CityBike extends Bike {              <span class="comment">// solid line + hollow triangle</span>
+    public CityBike(String id) { super(id, 3.0); }
+    @Override
+    public String label() { return "City bike " + getId(); }
+}
+
+class EBike extends Bike implements Chargeable {   <span class="comment">// + dashed line</span>
+    private int battery;
+    public EBike(String id, int battery) {
+        super(id, 5.0);                    <span class="comment">// parent constructor first</span>
+        this.battery = battery;
+    }
+    @Override
+    public double priceFor(int hours) { return super.priceFor(hours) + 2.0; }
+    @Override
+    public String label() { return "E-bike " + getId(); }
+    @Override
+    public int batteryLevel() { return battery; }
+}
+
+class RentalShop {
+    private String name;
+    private List&lt;Bike&gt; bikes = new ArrayList&lt;&gt;();   <span class="comment">// 0..* bikes</span>
+
+    public RentalShop(String name) { this.name = name; }
+    public void addBike(Bike b) { bikes.add(b); }
+    public void printQuotes(int hours) {
+        System.out.println(name + ", " + hours + " h:");
+        for (Bike b : bikes) {             <span class="comment">// polymorphism: each bike's own methods</span>
+            System.out.println(b.label() + " costs " + b.priceFor(hours));
+        }
+    }
+}
+
+public class BikeShop {
+    public static void main(String[] args) {
+        RentalShop shop = new RentalShop("Riverside Rentals");
+        shop.addBike(new CityBike("C1"));
+        EBike e = new EBike("E7", 80);
+        shop.addBike(e);
+        shop.printQuotes(2);
+        System.out.println("E7 battery: " + e.batteryLevel() + "%");
+    }
+}</code></pre>
+    <p>Exact output:</p>
+<pre><code>Riverside Rentals, 2 h:
+City bike C1 costs 6.0
+E-bike E7 costs 12.0
+E7 battery: 80%</code></pre>
+    <p>The loop only knows it holds <code>Bike</code> objects. Yet the city bike uses the inherited <code>priceFor</code> (3.0 × 2 = 6.0), and the e-bike uses its overridden one (5.0 × 2 + 2.0 = 12.0). That is polymorphism. Writing <code>new Bike("X", 1.0)</code> would not compile, because <code>Bike</code> is abstract.</p>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-gray"><i class="fa-solid fa-table-cells"></i>Read each box</div>
+        <div class="stop c-blue"><i class="fa-solid fa-file-lines"></i>Fields + constructor</div>
+        <div class="stop c-blue"><i class="fa-solid fa-gears"></i>Methods</div>
+        <div class="stop c-orange"><i class="fa-solid fa-link"></i>Association fields</div>
+        <div class="stop c-purple"><i class="fa-solid fa-sitemap"></i>extends / implements</div>
+        <div class="stop c-green active"><i class="fa-solid fa-play"></i>Test in main</div>
+      </div>
+      <figcaption>A safe order for coding any class diagram.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>The team agrees on the design before coding, and the code follows it.</li>
+        <li>Private fields keep objects valid: only their own methods change them.</li>
+        <li>Inheritance and interfaces let one loop handle many kinds of objects.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Diagrams get out of date when the code changes.</li>
+        <li>Adding a getter and setter for every field weakens encapsulation in practice.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Code first, diagram after:</strong> many IDEs can draw a class diagram from existing code.</div>
+      <div><strong>Records:</strong> for simple data holders, <code>record Point(int x, int y) {}</code> writes the private final fields, constructor and accessors <code>x()</code> and <code>y()</code> for you.</div>
+      <div><strong>Composition instead of inheritance:</strong> give a class a field of another type rather than extending it, when "is a kind of" is not really true.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In Java, a UML attribute marked with a minus sign (-) is declared with the keyword _____.</p>
+        <details><summary>Answer</summary><p><strong>private.</strong> The minus sign means private visibility: only the class itself can use the field.</p></details></li>
+      <li><p class="q">Which Java line matches the UML attribute <code>- price: double</code>?</p>
+        <ol class="options"><li>public double price;</li><li>private double price;</li><li>private price: double;</li><li>double price();</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> The minus becomes private, and Java puts the type before the name. C keeps the UML order, which does not compile.</p></details></li>
+      <li><p class="q">Is it true that a Java constructor has the return type void?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A constructor has no return type at all. If you write void, it becomes an ordinary method that new never calls.</p></details></li>
+      <li><p class="q">Why do we write <code>this.name = name;</code> in a constructor?</p>
+        <details><summary>Answer</summary><p>The parameter has the same name as the field and hides it. <code>this.name</code> means the field of the object being built, so the parameter's value is copied into the field.</p></details></li>
+      <li><p class="q"><code>class Lamp { private int watts; Lamp(int watts) { watts = watts; } int get() { return watts; } }</code> What does <code>System.out.println(new Lamp(40).get());</code> print?</p>
+        <ol class="options"><li>40</li><li>A compile error</li><li>null</li><li>0</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>watts = watts</code> copies the parameter onto itself, so the field keeps its default value 0. It compiles fine; <code>this.watts = watts</code> would print 40.</p></details></li>
+      <li><p class="q">What is encapsulation, and how do private fields with methods achieve it?</p>
+        <details><summary>Answer</summary><p>Encapsulation means hiding an object's data. Fields are private, so other classes must go through public methods, which can check values (a setter can refuse a negative price).</p></details></li>
+      <li><p class="q">Is it true that a one-to-many association, from a shop (1) to bikes (0..*), usually becomes a list field in the shop class?</p>
+        <div class="q-figure"><svg viewBox="0 0 320 80" role="img" aria-label="Class Shop linked by a line to class Bike, with multiplicity 1 near Shop and 0..* near Bike" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="90" height="40" fill="#8a94a3" fill-opacity="0.15" stroke="currentColor" stroke-width="1.5"/><text x="55" y="45" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">Shop</text><line x1="100" y1="40" x2="220" y2="40" stroke="currentColor" stroke-width="1.5"/><rect x="220" y="20" width="90" height="40" fill="#5b7fe0" fill-opacity="0.15" stroke="currentColor" stroke-width="1.5"/><text x="265" y="45" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">Bike</text><text x="108" y="33" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">1</text><text x="212" y="33" text-anchor="end" font-family="system-ui,sans-serif" font-size="13" fill="currentColor">0..*</text></svg></div>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> One shop holds many bikes, so the shop gets a field such as <code>List&lt;Bike&gt; bikes</code>. A single field could hold only one bike.</p></details></li>
+      <li><p class="q">An association end has multiplicity 0..1. Which Java field fits it best?</p>
+        <ol class="options"><li>A single reference that may be null</li><li>A list of objects</li><li>An int counter</li><li>An array of exactly one element</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> At most one object means one reference, and "0" means it can be empty (null). A list is for multiplicities above 1.</p></details></li>
+      <li><p class="q">A Java subclass inherits from its superclass using the keyword _____.</p>
+        <details><summary>Answer</summary><p><strong>extends.</strong> For example <code>class EBike extends Bike</code> gives EBike Bike's non-private fields and methods; private ones like <code>id</code> are reached through methods such as <code>getId()</code>.</p></details></li>
+      <li><p class="q">A solid UML line goes from Truck to Vehicle, with a hollow triangle touching Vehicle. Which Java header matches?</p>
+        <div class="q-figure"><svg viewBox="0 0 200 170" role="img" aria-label="Class Vehicle on top, class Truck below, a solid line from Truck up to a hollow triangle touching Vehicle" xmlns="http://www.w3.org/2000/svg"><rect x="50" y="10" width="100" height="36" fill="#9b6be0" fill-opacity="0.15" stroke="currentColor" stroke-width="1.5"/><text x="100" y="33" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">Vehicle</text><polygon points="100,46 90,62 110,62" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="100" y1="62" x2="100" y2="120" stroke="currentColor" stroke-width="1.5"/><rect x="50" y="120" width="100" height="36" fill="#5b7fe0" fill-opacity="0.15" stroke="currentColor" stroke-width="1.5"/><text x="100" y="143" text-anchor="middle" font-family="system-ui,sans-serif" font-size="14" font-weight="700" fill="currentColor">Truck</text></svg></div>
+        <ol class="options"><li>class Vehicle extends Truck</li><li>class Truck implements Vehicle</li><li>class Truck extends Vehicle</li><li>class Truck { Vehicle v; }</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The triangle points to the parent, and a solid line is generalization, so Truck extends Vehicle. A reverses the direction; B would need a dashed line to an interface.</p></details></li>
+      <li><p class="q">Is it true that if a superclass only has a constructor with parameters, the subclass constructor must call it with <code>super(...)</code>?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Java inserts <code>super()</code> automatically only when the parent has a no-argument constructor. Otherwise you must call <code>super(...)</code> with the arguments yourself, or the code does not compile.</p></details></li>
+      <li><p class="q"><code>class A { String hi() { return "A"; } }</code> and <code>class B extends A { String hi() { return "B" + super.hi(); } }</code>. What does <code>A x = new B(); System.out.println(x.hi());</code> print?</p>
+        <ol class="options"><li>BA</li><li>A</li><li>B</li><li>AB</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> The object is really a B, so B's overriding method runs, even through a variable of type A. It returns "B" followed by the parent's "A".</p></details></li>
+      <li><p class="q">Why can one loop over a list of a superclass type run a different overridden method for each object?</p>
+        <details><summary>Answer</summary><p>Because of polymorphism: Java picks the method from the real class of each object at run time, not from the variable's type. A city bike and an e-bike in one list each use their own price method.</p></details></li>
+      <li><p class="q">Is it true that you can create an object of an abstract class with <code>new</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> An abstract class is incomplete, so <code>new</code> on it does not compile. You create objects of its concrete subclasses instead.</p></details></li>
+      <li><p class="q">In a UML class diagram, a dashed line with a hollow triangle pointing to an «interface» box becomes which Java keyword?</p>
+        <ol class="options"><li>extends</li><li>abstract</li><li>import</li><li>implements</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The dashed line is realization: the class promises to provide the interface's methods. extends is for the solid line (inheritance between classes).</p></details></li>
+      <li><p class="q">An abstract method has no _____, so every concrete subclass must provide one.</p>
+        <details><summary>Answer</summary><p><strong>body.</strong> It ends with a semicolon instead of braces, like <code>public abstract String label();</code>. Subclasses write the code.</p></details></li>
+      <li><p class="q">A class has the field <code>private int stock;</code>. What happens if another class writes <code>item.stock = 5;</code>?</p>
+        <details><summary>Answer</summary><p>It does not compile: stock has private access. The other class must call a public method instead, such as a setter that can also check the value.</p></details></li>
+      <li><p class="q">Is it true that a method only overrides its parent's method if it carries the <code>@Override</code> annotation?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Overriding works without it. @Override only asks the compiler to check, so a typo in the name or parameters becomes an error instead of a silent new method.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>Some courses omit <code>: void</code> in UML operations; others write it. Both mean a Java <code>void</code> method.</li>
+      <li>The <code>bikes</code> list does not appear in the attribute compartment: the association line and its role name already describe it.</li>
+      <li>A Java file may hold many classes, but at most one <code>public</code> top-level class, named like the file.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="uml-relationships-and-multiplicity.html">UML relationships and multiplicity</a>: choosing aggregation, composition or a plain association</li>
+      <li><a href="uml-sequence-diagrams.html">Sequence diagrams</a>: each message becomes a method call in this code</li>
+      <li><a href="../java/java-strings-arrays-and-arraylist.html">Strings, arrays and ArrayList</a>: more about the <code>List</code> used for associations</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="uml-to-java-classes.quiz.json">uml-to-java-classes.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

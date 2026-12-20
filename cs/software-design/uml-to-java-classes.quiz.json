@@ -1,0 +1,187 @@
+{
+  "lesson": "cs/software-design/uml-to-java-classes",
+  "title": "From UML class diagrams to Java classes",
+  "subject": "cs",
+  "topic": "software-design",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In Java, a UML attribute marked with a minus sign (-) is declared with the keyword _____.",
+      "answer": "private",
+      "accept": [
+        "Private"
+      ],
+      "explanation": "The minus sign means private visibility: only the class itself can use the field."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "Which Java line matches the UML attribute `- price: double`?",
+      "options": [
+        "public double price;",
+        "private double price;",
+        "private price: double;",
+        "double price();"
+      ],
+      "answer": 1,
+      "explanation": "The minus becomes private, and Java puts the type before the name. C keeps the UML order, which does not compile."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that a Java constructor has the return type void?",
+      "answer": false,
+      "explanation": "A constructor has no return type at all. If you write void, it becomes an ordinary method that new never calls."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "Why do we write `this.name = name;` in a constructor?",
+      "answer": "Because the parameter has the same name as the field and hides it; this.name refers to the field of the object being built.",
+      "explanation": "The parameter has the same name as the field and hides it. `this.name` means the field of the object being built, so the parameter's value is copied into the field."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "`class Lamp { private int watts; Lamp(int watts) { watts = watts; } int get() { return watts; } }` What does `System.out.println(new Lamp(40).get());` print?",
+      "options": [
+        "40",
+        "A compile error",
+        "null",
+        "0"
+      ],
+      "answer": 3,
+      "explanation": "`watts = watts` copies the parameter onto itself, so the field keeps its default value 0. It compiles fine; `this.watts = watts` would print 40."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "What is encapsulation, and how do private fields with methods achieve it?",
+      "answer": "Encapsulation is hiding an object's data: fields are private, so other classes must use public methods, which can check the values.",
+      "explanation": "Encapsulation means hiding an object's data. Fields are private, so other classes must go through public methods, which can check values (a setter can refuse a negative price)."
+    },
+    {
+      "id": "q7",
+      "type": "true_false",
+      "question": "Is it true that a one-to-many association, from a shop (1) to bikes (0..*), usually becomes a list field in the shop class?",
+      "figure": "<svg viewBox=\"0 0 320 80\" role=\"img\" aria-label=\"Class Shop linked by a line to class Bike, with multiplicity 1 near Shop and 0..* near Bike\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"10\" y=\"20\" width=\"90\" height=\"40\" fill=\"#8a94a3\" fill-opacity=\"0.15\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"55\" y=\"45\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\">Shop</text><line x1=\"100\" y1=\"40\" x2=\"220\" y2=\"40\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"220\" y=\"20\" width=\"90\" height=\"40\" fill=\"#5b7fe0\" fill-opacity=\"0.15\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"265\" y=\"45\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\">Bike</text><text x=\"108\" y=\"33\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"currentColor\">1</text><text x=\"212\" y=\"33\" text-anchor=\"end\" font-family=\"system-ui,sans-serif\" font-size=\"13\" fill=\"currentColor\">0..*</text></svg>",
+      "answer": true,
+      "explanation": "One shop holds many bikes, so the shop gets a field such as `List<Bike> bikes`. A single field could hold only one bike."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "An association end has multiplicity 0..1. Which Java field fits it best?",
+      "options": [
+        "A single reference that may be null",
+        "A list of objects",
+        "An int counter",
+        "An array of exactly one element"
+      ],
+      "answer": 0,
+      "explanation": "At most one object means one reference, and \"0\" means it can be empty (null). A list is for multiplicities above 1."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "A Java subclass inherits from its superclass using the keyword _____.",
+      "answer": "extends",
+      "accept": [
+        "Extends"
+      ],
+      "explanation": "For example `class EBike extends Bike` gives EBike Bike's non-private fields and methods; private ones like `id` are reached through methods such as `getId()`."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "A solid UML line goes from Truck to Vehicle, with a hollow triangle touching Vehicle. Which Java header matches?",
+      "figure": "<svg viewBox=\"0 0 200 170\" role=\"img\" aria-label=\"Class Vehicle on top, class Truck below, a solid line from Truck up to a hollow triangle touching Vehicle\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"50\" y=\"10\" width=\"100\" height=\"36\" fill=\"#9b6be0\" fill-opacity=\"0.15\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"100\" y=\"33\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\">Vehicle</text><polygon points=\"100,46 90,62 110,62\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\"/><line x1=\"100\" y1=\"62\" x2=\"100\" y2=\"120\" stroke=\"currentColor\" stroke-width=\"1.5\"/><rect x=\"50\" y=\"120\" width=\"100\" height=\"36\" fill=\"#5b7fe0\" fill-opacity=\"0.15\" stroke=\"currentColor\" stroke-width=\"1.5\"/><text x=\"100\" y=\"143\" text-anchor=\"middle\" font-family=\"system-ui,sans-serif\" font-size=\"14\" font-weight=\"700\" fill=\"currentColor\">Truck</text></svg>",
+      "options": [
+        "class Vehicle extends Truck",
+        "class Truck implements Vehicle",
+        "class Truck extends Vehicle",
+        "class Truck { Vehicle v; }"
+      ],
+      "answer": 2,
+      "explanation": "The triangle points to the parent, and a solid line is generalization, so Truck extends Vehicle. A reverses the direction; B would need a dashed line to an interface."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that if a superclass only has a constructor with parameters, the subclass constructor must call it with `super(...)`?",
+      "answer": true,
+      "explanation": "Java inserts `super()` automatically only when the parent has a no-argument constructor. Otherwise you must call `super(...)` with the arguments yourself, or the code does not compile."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "`class A { String hi() { return \"A\"; } }` and `class B extends A { String hi() { return \"B\" + super.hi(); } }`. What does `A x = new B(); System.out.println(x.hi());` print?",
+      "options": [
+        "BA",
+        "A",
+        "B",
+        "AB"
+      ],
+      "answer": 0,
+      "explanation": "The object is really a B, so B's overriding method runs, even through a variable of type A. It returns \"B\" followed by the parent's \"A\"."
+    },
+    {
+      "id": "q13",
+      "type": "open",
+      "question": "Why can one loop over a list of a superclass type run a different overridden method for each object?",
+      "answer": "Because of polymorphism: Java chooses the method from each object's real class at run time, not from the variable's type.",
+      "explanation": "Because of polymorphism: Java picks the method from the real class of each object at run time, not from the variable's type. A city bike and an e-bike in one list each use their own price method."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that you can create an object of an abstract class with `new`?",
+      "answer": false,
+      "explanation": "An abstract class is incomplete, so `new` on it does not compile. You create objects of its concrete subclasses instead."
+    },
+    {
+      "id": "q15",
+      "type": "multiple_choice",
+      "question": "In a UML class diagram, a dashed line with a hollow triangle pointing to an «interface» box becomes which Java keyword?",
+      "options": [
+        "extends",
+        "abstract",
+        "import",
+        "implements"
+      ],
+      "answer": 3,
+      "explanation": "The dashed line is realization: the class promises to provide the interface's methods. extends is for the solid line (inheritance between classes)."
+    },
+    {
+      "id": "q16",
+      "type": "fill_blank",
+      "question": "An abstract method has no _____, so every concrete subclass must provide one.",
+      "answer": "body",
+      "accept": [
+        "Body",
+        "method body",
+        "implementation",
+        "Implementation",
+        "code"
+      ],
+      "explanation": "It ends with a semicolon instead of braces, like `public abstract String label();`. Subclasses write the code."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "A class has the field `private int stock;`. What happens if another class writes `item.stock = 5;`?",
+      "answer": "It does not compile, because stock is private; the other class must use a public method such as a setter.",
+      "explanation": "It does not compile: stock has private access. The other class must call a public method instead, such as a setter that can also check the value."
+    },
+    {
+      "id": "q18",
+      "type": "true_false",
+      "question": "Is it true that a method only overrides its parent's method if it carries the `@Override` annotation?",
+      "answer": false,
+      "explanation": "Overriding works without it. @Override only asks the compiler to check, so a typo in the name or parameters becomes an error instead of a silent new method."
+    }
+  ]
+}
