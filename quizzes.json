@@ -260,6 +260,16 @@
       "page": "cs/java/java-basics-types-and-control-flow.html"
     },
     {
+      "id": "cs/java/java-exceptions-and-file-io",
+      "title": "Java exceptions and file input/output",
+      "subject": "cs",
+      "topic": "java",
+      "created": "2026-12-08",
+      "questions": 17,
+      "quiz": "cs/java/java-exceptions-and-file-io.quiz.json",
+      "page": "cs/java/java-exceptions-and-file-io.html"
+    },
+    {
       "id": "cs/java/java-strings-arrays-and-arraylist",
       "title": "Java Strings, arrays and ArrayList",
       "subject": "cs",

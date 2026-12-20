@@ -1,0 +1,181 @@
+{
+  "lesson": "cs/java/java-exceptions-and-file-io",
+  "title": "Java exceptions and file input/output",
+  "subject": "cs",
+  "topic": "java",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In Java, an object that describes a problem happening while the program runs is called an _____.",
+      "answer": "exception",
+      "accept": [
+        "Exception",
+        "exceptions"
+      ],
+      "explanation": "It is created and thrown where the problem is found, then caught somewhere higher up, or the program crashes."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What does a `finally` block do?",
+      "options": [
+        "Runs only when no exception was thrown",
+        "Runs only when an exception was caught",
+        "Runs whether or not an exception was thrown",
+        "Runs before the try block starts"
+      ],
+      "answer": 2,
+      "explanation": "`finally` always runs after the try (and any catch), even after a `return`. 'Runs only when an exception was caught' is tempting, but that describes a catch block."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that the compiler forces you to catch or declare a checked exception such as `IOException`?",
+      "answer": true,
+      "explanation": "This is the 'catch or declare' rule: either a `catch` handles it, or the method header says `throws IOException`. Otherwise the code does not compile."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that `NumberFormatException` is a checked exception that must be declared with `throws`?",
+      "answer": false,
+      "explanation": "It extends `RuntimeException`, so it is unchecked. You may catch it (and should when parsing user or file input), but the compiler does not force you."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "Which of these exceptions is checked?",
+      "options": [
+        "`IOException`",
+        "`NullPointerException`",
+        "`ArithmeticException`",
+        "`NumberFormatException`"
+      ],
+      "answer": 0,
+      "explanation": "`IOException` extends `Exception` but not `RuntimeException`, so it is checked. The other three are all subclasses of `RuntimeException`."
+    },
+    {
+      "id": "q6",
+      "type": "open",
+      "question": "What is the difference between `throw` and `throws` in Java?",
+      "answer": "`throw` is a statement in the method body that actually raises one exception object. `throws` goes in the method header and announces which checked exceptions may escape the method, so callers must handle them.",
+      "explanation": "One raises the exception; the other is a warning label for callers."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "To create your own checked exception, your class must _____ the class `Exception`.",
+      "answer": "extend",
+      "accept": [
+        "extends",
+        "subclass",
+        "Extend",
+        "Extends"
+      ],
+      "explanation": "`class InvalidPriceException extends Exception` makes it checked. Extending `RuntimeException` instead would make it unchecked."
+    },
+    {
+      "id": "q8",
+      "type": "open",
+      "question": "Why create a custom exception class instead of always throwing a plain `Exception`?",
+      "answer": "A custom class gives the problem a clear name, and callers can catch exactly that kind of problem in its own `catch` block, separately from other errors.",
+      "explanation": "A plain `Exception` mixes every kind of problem together, so callers cannot react differently to each one."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "What is printed? `try { System.out.print(\"A\"); int x = 5 / 0; System.out.print(\"B\"); } catch (ArithmeticException e) { System.out.print(\"C\"); } finally { System.out.print(\"D\"); }`",
+      "options": [
+        "ABD",
+        "ACD",
+        "ABCD",
+        "AC"
+      ],
+      "answer": 1,
+      "explanation": "\"A\" prints, then integer division by zero throws `ArithmeticException`, so \"B\" is skipped. The catch prints \"C\" and finally prints \"D\". ABCD is tempting, but code after the throw point in the try never runs."
+    },
+    {
+      "id": "q10",
+      "type": "multiple_choice",
+      "question": "What happens when Java runs `Double.parseDouble(\"3,5\")`?",
+      "options": [
+        "It throws a `NumberFormatException`",
+        "It returns 3.5",
+        "It returns 35.0",
+        "It returns 3.0"
+      ],
+      "answer": 0,
+      "explanation": "Java numbers use a dot as the decimal separator. The comma makes the text invalid, so a `NumberFormatException` is thrown. 'It returns 3.5' is tempting if you are used to a comma as decimal mark."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "What is printed? `String[] p = \"Rose;4.5;red\".split(\";\"); System.out.println(p.length + \" \" + p[1]);`",
+      "options": [
+        "2 Rose",
+        "3 Rose",
+        "2 4.5",
+        "3 4.5"
+      ],
+      "answer": 3,
+      "explanation": "`split(\";\")` gives three pieces: \"Rose\", \"4.5\", \"red\". Indexes start at 0, so `p[1]` is \"4.5\". '3 Rose' is the mistake of thinking indexes start at 1."
+    },
+    {
+      "id": "q12",
+      "type": "true_false",
+      "question": "Is it true that try-with-resources closes the file automatically, even when an exception is thrown inside the try?",
+      "answer": true,
+      "explanation": "Any resource opened in `try ( … )` is closed when the block ends, whether it ends normally or with an exception. No `finally { close(); }` is needed."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "What does `readLine()` on a `BufferedReader` return when the end of the file is reached?",
+      "options": [
+        "An empty string \"\"",
+        "`null`",
+        "-1",
+        "It throws an `EOFException`"
+      ],
+      "answer": 1,
+      "explanation": "`null` means 'no more lines', which is why loops test `(line = in.readLine()) != null`. An empty string is wrong: it is a real blank line in the file."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that `new FileWriter(\"log.txt\")` adds new text to the end of an existing file?",
+      "answer": false,
+      "explanation": "By default it erases the file and starts from empty. To append, use `new FileWriter(\"log.txt\", true)`."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "What happens if you write `catch (Exception e)` before `catch (IOException e)` on the same try?",
+      "answer": "The code does not compile: `Exception` already catches every `IOException`, so the second catch is unreachable.",
+      "explanation": "Catch blocks are tested in order, so always put the more specific type first."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "What is printed? `check(n)` throws `new Exception(\"neg\")` if `n < 0`, else prints \"ok \". Main runs `try { check(2); check(-1); check(3); } catch (Exception e) { System.out.print(e.getMessage()); }`",
+      "options": [
+        "ok neg ok",
+        "ok neg",
+        "neg",
+        "ok ok neg"
+      ],
+      "answer": 1,
+      "explanation": "`check(2)` prints \"ok \", `check(-1)` throws, and Java jumps straight to the catch, which prints \"neg\". `check(3)` never runs. 'ok neg ok' is tempting, but a try does not resume after an exception."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "Why can text written with a `PrintWriter` be missing from the file if the writer is never closed?",
+      "answer": "The writer keeps text in a memory buffer and only sends it to the disk when the buffer is full, flushed, or closed. If it is never closed, the last text may never be written.",
+      "explanation": "Closing flushes the buffer; try-with-resources closes the writer for you."
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java exceptions and file input/output · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="java">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="java-exceptions-and-file-io.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Java</nav>
+    <h1><span class="icon">🧯</span>Java exceptions and file input/output</h1>
+    <p class="lede">How a Java program reports problems, recovers from them, and safely reads and writes text files.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Things go wrong while a program runs: a file is missing, a user types "abc" where a number was expected, someone divides by zero. In Java, the code that finds the problem creates an <strong>exception</strong> object and <strong>throws</strong> it. Normal execution stops. Java then walks back up through the methods that were called until it finds a <code>catch</code> block for that kind of exception. If nobody catches it, the program crashes and prints a stack trace (the list of methods that were running).</p>
+    <p>Files are the place where exceptions show up most. Opening, reading and writing a file can all fail, so Java makes you plan for it.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A worker on an assembly line finds a broken part. They don't fix it themselves: they raise a flag (throw). The flag goes up the chain until a supervisor who knows what to do takes it (catch). If no one does, the whole line stops (crash).</p>
+    </aside>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node c-blue"><i class="fa-solid fa-play"></i><span class="tag">main</span>calls <code>parsePrice("abc")</code></div>
+        <div class="arrow">calls</div>
+        <div class="node c-red"><i class="fa-solid fa-triangle-exclamation"></i><span class="tag">parsePrice</span>"abc" is not a number<small>throws NumberFormatException</small></div>
+        <div class="arrow back c-red">exception travels back up</div>
+        <div class="node c-green"><i class="fa-solid fa-hand"></i><span class="tag">catch in main</span>prints "skipped", keeps going</div>
+      </div>
+      <figcaption>An exception jumps out of the method that threw it and lands in the nearest matching <code>catch</code>.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Exception</dt><dd>An object that describes a problem at run time, such as <code>IOException</code> or <code>NumberFormatException</code>.</dd></div>
+      <div><dt>try / catch / finally</dt><dd><code>try</code> holds risky code, <code>catch</code> handles one kind of exception, <code>finally</code> always runs at the end.</dd></div>
+      <div><dt>Checked exception</dt><dd>An exception the compiler forces you to catch or declare with <code>throws</code> (e.g. <code>IOException</code>).</dd></div>
+      <div><dt>Unchecked exception</dt><dd>A subclass of <code>RuntimeException</code> (or of <code>Error</code>), usually a bug or bad input; the compiler does not force you to handle it.</dd></div>
+      <div><dt>Try-with-resources</dt><dd>A <code>try ( … )</code> that opens a file (or other resource) and closes it automatically at the end.</dd></div>
+    </dl>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-gray"><i class="fa-solid fa-sitemap"></i><div><strong>Throwable</strong><span>The parent of everything that can be thrown.</span></div></div>
+        <div class="layer c-purple"><i class="fa-solid fa-skull"></i><div><strong>Error</strong><span>Serious JVM problems (out of memory). Don't catch these.</span></div></div>
+        <div class="layer c-orange"><i class="fa-solid fa-file-circle-exclamation"></i><div><strong>Exception → checked</strong><span><code>IOException</code>, <code>FileNotFoundException</code>, your own <code>extends Exception</code> classes.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-bug"></i><div><strong>RuntimeException → unchecked</strong><span><code>NumberFormatException</code>, <code>ArithmeticException</code>, <code>NullPointerException</code>, <code>ArrayIndexOutOfBoundsException</code>.</span></div></div>
+      </div>
+      <figcaption>The exception family tree. <code>RuntimeException</code> is itself a child of <code>Exception</code>, but its whole branch is unchecked.</figcaption>
+    </figure>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Throw:</strong> <code>throw new SomeException("message");</code> creates the object and stops normal execution; Java jumps to the nearest matching <code>catch</code>, in this method or a caller. <code>throw</code> is a statement, used once per problem.</li>
+      <li><strong>Declare:</strong> a method that can let a checked exception escape writes <code>throws SomeException</code> in its header. <code>throws</code> is a warning label for callers.</li>
+      <li><strong>Catch:</strong> each <code>catch (Type e)</code> is tested in order; the first matching type runs. Put specific types before general ones, or the compiler reports an unreachable catch.</li>
+      <li><strong>Finally:</strong> runs whether the try ended normally, an exception was caught, or even after a <code>return</code>. Use it for clean-up messages or resetting state.</li>
+      <li><strong>Custom exception:</strong> write <code>class MyException extends Exception</code> (checked) or <code>extends RuntimeException</code> (unchecked) and pass the message to <code>super(message)</code>.</li>
+      <li><strong>Files:</strong> read with <code>BufferedReader</code> + <code>readLine()</code> (returns <code>null</code> at the end), cut each line with <code>split(",")</code>, convert with <code>Double.parseDouble</code>. Write with <code>PrintWriter</code> around a <code>FileWriter</code>. Open both inside try-with-resources.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-gray">Is it a subclass of RuntimeException (or of Error)?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-blue">yes</span><div class="node c-blue"><i class="fa-solid fa-bug"></i><span class="tag">Unchecked</span>Catch it if you can recover<small>no compiler error otherwise</small></div></div>
+        <div class="branch"><span class="chip c-orange">no</span><div class="node c-orange"><i class="fa-solid fa-file-circle-exclamation"></i><span class="tag">Checked</span>Must catch it or add <code>throws</code><small>else: compile error</small></div></div>
+      </div>
+      <figcaption>The "catch or declare" rule only applies to checked exceptions.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">throw</span><p>Inside the method body. Actually raises one exception object: <code>throw new IOException("disk full");</code></p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">throws</span><p>In the method header. Announces what may escape: <code>void save() throws IOException</code></p></div>
+      </div>
+      <figcaption>One letter apart, two different jobs.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p><code>new FileWriter("file.txt")</code> <strong>erases</strong> the file first. To add to the end, use <code>new FileWriter("file.txt", true)</code>. Also, written text sits in a buffer until the writer is closed (or flushed): forget to close it and the file may stay empty. Try-with-resources solves that.</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A plant shop keeps its prices in a text file, one <code>name,price</code> per line. The program writes the file, reads it back, skips bad lines and adds up the good prices. It uses a custom checked exception for negative prices.</p>
+<pre><code>import java.io.*;
+
+<span class="comment">// Custom checked exception: extends Exception</span>
+class InvalidPriceException extends Exception {
+    public InvalidPriceException(String message) {
+        super(message);                         <span class="comment">// stored, read back with getMessage()</span>
+    }
+}
+
+public class PlantShop {
+
+    <span class="comment">// "throws" warns callers; NumberFormatException is unchecked, so not listed</span>
+    static double parsePrice(String text) throws InvalidPriceException {
+        double price = Double.parseDouble(text.trim());
+        if (price &lt; 0) {
+            throw new InvalidPriceException("negative price " + price);
+        }
+        return price;
+    }
+
+    public static void main(String[] args) {
+        <span class="comment">// 1. Write the file. try-with-resources closes (and flushes) it.</span>
+        try (PrintWriter out = new PrintWriter(new FileWriter("plants.txt"))) {
+            out.println("Fern,12.50");
+            out.println("Cactus,abc");
+            out.println("Bonsai,-4");
+            out.println("Orchid,20");
+        } catch (IOException e) {               <span class="comment">// checked: must be handled</span>
+            System.out.println("Cannot write: " + e.getMessage());
+            return;
+        }
+
+        <span class="comment">// 2. Read it back line by line.</span>
+        double total = 0;
+        try (BufferedReader in = new BufferedReader(new FileReader("plants.txt"))) {
+            String line;
+            while ((line = in.readLine()) != null) {   <span class="comment">// null = end of file</span>
+                String[] parts = line.split(",");     <span class="comment">// "Fern,12.50" -&gt; ["Fern", "12.50"]</span>
+                try {
+                    double price = parsePrice(parts[1]);
+                    total += price;
+                    System.out.println(parts[0] + ": " + price);
+                } catch (NumberFormatException e) {
+                    System.out.println(parts[0] + ": skipped, not a number");
+                } catch (InvalidPriceException e) {
+                    System.out.println(parts[0] + ": skipped, " + e.getMessage());
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Cannot read: " + e.getMessage());
+        } finally {
+            System.out.println("Total: " + total);   <span class="comment">// runs in every case</span>
+        }
+    }
+}</code></pre>
+    <p>Exact output:</p>
+<pre><code>Fern: 12.5
+Cactus: skipped, not a number
+Bonsai: skipped, negative price -4.0
+Orchid: 20.0
+Total: 32.5</code></pre>
+    <p>The inner try/catch sits <strong>inside</strong> the loop, so one bad line does not stop the others. If it were outside the loop, the first bad line ("Cactus") would end the reading.</p>
+    <figure class="illus">
+      <div class="timeline">
+        <div class="stop c-blue active"><i class="fa-solid fa-pen"></i>Write file</div>
+        <div class="stop c-blue"><i class="fa-solid fa-book-open"></i>readLine()</div>
+        <div class="stop c-gray"><i class="fa-solid fa-scissors"></i>split(",")</div>
+        <div class="stop c-orange"><i class="fa-solid fa-calculator"></i>parse or catch</div>
+        <div class="stop c-green"><i class="fa-solid fa-flag-checkered"></i>finally: total</div>
+      </div>
+      <figcaption>The loop repeats the middle three stops until <code>readLine()</code> returns <code>null</code>.</figcaption>
+    </figure>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Error handling is kept apart from the normal code, so both stay readable.</li>
+        <li>Checked exceptions make it impossible to forget that a file might be missing.</li>
+        <li>Custom exceptions give problems a clear name and message.</li>
+        <li>Try-with-resources closes files even when something fails.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>An empty <code>catch { }</code> hides bugs silently.</li>
+        <li>Catching <code>Exception</code> everywhere mixes real bugs with expected problems.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>Check first:</strong> test the input (e.g. with a loop of <code>Character.isDigit</code> for whole numbers, or <code>Scanner.hasNextDouble()</code>) before parsing, instead of catching the exception.</div>
+      <div><strong>Scanner:</strong> <code>new Scanner(new File(name))</code> with <code>hasNextLine()</code> / <code>nextLine()</code> also reads files line by line.</div>
+      <div><strong>java.nio.file.Files:</strong> <code>Files.readAllLines(Path.of(name))</code> and <code>Files.write(...)</code> do it in one call for small files.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In Java, an object that describes a problem happening while the program runs is called an _____.</p>
+        <details><summary>Answer</summary><p><strong>Exception.</strong> It is created and thrown where the problem is found, then caught somewhere higher up, or the program crashes.</p></details></li>
+      <li><p class="q">What does a <code>finally</code> block do?</p>
+        <ol class="options"><li>Runs only when no exception was thrown</li><li>Runs only when an exception was caught</li><li>Runs whether or not an exception was thrown</li><li>Runs before the try block starts</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> <code>finally</code> always runs after the try (and any catch), even after a <code>return</code>. B is tempting, but that describes a catch block.</p></details></li>
+      <li><p class="q">Is it true that the compiler forces you to catch or declare a checked exception such as <code>IOException</code>?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> This is the "catch or declare" rule: either a <code>catch</code> handles it, or the method header says <code>throws IOException</code>. Otherwise the code does not compile.</p></details></li>
+      <li><p class="q">Is it true that <code>NumberFormatException</code> is a checked exception that must be declared with <code>throws</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> It extends <code>RuntimeException</code>, so it is unchecked. You may catch it (and should when parsing user or file input), but the compiler does not force you.</p></details></li>
+      <li><p class="q">Which of these exceptions is checked?</p>
+        <ol class="options"><li><code>IOException</code></li><li><code>NullPointerException</code></li><li><code>ArithmeticException</code></li><li><code>NumberFormatException</code></li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> <code>IOException</code> extends <code>Exception</code> but not <code>RuntimeException</code>, so it is checked. The other three are all subclasses of <code>RuntimeException</code>.</p></details></li>
+      <li><p class="q">What is the difference between <code>throw</code> and <code>throws</code> in Java?</p>
+        <details><summary>Answer</summary><p><code>throw</code> is a statement in the method body that actually raises one exception object. <code>throws</code> goes in the method header and announces which checked exceptions may escape the method, so callers must handle them.</p></details></li>
+      <li><p class="q">To create your own checked exception, your class must _____ the class <code>Exception</code>.</p>
+        <details><summary>Answer</summary><p><strong>extends.</strong> <code>class InvalidPriceException extends Exception</code> makes it checked. Extending <code>RuntimeException</code> instead would make it unchecked.</p></details></li>
+      <li><p class="q">Why create a custom exception class instead of always throwing a plain <code>Exception</code>?</p>
+        <details><summary>Answer</summary><p>A custom class gives the problem a clear name, and callers can catch exactly that kind of problem in its own <code>catch</code> block, separately from other errors. A plain <code>Exception</code> mixes everything together.</p></details></li>
+      <li><p class="q">What is printed? <code>try { System.out.print("A"); int x = 5 / 0; System.out.print("B"); } catch (ArithmeticException e) { System.out.print("C"); } finally { System.out.print("D"); }</code></p>
+        <ol class="options"><li>ABD</li><li>ACD</li><li>ABCD</li><li>AC</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> "A" prints, then integer division by zero throws <code>ArithmeticException</code>, so "B" is skipped. The catch prints "C" and finally prints "D". C is tempting, but code after the throw point in the try never runs.</p></details></li>
+      <li><p class="q">What happens when Java runs <code>Double.parseDouble("3,5")</code>?</p>
+        <ol class="options"><li>It throws a <code>NumberFormatException</code></li><li>It returns 3.5</li><li>It returns 35.0</li><li>It returns 3.0</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Java numbers use a dot as the decimal separator. The comma makes the text invalid, so a <code>NumberFormatException</code> is thrown. B is tempting if you are used to a comma as decimal mark.</p></details></li>
+      <li><p class="q">What is printed? <code>String[] p = "Rose;4.5;red".split(";"); System.out.println(p.length + " " + p[1]);</code></p>
+        <ol class="options"><li>2 Rose</li><li>3 Rose</li><li>2 4.5</li><li>3 4.5</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> <code>split(";")</code> gives three pieces: "Rose", "4.5", "red". Indexes start at 0, so <code>p[1]</code> is "4.5". B is the mistake of thinking indexes start at 1.</p></details></li>
+      <li><p class="q">Is it true that try-with-resources closes the file automatically, even when an exception is thrown inside the try?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Any resource opened in <code>try ( … )</code> is closed when the block ends, whether it ends normally or with an exception. No <code>finally { close(); }</code> is needed.</p></details></li>
+      <li><p class="q">What does <code>readLine()</code> on a <code>BufferedReader</code> return when the end of the file is reached?</p>
+        <ol class="options"><li>An empty string ""</li><li><code>null</code></li><li>-1</li><li>It throws an <code>EOFException</code></li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> <code>null</code> means "no more lines", which is why loops test <code>(line = in.readLine()) != null</code>. A is wrong: an empty string is a real blank line in the file.</p></details></li>
+      <li><p class="q">Is it true that <code>new FileWriter("log.txt")</code> adds new text to the end of an existing file?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> By default it erases the file and starts from empty. To append, use <code>new FileWriter("log.txt", true)</code>.</p></details></li>
+      <li><p class="q">What happens if you write <code>catch (Exception e)</code> before <code>catch (IOException e)</code> on the same try?</p>
+        <details><summary>Answer</summary><p>The code does not compile. <code>Exception</code> already catches every <code>IOException</code>, so the second catch could never run (unreachable). Always put the more specific type first.</p></details></li>
+      <li><p class="q">What is printed? <code>check(n)</code> throws <code>new Exception("neg")</code> if <code>n &lt; 0</code>, else prints "ok ". Main runs <code>try { check(2); check(-1); check(3); } catch (Exception e) { System.out.print(e.getMessage()); }</code></p>
+        <ol class="options"><li>ok neg ok</li><li>ok neg</li><li>neg</li><li>ok ok neg</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> <code>check(2)</code> prints "ok ", <code>check(-1)</code> throws, and Java jumps straight to the catch, which prints "neg". <code>check(3)</code> never runs. A is tempting, but a try does not resume after an exception.</p></details></li>
+      <li><p class="q">Why can text written with a <code>PrintWriter</code> be missing from the file if the writer is never closed?</p>
+        <details><summary>Answer</summary><p>The writer keeps text in a memory buffer and only sends it to the disk when the buffer is full, flushed, or closed. If it is never closed, the last text may never be written. Try-with-resources closes it for you.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li>When averaging numbers read from a file, check that at least one line was read before dividing: <code>0.0 / 0</code> gives <code>NaN</code>, not an exception.</li>
+      <li><code>Integer.parseInt(" 4")</code> throws because of the space, while <code>Double.parseDouble</code> ignores leading and trailing spaces. Calling <code>trim()</code> first is a safe habit.</li>
+      <li>If you test only valid input, your catch blocks never run. Always try one bad value too.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="java-strings-arrays-and-arraylist.html">Strings, arrays and ArrayList</a>: storing the lines you read</li>
+      <li><a href="java-swing-gui.html">Swing GUI</a>: showing an error to the user with <code>JOptionPane</code> inside a catch</li>
+      <li><a href="jdbc-and-mariadb.html">JDBC and MariaDB</a>: the same try-with-resources pattern for database connections and <code>SQLException</code></li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="java-exceptions-and-file-io.quiz.json">java-exceptions-and-file-io.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
