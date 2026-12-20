@@ -1,0 +1,190 @@
+{
+  "lesson": "cs/java/java-swing-gui",
+  "title": "Building desktop windows with Java Swing",
+  "subject": "cs",
+  "topic": "java",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In Swing, the top-level window with a title bar and a close button is usually a _____.",
+      "answer": "JFrame",
+      "accept": [
+        "jframe",
+        "J Frame"
+      ],
+      "explanation": "Panels and components go inside it. Unlike them, a JFrame is a top-level window of its own (JDialog is the other common one, used for pop-ups)."
+    },
+    {
+      "id": "q2",
+      "type": "true_false",
+      "question": "Is it true that a JFrame stays invisible until you call `setVisible(true)`?",
+      "answer": true,
+      "explanation": "Creating the frame and adding components only builds it in memory. `setVisible(true)` puts it on screen."
+    },
+    {
+      "id": "q3",
+      "type": "multiple_choice",
+      "question": "Which layout manager does a JFrame's content pane use by default?",
+      "options": [
+        "FlowLayout",
+        "GridLayout",
+        "BorderLayout",
+        "CardLayout"
+      ],
+      "answer": 2,
+      "explanation": "The content pane uses BorderLayout, so `frame.add(x)` puts `x` in CENTER. FlowLayout is tempting, but it is the default of `JPanel`, not of the frame."
+    },
+    {
+      "id": "q4",
+      "type": "true_false",
+      "question": "Is it true that a new `JPanel` uses BorderLayout by default?",
+      "answer": false,
+      "explanation": "A new JPanel uses FlowLayout: components in a row at their natural size, wrapping when there is no room."
+    },
+    {
+      "id": "q5",
+      "type": "open",
+      "question": "What is the difference between FlowLayout and GridLayout?",
+      "answer": "FlowLayout places components left to right at their natural size and wraps to a new line. GridLayout cuts the container into equal cells (rows × columns) and stretches each component to fill its cell.",
+      "explanation": "FlowLayout keeps each component's preferred size; GridLayout forces every cell to the same size."
+    },
+    {
+      "id": "q6",
+      "type": "multiple_choice",
+      "question": "A panel uses `new GridLayout(0, 3)` and you add 7 buttons. How many rows are shown?",
+      "options": [
+        "3",
+        "2",
+        "7",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "A 0 for rows means \"as many rows as needed\" with 3 columns fixed: 7 buttons need 3 rows (3 + 3 + 1). 2 rows could hold only 6."
+    },
+    {
+      "id": "q7",
+      "type": "multiple_choice",
+      "question": "A panel has a BorderLayout. You run `panel.add(a); panel.add(b);` with two buttons and no region. What is shown?",
+      "options": [
+        "Both buttons side by side in the centre",
+        "Button a on top, b below it",
+        "A compile error",
+        "Only b, filling the whole panel"
+      ],
+      "answer": 3,
+      "explanation": "With no region, both go to CENTER, and a region holds only one component, so b replaces a. Side by side would be FlowLayout."
+    },
+    {
+      "id": "q8",
+      "type": "fill_blank",
+      "question": "To react to a button click, you register an object that implements the _____ interface.",
+      "answer": "ActionListener",
+      "accept": [
+        "actionlistener",
+        "Action Listener"
+      ],
+      "explanation": "You pass it to `addActionListener`, and Swing calls it on every click."
+    },
+    {
+      "id": "q9",
+      "type": "multiple_choice",
+      "question": "Which method of ActionListener does Swing call when a button is clicked?",
+      "options": [
+        "`run()`",
+        "`actionPerformed(ActionEvent e)`",
+        "`onClick(ActionEvent e)`",
+        "`handleEvent(ActionEvent e)`"
+      ],
+      "answer": 1,
+      "explanation": "ActionListener has just one method, `actionPerformed`. `run()` belongs to `Runnable`, used by `invokeLater`."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that a lambda can replace an ActionListener because the interface has only one abstract method?",
+      "answer": true,
+      "explanation": "An interface with a single abstract method is a functional interface, so `e -> ...` becomes its `actionPerformed` body."
+    },
+    {
+      "id": "q11",
+      "type": "true_false",
+      "question": "Is it true that `int clicks = 0; button.addActionListener(e -> clicks++);` compiles when `clicks` is a local variable?",
+      "answer": false,
+      "explanation": "A lambda may only use local variables that are final or effectively final (never changed). Use a field instead, or a counter object."
+    },
+    {
+      "id": "q12",
+      "type": "multiple_choice",
+      "question": "The user clicks Cancel in `String s = JOptionPane.showInputDialog(\"Locker number?\");`. What is `s`?",
+      "options": [
+        "An empty string `\"\"`",
+        "The text `\"Cancel\"`",
+        "`null`",
+        "A `NumberFormatException` is thrown"
+      ],
+      "answer": 2,
+      "explanation": "Cancel returns `null`, so check for it before calling `trim()` or parsing. An empty string comes from clicking OK with an empty box."
+    },
+    {
+      "id": "q13",
+      "type": "fill_blank",
+      "question": "A JTable gets its rows and columns from a table _____, such as DefaultTableModel.",
+      "answer": "model",
+      "accept": [
+        "Model",
+        "TableModel"
+      ],
+      "explanation": "The table only displays; the model holds the data. Calling `addRow` on the model updates the table automatically."
+    },
+    {
+      "id": "q14",
+      "type": "true_false",
+      "question": "Is it true that a JTable added straight to a panel, without a JScrollPane, still shows its column headers?",
+      "answer": false,
+      "explanation": "The headers are shown by the JScrollPane. Without it, you only see the rows (unless you add the header yourself)."
+    },
+    {
+      "id": "q15",
+      "type": "open",
+      "question": "What does CardLayout do, and when is it useful?",
+      "answer": "It stacks several panels in one container and shows only one at a time; `cards.show(parent, \"name\")` switches. It is useful for several screens (menu, form, list) in a single window.",
+      "explanation": "Each panel is added with a name, and showing a name brings that panel to the front, like flipping to a card in a deck."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "With a CardLayout, you call `cards.show(root, \"SETTINGS\")`, but no card was added with that name. What happens?",
+      "options": [
+        "A compile error",
+        "Nothing changes: the current card stays visible",
+        "An exception is thrown at run time",
+        "The first card is shown"
+      ],
+      "answer": 1,
+      "explanation": "Card names are plain strings checked only at run time; an unknown name is silently ignored. That is why a typo in a card name is a classic bug."
+    },
+    {
+      "id": "q17",
+      "type": "multiple_choice",
+      "question": "A button's listener calls `Thread.sleep(5000)`. What does the user see after clicking?",
+      "options": [
+        "The window freezes for 5 seconds: no repaint, no clicks",
+        "The window keeps working normally while the code waits",
+        "The program crashes with an exception",
+        "Only that button stops responding"
+      ],
+      "answer": 0,
+      "explanation": "Listeners run on the event dispatch thread, which also draws the window. While it sleeps, the whole window is stuck, not just one button."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "Why should Swing windows be created inside `SwingUtilities.invokeLater`?",
+      "answer": "Swing is not thread-safe: all drawing and events happen on the event dispatch thread. `invokeLater` runs your GUI code on that thread, which avoids random glitches from two threads touching components at once.",
+      "explanation": "Only the event dispatch thread should create or change components; invokeLater hands your setup code to that thread."
+    }
+  ]
+}

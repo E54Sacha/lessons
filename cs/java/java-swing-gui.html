@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building desktop windows with Java Swing · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="java">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="java-swing-gui.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Java</nav>
+    <h1><span class="icon">🪟</span>Building desktop windows with Java Swing</h1>
+    <p class="lede">A Swing program is a tree of boxes inside a window, arranged by layout managers, that runs your code when the user clicks.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p><strong>Swing</strong> is Java's built-in toolkit for desktop windows (a <strong>GUI</strong>, graphical user interface). You build a screen from <strong>components</strong>: ready-made pieces like labels, text fields, buttons and tables. You put components inside <strong>containers</strong> (a window or a panel). Each container has a <strong>layout manager</strong> that decides where its children go. Then you attach <strong>listeners</strong>: small pieces of code that run when the user does something.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>A JFrame is a picture frame, panels are boxes you put inside it, and the layout manager is the rule for arranging things in each box ("in a row", "in a grid", "top, bottom, centre").</p>
+    </aside>
+    <figure class="illus">
+      <div class="layers">
+        <div class="layer c-purple"><i class="fa-solid fa-window-maximize"></i><div><strong>JFrame</strong><span>The top-level window: title bar, close button. Must be made visible.</span></div></div>
+        <div class="layer c-blue"><i class="fa-solid fa-table-cells"></i><div><strong>JPanel (+ a layout manager)</strong><span>An invisible box that groups components. Panels can hold other panels.</span></div></div>
+        <div class="layer c-green"><i class="fa-solid fa-hand-pointer"></i><div><strong>Components</strong><span>JLabel (text), JTextField (one-line input), JButton, JTable (rows and columns).</span></div></div>
+      </div>
+      <figcaption>Every Swing screen is a tree: a frame holds panels, panels hold components (or more panels).</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Container</dt><dd>A component that holds others, like <code>JFrame</code> or <code>JPanel</code>; you fill it with <code>add(...)</code>.</dd></div>
+      <div><dt>Layout manager</dt><dd>An object that sets the position and size of every child of a container.</dd></div>
+      <div><dt>Event</dt><dd>A message saying "something happened", like a button click (an <code>ActionEvent</code>).</dd></div>
+      <div><dt>ActionListener</dt><dd>An interface with one method, <code>actionPerformed(ActionEvent e)</code>, that Swing calls on a click or Enter.</dd></div>
+      <div><dt>Event dispatch thread (EDT)</dt><dd>The single thread that draws the window and runs every listener.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Start on the EDT:</strong> in <code>main</code>, call <code>SwingUtilities.invokeLater(() -&gt; buildGui())</code>. Swing is not thread-safe, so all GUI work must happen on that one thread.</li>
+      <li><strong>Make the frame:</strong> <code>new JFrame("Title")</code>, then <code>setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE)</code> so closing it ends the program.</li>
+      <li><strong>Build panels with layouts:</strong> pick a layout manager per panel, then <code>add</code> components. A frame's content pane uses <strong>BorderLayout</strong> by default; a new <code>JPanel</code> uses <strong>FlowLayout</strong>.</li>
+      <li><strong>Attach listeners:</strong> <code>button.addActionListener(e -&gt; ...)</code>. A lambda works because <code>ActionListener</code> has only one method. It replaces the older anonymous class <code>new ActionListener() { public void actionPerformed(...) {...} }</code>.</li>
+      <li><strong>Show it:</strong> <code>pack()</code> (size the window to fit its content) and <code>setVisible(true)</code>. Without that last call, nothing appears.</li>
+      <li><strong>Talk to the user:</strong> <code>JOptionPane</code> opens small ready-made dialogs: <code>showMessageDialog</code> (info or error), <code>showInputDialog</code> (returns the typed <code>String</code>, or <code>null</code> on Cancel) and <code>showConfirmDialog</code> (returns an <code>int</code> such as <code>JOptionPane.YES_OPTION</code>).</li>
+    </ol>
+    <figure class="illus">
+      <svg viewBox="0 0 720 230" role="img" aria-label="Three layout managers. BorderLayout: five regions north, south, west, east and centre. FlowLayout: buttons in a row that wraps to the next line. GridLayout with 3 rows and 2 columns: six equal cells.">
+        <text x="110" y="20" text-anchor="middle" class="svg-strong">BorderLayout</text>
+        <rect x="10" y="32" width="200" height="34" class="svg-accent"/><text x="110" y="54" text-anchor="middle" class="svg-label">NORTH</text>
+        <rect x="10" y="66" width="46" height="100" class="svg-box"/><text x="33" y="120" text-anchor="middle" class="svg-label">W</text>
+        <rect x="56" y="66" width="108" height="100" class="svg-hl"/><rect x="56" y="66" width="108" height="100" class="svg-line"/><text x="110" y="120" text-anchor="middle" class="svg-text">CENTER</text>
+        <rect x="164" y="66" width="46" height="100" class="svg-box"/><text x="187" y="120" text-anchor="middle" class="svg-label">E</text>
+        <rect x="10" y="166" width="200" height="34" class="svg-accent"/><text x="110" y="188" text-anchor="middle" class="svg-label">SOUTH</text>
+        <text x="110" y="222" text-anchor="middle" class="svg-label">one component per region</text>
+
+        <text x="360" y="20" text-anchor="middle" class="svg-strong">FlowLayout</text>
+        <rect x="260" y="32" width="200" height="168" class="svg-box"/>
+        <rect x="272" y="48" width="56" height="28" rx="5" class="svg-accent"/><text x="300" y="67" text-anchor="middle" class="svg-label">One</text>
+        <rect x="334" y="48" width="56" height="28" rx="5" class="svg-accent"/><text x="362" y="67" text-anchor="middle" class="svg-label">Two</text>
+        <rect x="396" y="48" width="54" height="28" rx="5" class="svg-accent"/><text x="423" y="67" text-anchor="middle" class="svg-label">Three</text>
+        <rect x="320" y="86" width="80" height="28" rx="5" class="svg-accent"/><text x="360" y="105" text-anchor="middle" class="svg-label">Four</text>
+        <text x="360" y="222" text-anchor="middle" class="svg-label">left to right, wraps, natural size</text>
+
+        <text x="610" y="20" text-anchor="middle" class="svg-strong">GridLayout(3, 2)</text>
+        <rect x="510" y="32" width="100" height="56" class="svg-accent"/><rect x="610" y="32" width="100" height="56" class="svg-accent"/>
+        <rect x="510" y="88" width="100" height="56" class="svg-accent"/><rect x="610" y="88" width="100" height="56" class="svg-accent"/>
+        <rect x="510" y="144" width="100" height="56" class="svg-accent"/><rect x="610" y="144" width="100" height="56" class="svg-accent"/>
+        <text x="560" y="65" text-anchor="middle" class="svg-label">1</text><text x="660" y="65" text-anchor="middle" class="svg-label">2</text>
+        <text x="560" y="121" text-anchor="middle" class="svg-label">3</text><text x="660" y="121" text-anchor="middle" class="svg-label">4</text>
+        <text x="560" y="177" text-anchor="middle" class="svg-label">5</text><text x="660" y="177" text-anchor="middle" class="svg-label">6</text>
+        <text x="610" y="222" text-anchor="middle" class="svg-label">equal cells, filled row by row</text>
+      </svg>
+      <figcaption>The three everyday layouts. <code>add(c)</code> on a BorderLayout with no region puts <code>c</code> in CENTER. <strong>CardLayout</strong> is a fourth one: it stacks panels like cards and shows one at a time.</figcaption>
+    </figure>
+    <figure class="illus">
+      <div class="flow">
+        <div class="node c-gray"><i class="fa-solid fa-user"></i><span class="tag">User</span>clicks "Add"</div>
+        <div class="arrow">event</div>
+        <div class="node c-blue"><i class="fa-solid fa-list"></i><span class="tag">Event queue</span>waits its turn</div>
+        <div class="arrow">EDT</div>
+        <div class="node c-purple"><i class="fa-solid fa-gears"></i><span class="tag">Listener</span>actionPerformed(e)</div>
+        <div class="arrow"></div>
+        <div class="node c-green"><i class="fa-solid fa-paintbrush"></i><span class="tag">Repaint</span>screen updates</div>
+      </div>
+      <figcaption>One thread does everything, one task after another. While your listener runs, the window cannot repaint.</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake</strong>
+      <p>Doing slow work (a long loop, a database query, <code>Thread.sleep</code>) inside a listener freezes the whole window until it ends. Keep listeners short; slow work belongs on another thread (for example with <code>SwingWorker</code>).</p>
+    </aside>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A plant shop logs how much water each plant gets. Screen 1 is a form; screen 2 is a table. A <code>CardLayout</code> switches between them.</p>
+<pre><code>import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+public class PlantLogApp {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -&gt; buildGui());   <span class="comment">// build the GUI on the EDT</span>
+    }
+
+    private static void buildGui() {
+        JFrame frame = new JFrame("Plant Log");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        <span class="comment">// Card 1: a form, 3 rows x 2 columns</span>
+        JPanel form = new JPanel(new GridLayout(3, 2, 5, 5));
+        JTextField nameField = new JTextField(12);
+        JTextField waterField = new JTextField(12);
+        JButton addButton = new JButton("Add");
+        JButton listButton = new JButton("Show list");
+        form.add(new JLabel("Plant:"));      form.add(nameField);
+        form.add(new JLabel("Water (ml):")); form.add(waterField);
+        form.add(addButton);                 form.add(listButton);
+
+        <span class="comment">// Card 2: a table in the CENTER, a Back button in the SOUTH</span>
+        DefaultTableModel model = new DefaultTableModel(new String[]{"Plant", "Water (ml)"}, 0);
+        JPanel listPanel = new JPanel(new BorderLayout());
+        listPanel.add(new JScrollPane(new JTable(model)), BorderLayout.CENTER);
+        JButton backButton = new JButton("Back");
+        JPanel south = new JPanel();                     <span class="comment">// FlowLayout by default</span>
+        south.add(backButton);
+        listPanel.add(south, BorderLayout.SOUTH);
+
+        <span class="comment">// CardLayout: both screens stacked, one visible at a time</span>
+        CardLayout cards = new CardLayout();
+        JPanel root = new JPanel(cards);
+        root.add(form, "FORM");
+        root.add(listPanel, "LIST");
+
+        addButton.addActionListener(e -&gt; {
+            String name = nameField.getText().trim();
+            try {
+                int ml = Integer.parseInt(waterField.getText().trim());
+                if (name.isEmpty()) {
+                    JOptionPane.showMessageDialog(frame, "Plant name is required.");
+                    return;
+                }
+                model.addRow(new Object[]{name, ml});    <span class="comment">// the JTable updates itself</span>
+                System.out.println("Added " + name + " (" + ml + " ml), rows = " + model.getRowCount());
+                nameField.setText("");
+                waterField.setText("");
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(frame, "Water must be a whole number.",
+                        "Invalid input", JOptionPane.ERROR_MESSAGE);
+            }
+        });
+        listButton.addActionListener(e -&gt; cards.show(root, "LIST"));
+        backButton.addActionListener(e -&gt; cards.show(root, "FORM"));
+
+        frame.add(root);                                 <span class="comment">// goes to the frame's CENTER</span>
+        frame.pack();
+        frame.setLocationRelativeTo(null);               <span class="comment">// centre on screen</span>
+        frame.setVisible(true);
+    }
+}</code></pre>
+    <p><strong>Run:</strong> type <em>Basil</em> / <em>250</em> and click Add; type <em>Fern</em> / <em>400</em> and click Add; type <em>Cactus</em> / <em>lots</em> and click Add (an error dialog opens, nothing is added). Console output:</p>
+<pre><code>Added Basil (250 ml), rows = 1
+Added Fern (400 ml), rows = 2</code></pre>
+    <figure class="illus">
+      <svg viewBox="0 0 640 210" role="img" aria-label="The two cards of the window. Form card: labels Plant and Water (ml) with text fields, buttons Add and Show list. List card after clicking Show list: a table with rows Basil 250 and Fern 400, and a Back button at the bottom.">
+        <rect x="10" y="10" width="290" height="190" rx="8" class="svg-box"/>
+        <text x="24" y="34" class="svg-strong">Card "FORM"</text>
+        <text x="24" y="74" class="svg-text">Plant:</text><rect x="150" y="54" width="135" height="28" class="svg-accent"/>
+        <text x="24" y="114" class="svg-text">Water (ml):</text><rect x="150" y="94" width="135" height="28" class="svg-accent"/>
+        <rect x="24" y="140" width="118" height="32" rx="6" class="svg-hl"/><rect x="24" y="140" width="118" height="32" rx="6" class="svg-line"/><text x="83" y="161" text-anchor="middle" class="svg-text">Add</text>
+        <rect x="150" y="140" width="135" height="32" rx="6" class="svg-hl"/><rect x="150" y="140" width="135" height="32" rx="6" class="svg-line"/><text x="217" y="161" text-anchor="middle" class="svg-text">Show list</text>
+
+        <path d="M308 105 h24" class="svg-arrow"/><path d="M332 105 l-8 -6 v12 z" fill="currentColor"/>
+
+        <rect x="340" y="10" width="290" height="190" rx="8" class="svg-box"/>
+        <text x="354" y="34" class="svg-strong">Card "LIST"</text>
+        <rect x="354" y="48" width="262" height="28" class="svg-accent"/>
+        <text x="420" y="67" text-anchor="middle" class="svg-text">Plant</text><text x="550" y="67" text-anchor="middle" class="svg-text">Water (ml)</text>
+        <line x1="485" y1="48" x2="485" y2="132" class="svg-line"/>
+        <rect x="354" y="76" width="262" height="56" class="svg-line"/>
+        <text x="420" y="98" text-anchor="middle" class="svg-text">Basil</text><text x="550" y="98" text-anchor="middle" class="svg-text">250</text>
+        <text x="420" y="124" text-anchor="middle" class="svg-text">Fern</text><text x="550" y="124" text-anchor="middle" class="svg-text">400</text>
+        <rect x="445" y="150" width="80" height="32" rx="6" class="svg-hl"/><rect x="445" y="150" width="80" height="32" rx="6" class="svg-line"/><text x="485" y="171" text-anchor="middle" class="svg-text">Back</text>
+      </svg>
+      <figcaption>Left: the GridLayout form. Right: after "Show list", the BorderLayout card with the JTable in CENTER and Back in SOUTH.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p>Put a <code>JTable</code> inside a <code>JScrollPane</code>: that is what shows the column headers and adds scroll bars. To change the rows, change the <strong>model</strong> (<code>addRow</code>, <code>removeRow</code>), not the table.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Built into the JDK: no library to install, runs on Windows, macOS and Linux.</li>
+        <li>Layout managers resize the screen for you when the window changes size.</li>
+        <li>Great for learning events, listeners and interfaces.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>Looks dated, and a lot of code is needed for a small screen.</li>
+        <li>Easy to freeze the window with slow work on the EDT.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>JavaFX:</strong> the newer Java GUI toolkit, with CSS styling and FXML layout files.</div>
+      <div><strong>GUI builders (e.g. WindowBuilder in Eclipse):</strong> drag and drop components; they generate the Swing (or SWT) code for you.</div>
+      <div><strong>A web interface:</strong> HTML in a browser, with Java running only on the server.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In Swing, the top-level window with a title bar and a close button is usually a _____.</p>
+        <details><summary>Answer</summary><p><strong>JFrame.</strong> Panels and components go inside it. Unlike them, a JFrame is a top-level window of its own (JDialog is the other common one, used for pop-ups).</p></details></li>
+      <li><p class="q">Is it true that a JFrame stays invisible until you call <code>setVisible(true)</code>?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Creating the frame and adding components only builds it in memory. <code>setVisible(true)</code> puts it on screen.</p></details></li>
+      <li><p class="q">Which layout manager does a JFrame's content pane use by default?</p>
+        <ol class="options"><li>FlowLayout</li><li>GridLayout</li><li>BorderLayout</li><li>CardLayout</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> The content pane uses BorderLayout, so <code>frame.add(x)</code> puts <code>x</code> in CENTER. FlowLayout is tempting, but it is the default of <code>JPanel</code>, not of the frame.</p></details></li>
+      <li><p class="q">Is it true that a new <code>JPanel</code> uses BorderLayout by default?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A new JPanel uses FlowLayout: components in a row at their natural size, wrapping when there is no room.</p></details></li>
+      <li><p class="q">What is the difference between FlowLayout and GridLayout?</p>
+        <details><summary>Answer</summary><p>FlowLayout places components left to right at their natural size and wraps to a new line. GridLayout cuts the container into equal cells (rows × columns) and stretches each component to fill its cell.</p></details></li>
+      <li><p class="q">A panel uses <code>new GridLayout(0, 3)</code> and you add 7 buttons. How many rows are shown?</p>
+        <ol class="options"><li>3</li><li>2</li><li>7</li><li>1</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> A 0 for rows means "as many rows as needed" with 3 columns fixed: 7 buttons need 3 rows (3 + 3 + 1). 2 rows could hold only 6.</p></details></li>
+      <li><p class="q">A panel has a BorderLayout. You run <code>panel.add(a); panel.add(b);</code> with two buttons and no region. What is shown?</p>
+        <ol class="options"><li>Both buttons side by side in the centre</li><li>Button a on top, b below it</li><li>A compile error</li><li>Only b, filling the whole panel</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> With no region, both go to CENTER, and a region holds only one component, so b replaces a. Side by side would be FlowLayout.</p></details></li>
+      <li><p class="q">To react to a button click, you register an object that implements the _____ interface.</p>
+        <details><summary>Answer</summary><p><strong>ActionListener.</strong> You pass it to <code>addActionListener</code>, and Swing calls it on every click.</p></details></li>
+      <li><p class="q">Which method of ActionListener does Swing call when a button is clicked?</p>
+        <ol class="options"><li><code>run()</code></li><li><code>actionPerformed(ActionEvent e)</code></li><li><code>onClick(ActionEvent e)</code></li><li><code>handleEvent(ActionEvent e)</code></li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> ActionListener has just one method, <code>actionPerformed</code>. <code>run()</code> belongs to <code>Runnable</code>, used by <code>invokeLater</code>.</p></details></li>
+      <li><p class="q">Is it true that a lambda can replace an ActionListener because the interface has only one abstract method?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> An interface with a single abstract method is a functional interface, so <code>e -&gt; ...</code> becomes its <code>actionPerformed</code> body.</p></details></li>
+      <li><p class="q">Is it true that <code>int clicks = 0; button.addActionListener(e -&gt; clicks++);</code> compiles when <code>clicks</code> is a local variable?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> A lambda may only use local variables that are final or effectively final (never changed). Use a field instead, or a counter object.</p></details></li>
+      <li><p class="q">The user clicks Cancel in <code>String s = JOptionPane.showInputDialog("Locker number?");</code>. What is <code>s</code>?</p>
+        <ol class="options"><li>An empty string <code>""</code></li><li>The text <code>"Cancel"</code></li><li><code>null</code></li><li>A <code>NumberFormatException</code> is thrown</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Cancel returns <code>null</code>, so check for it before calling <code>trim()</code> or parsing. An empty string comes from clicking OK with an empty box.</p></details></li>
+      <li><p class="q">A JTable gets its rows and columns from a table _____, such as DefaultTableModel.</p>
+        <details><summary>Answer</summary><p><strong>Model.</strong> The table only displays; the model holds the data. Calling <code>addRow</code> on the model updates the table automatically.</p></details></li>
+      <li><p class="q">Is it true that a JTable added straight to a panel, without a JScrollPane, still shows its column headers?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> The headers are shown by the JScrollPane. Without it, you only see the rows (unless you add the header yourself).</p></details></li>
+      <li><p class="q">What does CardLayout do, and when is it useful?</p>
+        <details><summary>Answer</summary><p>It stacks several panels in one container and shows only one at a time; <code>cards.show(parent, "name")</code> switches. It is useful for several screens (menu, form, list) in a single window.</p></details></li>
+      <li><p class="q">With a CardLayout, you call <code>cards.show(root, "SETTINGS")</code>, but no card was added with that name. What happens?</p>
+        <ol class="options"><li>A compile error</li><li>Nothing changes: the current card stays visible</li><li>An exception is thrown at run time</li><li>The first card is shown</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Card names are plain strings checked only at run time; an unknown name is silently ignored. That is why a typo in a card name is a classic bug.</p></details></li>
+      <li><p class="q">A button's listener calls <code>Thread.sleep(5000)</code>. What does the user see after clicking?</p>
+        <ol class="options"><li>The window freezes for 5 seconds: no repaint, no clicks</li><li>The window keeps working normally while the code waits</li><li>The program crashes with an exception</li><li>Only that button stops responding</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> Listeners run on the event dispatch thread, which also draws the window. While it sleeps, the whole window is stuck, not just one button.</p></details></li>
+      <li><p class="q">Why should Swing windows be created inside <code>SwingUtilities.invokeLater</code>?</p>
+        <details><summary>Answer</summary><p>Swing is not thread-safe: all drawing and events happen on the event dispatch thread. <code>invokeLater</code> runs your GUI code on that thread, which avoids random glitches from two threads touching components at once.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li><a href="java-exceptions-and-file-io.html">Exceptions and file I/O</a>: the <code>NumberFormatException</code> used above, and saving the log to a file</li>
+      <li><a href="jdbc-and-mariadb.html">JDBC and MariaDB</a>: filling a JTable from a database</li>
+      <li><code>SwingWorker</code>: running slow work without freezing the window</li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="java-swing-gui.quiz.json">java-swing-gui.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>
