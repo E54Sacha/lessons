@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Java Strings, arrays and ArrayList · Lessons</title>
+  <meta name="lesson-subject" content="cs">
+  <meta name="lesson-topic" content="java">
+  <meta name="lesson-difficulty" content="beginner">
+  <meta name="lesson-created" content="2026-12-08">
+  <meta name="lesson-source" content="general">
+  <meta name="lesson-quiz" content="java-strings-arrays-and-arraylist.quiz.json">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha384-t1nt8BQoYMLFN5p42tRAtuAAFQaCQODekUVeKKZrEnEyp4H2R0RHFz0KWpmj7i8g" crossorigin="anonymous">
+  <link rel="stylesheet" href="../../assets/lesson.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <nav class="crumbs"><a href="../../index.html">Lessons</a> › Computer science › Java</nav>
+    <h1><span class="icon">🧺</span>Java Strings, arrays and ArrayList</h1>
+    <p class="lede">The three everyday ways Java holds "many things in a row": the characters of a text, a fixed row of values, and a list that can grow.</p>
+    <div class="tags"><span>beginner</span><span>cs</span><span>2026-12-08</span></div>
+  </div>
+</header>
+
+<main>
+  <section id="idea">
+    <h2><span class="icon">💡</span>The idea</h2>
+    <p>Most programs handle collections: the letters of a code, a week of measurements, a list of customers. Java gives you three basic tools. A <strong>String</strong> is a text, a row of characters you can read one by one. An <strong>array</strong> is a row of boxes of one type, with a size fixed at creation. An <strong>ArrayList</strong> is like an array that grows and shrinks as you add or remove items. All three use <strong>indexes</strong> that start at 0.</p>
+    <aside class="callout">
+      <strong>💡 Think of it like this</strong>
+      <p>An array is an egg box: 6 slots, no more, no less. An ArrayList is a shopping bag: you keep adding items and it stretches. A String is a word written on a strip of squared paper, one letter per square.</p>
+    </aside>
+    <figure class="illus">
+      <svg viewBox="0 0 440 170" role="img" aria-label="The string BK7395 drawn as six cells with indexes 0 to 5. substring(0, 2) covers cells 0 and 1 and gives BK. charAt(4) points at cell 4 and gives the character 9.">
+        <line class="svg-arrow" x1="40" y1="30" x2="156" y2="30"/>
+        <text class="svg-strong" x="98" y="20" text-anchor="middle">substring(0, 2) → "BK"</text>
+        <rect class="svg-accent" x="40" y="40" width="56" height="50" rx="6"/>
+        <rect class="svg-accent" x="100" y="40" width="56" height="50" rx="6"/>
+        <rect class="svg-box" x="160" y="40" width="56" height="50" rx="6"/>
+        <rect class="svg-box" x="220" y="40" width="56" height="50" rx="6"/>
+        <rect class="svg-box" x="280" y="40" width="56" height="50" rx="6"/>
+        <rect class="svg-box" x="340" y="40" width="56" height="50" rx="6"/>
+        <rect class="svg-hl" x="280" y="40" width="56" height="50" rx="6"/>
+        <text class="svg-text" x="68" y="72" text-anchor="middle">B</text>
+        <text class="svg-text" x="128" y="72" text-anchor="middle">K</text>
+        <text class="svg-text" x="188" y="72" text-anchor="middle">7</text>
+        <text class="svg-text" x="248" y="72" text-anchor="middle">3</text>
+        <text class="svg-text" x="308" y="72" text-anchor="middle">9</text>
+        <text class="svg-text" x="368" y="72" text-anchor="middle">5</text>
+        <text class="svg-label" x="68" y="110" text-anchor="middle">0</text>
+        <text class="svg-label" x="128" y="110" text-anchor="middle">1</text>
+        <text class="svg-label" x="188" y="110" text-anchor="middle">2</text>
+        <text class="svg-label" x="248" y="110" text-anchor="middle">3</text>
+        <text class="svg-label" x="308" y="110" text-anchor="middle">4</text>
+        <text class="svg-label" x="368" y="110" text-anchor="middle">5</text>
+        <line class="svg-arrow" x1="308" y1="138" x2="308" y2="118"/>
+        <text class="svg-strong" x="308" y="158" text-anchor="middle">charAt(4) → '9'</text>
+        <text class="svg-text" x="40" y="158">length() → 6</text>
+      </svg>
+      <figcaption>A String is a row of characters with indexes 0 to length − 1. <code>substring(start, end)</code> stops <em>before</em> <code>end</code>.</figcaption>
+    </figure>
+  </section>
+
+  <section id="key-words">
+    <h2><span class="icon">📖</span>Key words</h2>
+    <dl class="terms">
+      <div><dt>Index</dt><dd>The position of an item, counted from 0, so the last one is at <code>length − 1</code>.</dd></div>
+      <div><dt>Immutable</dt><dd>Cannot be changed: String methods like <code>toUpperCase()</code> return a <em>new</em> String.</dd></div>
+      <div><dt>Array</dt><dd>A fixed-size row of values of one type, like <code>int[]</code> or <code>String[]</code>.</dd></div>
+      <div><dt>ArrayList</dt><dd>A resizable list from <code>java.util</code>, with <code>add</code>, <code>get</code>, <code>remove</code> and <code>size</code>.</dd></div>
+      <div><dt>Wrapper type</dt><dd>An object version of a primitive (<code>Integer</code> for <code>int</code>, <code>Double</code> for <code>double</code>), needed inside an ArrayList.</dd></div>
+    </dl>
+  </section>
+
+  <section id="how">
+    <h2><span class="icon">⚙️</span>How it works</h2>
+    <ol class="steps">
+      <li><strong>Strings:</strong> <code>s.length()</code> gives the size, <code>s.charAt(i)</code> one character, <code>s.substring(a, b)</code> the part from <code>a</code> up to (not including) <code>b</code>. Compare texts with <code>s.equals(t)</code>, never <code>==</code>.</li>
+      <li><strong>Checking characters:</strong> loop over every index and test each <code>char</code> with <code>Character.isDigit(c)</code>, <code>Character.isUpperCase(c)</code> or <code>Character.isLetter(c)</code>. Count or set a <code>boolean</code> flag.</li>
+      <li><strong>Arrays:</strong> create with <code>int[] a = new int[5];</code> (filled with 0) or <code>int[] a = {4, 8, 1};</code>. The size is <code>a.length</code>, with no parentheses. Reading <code>a[a.length]</code> crashes with <code>ArrayIndexOutOfBoundsException</code>.</li>
+      <li><strong>Sum, average, max:</strong> start <code>sum = 0</code> and <code>max = a[0]</code>, loop, update. For the average, cast first: <code>(double) sum / a.length</code>, or integer division drops the decimals.</li>
+      <li><strong>2D arrays:</strong> an array of rows. <code>g[row][col]</code> reads one cell; <code>g.length</code> is the number of rows, <code>g[row].length</code> the number of columns. Use two nested loops.</li>
+      <li><strong>ArrayList:</strong> <code>ArrayList&lt;String&gt; list = new ArrayList&lt;&gt;();</code> then <code>add(x)</code>, <code>get(i)</code>, <code>remove(i)</code>, <code>size()</code>. Primitives need a wrapper: <code>ArrayList&lt;Integer&gt;</code>, not <code>ArrayList&lt;int&gt;</code>.</li>
+    </ol>
+    <figure class="illus">
+      <div class="flow vertical">
+        <div class="node decision c-blue">Will the number of items change?</div>
+      </div>
+      <div class="branches" style="margin-top:14px">
+        <div class="branch"><span class="chip c-gray">no, fixed</span><div class="node c-purple"><i class="fa-solid fa-table-cells"></i><span class="tag">Array</span>int[] days = new int[7]<small>size: days.length</small></div></div>
+        <div class="branch"><span class="chip c-gray">yes, grows</span><div class="node c-green"><i class="fa-solid fa-list"></i><span class="tag">ArrayList</span>ArrayList&lt;String&gt; queue<small>size: queue.size()</small></div></div>
+      </div>
+      <figcaption>Pick the container by asking one question. (For a String, the size is <code>s.length()</code>, with parentheses.)</figcaption>
+    </figure>
+    <aside class="callout warning">
+      <strong>⚠️ Common mistake: <code>==</code> on Strings</strong>
+      <p><code>==</code> checks if two variables point to the <em>same object</em>. Two Strings can hold the same text but be different objects, for example one typed by the user. Use <code>equals</code> (or <code>equalsIgnoreCase</code>).</p>
+    </aside>
+    <figure class="illus">
+      <div class="compare">
+        <div class="side c-red"><span class="chip c-red">wrong</span><p><code>if (answer == "yes")</code><br>compares references (same object?): often <code>false</code> for user input</p></div>
+        <div class="arrow"></div>
+        <div class="side c-green"><span class="chip c-green">right</span><p><code>if (answer.equals("yes"))</code><br>compares the characters one by one</p></div>
+      </div>
+      <figcaption>Same text does not mean same object.</figcaption>
+    </figure>
+    <figure class="illus">
+      <svg viewBox="0 0 420 150" role="img" aria-label="A 2D array named bikes with 2 rows (stations 0 and 1) and 3 columns (hours 0 to 2). Row 0 holds 5, 3, 0 and adds up to 8. Row 1 holds 2, 6, 4 and adds up to 12. The cell bikes[1][2], value 4, is highlighted.">
+        <text class="svg-label" x="150" y="30" text-anchor="middle">hour 0</text>
+        <text class="svg-label" x="214" y="30" text-anchor="middle">hour 1</text>
+        <text class="svg-label" x="278" y="30" text-anchor="middle">hour 2</text>
+        <text class="svg-label" x="110" y="68" text-anchor="end">station 0</text>
+        <text class="svg-label" x="110" y="116" text-anchor="end">station 1</text>
+        <rect class="svg-box" x="120" y="40" width="60" height="44" rx="6"/>
+        <rect class="svg-box" x="184" y="40" width="60" height="44" rx="6"/>
+        <rect class="svg-box" x="248" y="40" width="60" height="44" rx="6"/>
+        <rect class="svg-box" x="120" y="88" width="60" height="44" rx="6"/>
+        <rect class="svg-box" x="184" y="88" width="60" height="44" rx="6"/>
+        <rect class="svg-accent" x="248" y="88" width="60" height="44" rx="6"/>
+        <text class="svg-text" x="150" y="68" text-anchor="middle">5</text>
+        <text class="svg-text" x="214" y="68" text-anchor="middle">3</text>
+        <text class="svg-text" x="278" y="68" text-anchor="middle">0</text>
+        <text class="svg-text" x="150" y="116" text-anchor="middle">2</text>
+        <text class="svg-text" x="214" y="116" text-anchor="middle">6</text>
+        <text class="svg-strong" x="278" y="116" text-anchor="middle">4</text>
+        <text class="svg-text" x="324" y="68">= 8</text>
+        <text class="svg-text" x="324" y="116">= 12</text>
+      </svg>
+      <figcaption><code>bikes[1][2]</code> is row 1, column 2: the value 4. Adding each row with an inner loop gives 8 and 12.</figcaption>
+    </figure>
+  </section>
+
+  <section id="example">
+    <h2><span class="icon">🔍</span>Example</h2>
+    <p>A bike-rental station checks a booking code, summarises ride lengths, counts bikes per station and manages a waiting queue. The program is complete: paste it into <code>BikeStation.java</code> and run it.</p>
+<pre><code>import java.util.ArrayList;
+
+public class BikeStation {
+    public static void main(String[] args) {
+        <span class="comment">// 1. String: a valid code is "BK" + 4 digits</span>
+        String code = "bk7395".toUpperCase();   <span class="comment">// new String "BK7395"</span>
+        String prefix = code.substring(0, 2);   <span class="comment">// "BK"</span>
+        int digits = 0;
+        for (int i = 0; i &lt; code.length(); i++) {
+            if (Character.isDigit(code.charAt(i))) digits++;
+        }
+        boolean valid = prefix.equals("BK") &amp;&amp; digits == 4;
+        System.out.println(prefix + " code, " + digits + " digits, valid: " + valid);
+
+        <span class="comment">// 2. Array: ride lengths in minutes</span>
+        int[] rides = {12, 45, 30, 8, 25};
+        int sum = 0;
+        int max = rides[0];
+        for (int r : rides) {                   <span class="comment">// enhanced for</span>
+            sum += r;
+            if (r &gt; max) max = r;
+        }
+        double avg = (double) sum / rides.length;
+        System.out.printf("Rides: %d, total %d min, avg %.1f, longest %d%n",
+                rides.length, sum, avg, max);
+
+        <span class="comment">// 3. 2D array: bikes[station][hour]</span>
+        int[][] bikes = { {5, 3, 0}, {2, 6, 4} };
+        for (int s = 0; s &lt; bikes.length; s++) {
+            int total = 0;
+            for (int h = 0; h &lt; bikes[s].length; h++) total += bikes[s][h];
+            System.out.println("Station " + s + ": " + total + " bikes");
+        }
+
+        <span class="comment">// 4. ArrayList: it grows and shrinks</span>
+        ArrayList&lt;String&gt; queue = new ArrayList&lt;&gt;();
+        queue.add("Ana");
+        queue.add("Bilal");
+        queue.add("Chen");
+        queue.remove(0);                        <span class="comment">// Ana leaves, others shift left</span>
+        System.out.println("Next: " + queue.get(0) + ", waiting: " + queue.size());
+
+        ArrayList&lt;Integer&gt; broken = new ArrayList&lt;&gt;();  <span class="comment">// Integer, not int</span>
+        broken.add(17);                         <span class="comment">// 17 is boxed into an Integer</span>
+        broken.add(4);
+        System.out.println("Broken bikes: " + broken);
+    }
+}</code></pre>
+    <p>Exact output (on a computer set to an English locale; a French one prints <code>24,0</code> instead of <code>24.0</code>):</p>
+<pre><code>BK code, 4 digits, valid: true
+Rides: 5, total 120 min, avg 24.0, longest 45
+Station 0: 8 bikes
+Station 1: 12 bikes
+Next: Bilal, waiting: 2
+Broken bikes: [17, 4]</code></pre>
+    <figure class="illus">
+      <div class="stats">
+        <div class="stat c-purple"><div class="value">120</div><div class="label">sum of 5 rides</div></div>
+        <div class="stat c-purple"><div class="value">24.0</div><div class="label">(double) 120 / 5</div></div>
+        <div class="stat c-purple"><div class="value">45</div><div class="label">max ride</div></div>
+        <div class="stat c-green"><div class="value">2</div><div class="label">queue.size() after remove</div></div>
+      </div>
+      <figcaption>The key numbers of the run. Without the cast, a sum of 121 would give 24, not 24.2.</figcaption>
+    </figure>
+    <aside class="callout tip">
+      <strong>✅ Tip</strong>
+      <p>Use the enhanced for (<code>for (int r : rides)</code>) when you only read each item. Use a classic indexed loop when you need the position, or want to change <code>a[i]</code>.</p>
+    </aside>
+  </section>
+
+  <section id="why">
+    <h2><span class="icon">⚖️</span>Why use it</h2>
+    <div class="pros-cons">
+      <div class="pros"><h3>✅ Advantages</h3><ul>
+        <li>Arrays are fast and simple, and can store primitives directly.</li>
+        <li>ArrayList handles a changing number of items without you managing the size.</li>
+        <li>String methods cover most text checks in one line.</li>
+      </ul></div>
+      <div class="cons"><h3>⚠️ Limits</h3><ul>
+        <li>An array cannot grow: you must create a bigger one and copy.</li>
+        <li>ArrayList cannot hold <code>int</code> directly, and <code>remove(int)</code> removes by index, which surprises people with <code>ArrayList&lt;Integer&gt;</code>.</li>
+        <li>Building a String in a loop with <code>+</code> creates many copies.</li>
+      </ul></div>
+    </div>
+  </section>
+
+  <section id="other-ways">
+    <h2><span class="icon">🔀</span>Other ways</h2>
+    <div class="alternatives">
+      <div><strong>StringBuilder:</strong> a changeable text, fast when you build a String piece by piece in a loop.</div>
+      <div><strong>LinkedList:</strong> another list, quick to add or remove at the ends but slow for <code>get(i)</code>.</div>
+      <div><strong>HashMap:</strong> stores pairs (key → value) when you look items up by name instead of by position.</div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2><span class="icon">🎯</span>Quiz</h2>
+    <ol class="quiz">
+      <li><p class="q">In Java, the index of the first element of an array, String or ArrayList is _____.</p>
+        <details><summary>Answer</summary><p><strong>0.</strong> Java counts positions from 0, so the last element is at length − 1.</p></details></li>
+      <li><p class="q">What does <code>String s = "garden"; System.out.println(s.length() + " " + s.charAt(2));</code> print?</p>
+        <ol class="options"><li>6 a</li><li>5 r</li><li>7 r</li><li>6 r</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> "garden" has 6 characters, and index 2 is the third one: g(0), a(1), r(2). "6 a" is the mistake of counting from 1.</p></details></li>
+      <li><p class="q">Is it true that <code>==</code> is the right way to check whether two Strings contain the same text?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> <code>==</code> compares references (are they the same object?). Use <code>equals</code> to compare the characters.</p></details></li>
+      <li><p class="q">Why can <code>a == b</code> be false for two Strings that hold the same text?</p>
+        <details><summary>Answer</summary><p>Because <code>==</code> checks whether both variables point to the same object in memory. A String typed by the user or built at runtime is a separate object, even with identical characters.</p></details></li>
+      <li><p class="q">What does <code>"sunflower".substring(3, 6)</code> return?</p>
+        <ol class="options"><li>"nflo"</li><li>"flo"</li><li>"flow"</li><li>"nfl"</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> It takes indexes 3, 4 and 5 (f, l, o) and stops before 6. "flow" is the mistake of including the end index.</p></details></li>
+      <li><p class="q">Is it true that calling <code>name.toUpperCase();</code> on its own changes the text stored in <code>name</code>?</p>
+        <details><summary>Answer</summary><p><strong>No, false.</strong> Strings are immutable: the method returns a new String. You must write <code>name = name.toUpperCase();</code> to keep it.</p></details></li>
+      <li><p class="q">To test whether a single character <code>c</code> is a digit, you call <code>Character._____(c)</code>.</p>
+        <details><summary>Answer</summary><p><strong>isDigit.</strong> It returns <code>true</code> for '0' to '9' (and digits from other scripts too). Siblings: <code>isUpperCase</code>, <code>isLowerCase</code>, <code>isLetter</code>.</p></details></li>
+      <li><p class="q">After <code>String s = "MaPLe7"; int n = 0; for (int i = 0; i &lt; s.length(); i++) if (Character.isUpperCase(s.charAt(i))) n++;</code> what is <code>n</code>?</p>
+        <ol class="options"><li>2</li><li>4</li><li>3</li><li>5</li></ol>
+        <details><summary>Answer</summary><p><strong>C.</strong> Only M, P and L are uppercase. The digit 7 is neither upper nor lower case, so it is not counted (4 would count it).</p></details></li>
+      <li><p class="q">The number of elements of an array <code>a</code> is written <code>a._____</code>, with no parentheses.</p>
+        <details><summary>Answer</summary><p><strong>length.</strong> For arrays it is a field, <code>a.length</code>. For a String it is the method <code>s.length()</code>.</p></details></li>
+      <li><p class="q">Is it true that <code>new int[5]</code> creates an array already filled with zeros?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> Java fills new arrays with default values: 0 for numbers, <code>false</code> for booleans, <code>null</code> for objects like String.</p></details></li>
+      <li><p class="q">What happens when this runs: <code>int[] a = new int[4]; System.out.println(a[4]);</code>?</p>
+        <ol class="options"><li>It prints 0</li><li>It throws an ArrayIndexOutOfBoundsException</li><li>It prints null</li><li>It does not compile</li></ol>
+        <details><summary>Answer</summary><p><strong>B.</strong> Valid indexes are 0 to 3. The compiler does not check index values, so the error appears only at runtime. "It prints 0" confuses size 4 with index 4.</p></details></li>
+      <li><p class="q">Why should you write <code>(double) sum / count</code> when <code>sum</code> and <code>count</code> are both <code>int</code>?</p>
+        <details><summary>Answer</summary><p>Because int / int is integer division and drops the decimals (7 / 2 gives 3). Casting one side first makes it 3.5. <code>(double) (sum / count)</code> is too late: it gives 3.0.</p></details></li>
+      <li><p class="q">Given <code>int[][] g = {{1, 2, 3}, {4, 5, 6}};</code> what is <code>g[1][0]</code>?</p>
+        <ol class="options"><li>2</li><li>5</li><li>1</li><li>4</li></ol>
+        <details><summary>Answer</summary><p><strong>D.</strong> The first index picks the row (row 1 is {4, 5, 6}), the second the column (column 0 is 4). 2 is the mistake of reading column first.</p></details></li>
+      <li><p class="q">The loop <code>for (String name : names)</code> is called the _____ for loop.</p>
+        <details><summary>Answer</summary><p><strong>Enhanced</strong> (also called for-each). It visits every element in order, without an index variable.</p></details></li>
+      <li><p class="q">Is it true that you must write <code>ArrayList&lt;Integer&gt;</code>, not <code>ArrayList&lt;int&gt;</code>, to store whole numbers in an ArrayList?</p>
+        <details><summary>Answer</summary><p><strong>Yes, true.</strong> An ArrayList only holds objects, so it needs the wrapper type <code>Integer</code>. Java converts between <code>int</code> and <code>Integer</code> automatically (boxing).</p></details></li>
+      <li><p class="q">An <code>ArrayList&lt;Integer&gt; list</code> holds [10, 20, 30]. After <code>list.remove(1)</code>, what does <code>System.out.println(list)</code> print?</p>
+        <ol class="options"><li>[10, 30]</li><li>[20, 30]</li><li>[10, 20]</li><li>[10, 20, 30]</li></ol>
+        <details><summary>Answer</summary><p><strong>A.</strong> With an <code>int</code> argument, <code>remove</code> removes by index, and index 1 holds 20. [20, 30] is the mistake of counting indexes from 1.</p></details></li>
+      <li><p class="q">When should you choose an ArrayList instead of an array?</p>
+        <details><summary>Answer</summary><p>When the number of items is unknown or changes while the program runs, like a waiting queue. An array suits a fixed size, like 7 days of a week, and stores primitives directly.</p></details></li>
+      <li><p class="q">What is the difference between <code>length</code>, <code>length()</code> and <code>size()</code> in Java?</p>
+        <details><summary>Answer</summary><p><code>length</code> is a field of arrays, <code>length()</code> is a method of String, and <code>size()</code> is a method of ArrayList. All three give the number of items.</p></details></li>
+    </ol>
+  </section>
+
+  <section id="noticing">
+    <h2><span class="icon">🔎</span>Things worth noticing</h2>
+    <ul>
+      <li><code>s.toCharArray()</code> turns a String into a <code>char[]</code>, so you can also check characters with <code>for (char c : s.toCharArray())</code>.</li>
+      <li>An ArrayList prints nicely (<code>[17, 4]</code>), but printing an array gives something like <code>[I@1b6d3586</code>. Use <code>Arrays.toString(a)</code> for arrays.</li>
+      <li>Start <code>max</code> at <code>a[0]</code>, not 0: with all-negative values, 0 would wrongly win.</li>
+    </ul>
+  </section>
+
+  <section id="next">
+    <h2><span class="icon">🧭</span>What to ask about next</h2>
+    <ul>
+      <li>Types, loops and integer division in detail: <a href="java-basics-types-and-control-flow.html">Java basics</a></li>
+      <li>Filling arrays and lists from a text file with <code>split</code>: <a href="java-exceptions-and-file-io.html">exceptions and file I/O</a></li>
+      <li>A list as a field to model an association: <a href="../software-design/uml-to-java-classes.html">UML to Java classes</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer>Lesson written by the tutor of <a href="https://github.com/E54Sacha/claude-dev-toolkit">claude-dev-toolkit</a> · Quiz data: <a href="java-strings-arrays-and-arraylist.quiz.json">java-strings-arrays-and-arraylist.quiz.json</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous"></script>
+<script src="../../assets/lesson.js"></script>
+</body>
+</html>

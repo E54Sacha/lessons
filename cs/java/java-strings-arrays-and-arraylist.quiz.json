@@ -1,0 +1,185 @@
+{
+  "lesson": "cs/java/java-strings-arrays-and-arraylist",
+  "title": "Java Strings, arrays and ArrayList",
+  "subject": "cs",
+  "topic": "java",
+  "difficulty": "beginner",
+  "created": "2026-12-08",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "fill_blank",
+      "question": "In Java, the index of the first element of an array, String or ArrayList is _____.",
+      "answer": "0",
+      "accept": [
+        "zero"
+      ],
+      "explanation": "Java counts positions from 0, so the last element is at length − 1."
+    },
+    {
+      "id": "q2",
+      "type": "multiple_choice",
+      "question": "What does `String s = \"garden\"; System.out.println(s.length() + \" \" + s.charAt(2));` print?",
+      "options": [
+        "6 a",
+        "5 r",
+        "7 r",
+        "6 r"
+      ],
+      "answer": 3,
+      "explanation": "\"garden\" has 6 characters, and index 2 is the third one: g(0), a(1), r(2). \"6 a\" is the mistake of counting from 1."
+    },
+    {
+      "id": "q3",
+      "type": "true_false",
+      "question": "Is it true that `==` is the right way to check whether two Strings contain the same text?",
+      "answer": false,
+      "explanation": "`==` compares references (are they the same object?). Use `equals` to compare the characters."
+    },
+    {
+      "id": "q4",
+      "type": "open",
+      "question": "Why can `a == b` be false for two Strings that hold the same text?",
+      "answer": "Because `==` checks whether both variables point to the same object in memory. A String typed by the user or built at runtime is a separate object, even with identical characters.",
+      "explanation": "`==` compares references, `equals` compares content. Always use `equals` for text."
+    },
+    {
+      "id": "q5",
+      "type": "multiple_choice",
+      "question": "What does `\"sunflower\".substring(3, 6)` return?",
+      "options": [
+        "\"nflo\"",
+        "\"flo\"",
+        "\"flow\"",
+        "\"nfl\""
+      ],
+      "answer": 1,
+      "explanation": "It takes indexes 3, 4 and 5 (f, l, o) and stops before 6. \"flow\" is the mistake of including the end index."
+    },
+    {
+      "id": "q6",
+      "type": "true_false",
+      "question": "Is it true that calling `name.toUpperCase();` on its own changes the text stored in `name`?",
+      "answer": false,
+      "explanation": "Strings are immutable: the method returns a new String. You must write `name = name.toUpperCase();` to keep it."
+    },
+    {
+      "id": "q7",
+      "type": "fill_blank",
+      "question": "To test whether a single character `c` is a digit, you call `Character._____(c)`.",
+      "answer": "isDigit",
+      "accept": [
+        "isDigit()"
+      ],
+      "explanation": "It returns `true` for '0' to '9' (and digits from other scripts too). Siblings: `isUpperCase`, `isLowerCase`, `isLetter`."
+    },
+    {
+      "id": "q8",
+      "type": "multiple_choice",
+      "question": "After `String s = \"MaPLe7\"; int n = 0; for (int i = 0; i < s.length(); i++) if (Character.isUpperCase(s.charAt(i))) n++;` what is `n`?",
+      "options": [
+        "2",
+        "4",
+        "3",
+        "5"
+      ],
+      "answer": 2,
+      "explanation": "Only M, P and L are uppercase. The digit 7 is neither upper nor lower case, so it is not counted (4 would count it)."
+    },
+    {
+      "id": "q9",
+      "type": "fill_blank",
+      "question": "The number of elements of an array `a` is written `a._____`, with no parentheses.",
+      "answer": "length",
+      "accept": [],
+      "explanation": "For arrays it is a field, `a.length`. For a String it is the method `s.length()`."
+    },
+    {
+      "id": "q10",
+      "type": "true_false",
+      "question": "Is it true that `new int[5]` creates an array already filled with zeros?",
+      "answer": true,
+      "explanation": "Java fills new arrays with default values: 0 for numbers, `false` for booleans, `null` for objects like String."
+    },
+    {
+      "id": "q11",
+      "type": "multiple_choice",
+      "question": "What happens when this runs: `int[] a = new int[4]; System.out.println(a[4]);`?",
+      "options": [
+        "It prints 0",
+        "It throws an ArrayIndexOutOfBoundsException",
+        "It prints null",
+        "It does not compile"
+      ],
+      "answer": 1,
+      "explanation": "Valid indexes are 0 to 3. The compiler does not check index values, so the error appears only at runtime. \"It prints 0\" confuses size 4 with index 4."
+    },
+    {
+      "id": "q12",
+      "type": "open",
+      "question": "Why should you write `(double) sum / count` when `sum` and `count` are both `int`?",
+      "answer": "Because int / int is integer division and drops the decimals (7 / 2 gives 3). Casting one side first makes it 3.5. `(double) (sum / count)` is too late: it gives 3.0.",
+      "explanation": "The cast must happen before the division so that Java does a decimal division."
+    },
+    {
+      "id": "q13",
+      "type": "multiple_choice",
+      "question": "Given `int[][] g = {{1, 2, 3}, {4, 5, 6}};` what is `g[1][0]`?",
+      "options": [
+        "2",
+        "5",
+        "1",
+        "4"
+      ],
+      "answer": 3,
+      "explanation": "The first index picks the row (row 1 is {4, 5, 6}), the second the column (column 0 is 4). 2 is the mistake of reading column first."
+    },
+    {
+      "id": "q14",
+      "type": "fill_blank",
+      "question": "The loop `for (String name : names)` is called the _____ for loop.",
+      "answer": "enhanced",
+      "accept": [
+        "Enhanced",
+        "for-each",
+        "foreach",
+        "for each"
+      ],
+      "explanation": "Also called for-each. It visits every element in order, without an index variable."
+    },
+    {
+      "id": "q15",
+      "type": "true_false",
+      "question": "Is it true that you must write `ArrayList<Integer>`, not `ArrayList<int>`, to store whole numbers in an ArrayList?",
+      "answer": true,
+      "explanation": "An ArrayList only holds objects, so it needs the wrapper type `Integer`. Java converts between `int` and `Integer` automatically (boxing)."
+    },
+    {
+      "id": "q16",
+      "type": "multiple_choice",
+      "question": "An `ArrayList<Integer> list` holds [10, 20, 30]. After `list.remove(1)`, what does `System.out.println(list)` print?",
+      "options": [
+        "[10, 30]",
+        "[20, 30]",
+        "[10, 20]",
+        "[10, 20, 30]"
+      ],
+      "answer": 0,
+      "explanation": "With an `int` argument, `remove` removes by index, and index 1 holds 20. [20, 30] is the mistake of counting indexes from 1."
+    },
+    {
+      "id": "q17",
+      "type": "open",
+      "question": "When should you choose an ArrayList instead of an array?",
+      "answer": "When the number of items is unknown or changes while the program runs, like a waiting queue. An array suits a fixed size, like 7 days of a week, and stores primitives directly.",
+      "explanation": "An array's size is fixed at creation; an ArrayList grows and shrinks with add and remove."
+    },
+    {
+      "id": "q18",
+      "type": "open",
+      "question": "What is the difference between `length`, `length()` and `size()` in Java?",
+      "answer": "`length` is a field of arrays, `length()` is a method of String, and `size()` is a method of ArrayList. All three give the number of items.",
+      "explanation": "Same idea, three spellings: mixing them up is a classic compile error."
+    }
+  ]
+}
